@@ -1,5 +1,9 @@
 title: FHIR Traceability (TR-)
 source: Technical Reference Guide (legacy Rev 9)
+# Critical FHIR criteria (sheets L2B, L2C) that need no TR- entry. check.py requires a TR- entry for every other one.
+coverage_exempt:
+- id: TS1-T.01
+  reason: Checks that the SHR accepts the complete referral transaction, not one data element. Every TR- entry's expected result already includes Accepted (2xx).
 entries:
 - id: TR-001
   data_requirement: HCPN name
@@ -15,6 +19,13 @@ entries:
   status_notes: |
     TDG to confirm
     No HCPN identifier slice in PH Core 0.2.0 — identifier system to be defined.
+  ig_trace:
+    status: mapped
+    requirements: [REF-12]
+    targets:
+    - profile: https://fhir.doh.gov.ph/phcore/StructureDefinition/ph-core-organization
+      elements: ['Organization.identifier:HcpnSite']
+    note: 'PH Core 0.2.1 adds the HcpnSite slice (system https://fhir.doh.gov.ph/phcore/Identifier/hcpn-code).'
 - id: TR-002
   data_requirement: Initiating facility name
   criteria: TS1 TS1-01.2 · TS2 TS2-02.2 · L3-01.1
@@ -27,6 +38,12 @@ entries:
   source: SRC-11
   expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
   status_notes: Confirmed
+  ig_trace:
+    status: mapped
+    requirements: [REF-5]
+    targets:
+    - profile: https://fhir.doh.gov.ph/phcore/StructureDefinition/ph-core-organization
+      elements: [Organization.name]
 - id: TR-003
   data_requirement: Initiating facility NHFR code ★
   criteria: TS1 TS1-01.3 · TS2 TS2-02.3 · TS0-06.2, TS3-03.1
@@ -41,6 +58,13 @@ entries:
   status_notes: |
     Confirmed
     IG example uses conditional PUT Organization?identifier=<NHFR system>|<code>.
+  ig_trace:
+    status: mapped
+    requirements: [REF-6]
+    targets:
+    - profile: https://fhir.doh.gov.ph/phcore/StructureDefinition/ph-core-organization
+      elements: ['Organization.identifier:NhfrCode']
+    note: 'PH Core 0.2.1 fixes the NhfrCode system to https://nhfr.doh.gov.ph/, not the system in element.'
 - id: TR-004
   data_requirement: Initiating facility address (PSGC)
   criteria: TS1 TS1-01.4 · TS2 TS2-02.4 · TS0-06.1
@@ -53,6 +77,12 @@ entries:
   source: SRC-10
   expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
   status_notes: Confirmed
+  ig_trace:
+    status: mapped
+    requirements: [REF-7]
+    targets:
+    - profile: https://fhir.doh.gov.ph/phcore/StructureDefinition/ph-core-organization
+      elements: [Organization.address]
 - id: TR-005
   data_requirement: Initiating facility contact number
   criteria: TS1 TS1-01.5 · TS2 TS2-02.5 · TS0-01.2
@@ -65,6 +95,12 @@ entries:
   source: SRC-05
   expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
   status_notes: Confirmed
+  ig_trace:
+    status: mapped
+    requirements: [REF-8]
+    targets:
+    - profile: https://fhir.doh.gov.ph/phcore/StructureDefinition/ph-core-organization
+      elements: [Organization.telecom]
 - id: TR-006
   data_requirement: Receiving facility name
   criteria: TS1 TS1-02.1 · TS2 TS2-02.6 · L3-01.1
@@ -77,6 +113,14 @@ entries:
   source: SRC-11
   expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
   status_notes: Confirmed
+  ig_trace:
+    status: mapped
+    requirements: [REF-10]
+    targets:
+    - profile: https://fhir.doh.gov.ph/phcore/StructureDefinition/ph-core-organization
+      elements: [Organization.name]
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-service-request
+      elements: [ServiceRequest.performer]
 - id: TR-007
   data_requirement: Receiving facility NHFR code ★
   criteria: TS1 TS1-02.2 · TS2 TS2-02.7 · TS0-06.2, TS2-01, TS3-03.1
@@ -89,6 +133,15 @@ entries:
   source: SRC-11
   expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
   status_notes: Confirmed
+  ig_trace:
+    status: mapped
+    requirements: [REF-11]
+    targets:
+    - profile: https://fhir.doh.gov.ph/phcore/StructureDefinition/ph-core-organization
+      elements: ['Organization.identifier:NhfrCode']
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-service-request
+      elements: [ServiceRequest.performer]
+    note: 'PH Core 0.2.1 fixes the NhfrCode system to https://nhfr.doh.gov.ph/.'
 - id: TR-008
   data_requirement: Receiving facility address (PSGC)
   criteria: TS1 TS1-02.3 · TS0-06.1
@@ -101,6 +154,13 @@ entries:
   source: SRC-10
   expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
   status_notes: Confirmed
+  ig_trace:
+    status: partial
+    requirements: []
+    targets:
+    - profile: https://fhir.doh.gov.ph/phcore/StructureDefinition/ph-core-organization
+      elements: [Organization.address]
+    reason: The data dictionary has no receiving facility address (REF-10 and REF-11 cover name and NHFR code only).
 - id: TR-009
   data_requirement: Name of referring practitioner
   criteria: TS1 TS1-03.1 · TS2 TS2-03.1 · TS0-06.3
@@ -115,6 +175,12 @@ entries:
   status_notes: |
     Confirmed
     Practitioner identifier model pending (Connectathon Issue #10); IG example uses PRC licence.
+  ig_trace:
+    status: mapped
+    requirements: [REF-1]
+    targets:
+    - profile: https://fhir.doh.gov.ph/phcore/StructureDefinition/ph-core-practitioner
+      elements: [Practitioner.name]
 - id: TR-010
   data_requirement: Referring practitioner role ★
   criteria: TS1 TS1-03.2 · TS2 TS2-03.2 · TS0-02.1, TS0-04.1
@@ -127,6 +193,12 @@ entries:
   source: SRC-01
   expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
   status_notes: Confirmed
+  ig_trace:
+    status: mapped
+    requirements: [REF-2]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-practitioner-role
+      elements: [PractitionerRole.code]
 - id: TR-011
   data_requirement: Care navigator — referring facility
   criteria: TS1 TS1-03.3 · TS2 TS2-03.3
@@ -141,6 +213,11 @@ entries:
   status_notes: |
     TDG to confirm
     IG models the care navigator on the receiving side only (Task.owner / ServiceRequest.performer).
+  ig_trace:
+    status: unmapped
+    requirements: []
+    targets: []
+    reason: 'REF-9 (Care Navigator) is receiving staff (Task.owner, ServiceRequest.performer). The IG has no requirement key or element for a care navigator at the referring facility.'
 - id: TR-012
   data_requirement: Referring practitioner is the requester ★
   criteria: TS1 TS1-03.4 · TS2 TS2-10.4 · TS3-03.2
@@ -155,6 +232,13 @@ entries:
   status_notes: |
     Confirmed
     Task.requester is also 1..1 (see TS1-12.3).
+  ig_trace:
+    status: mapped
+    requirements: [REF-1, REF-2]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-service-request
+      elements: [ServiceRequest.requester]
+    note: ERefServiceRequest maps REF-1 and REF-2 to ServiceRequest.requester.
 - id: TR-013
   data_requirement: Patient full name
   criteria: TS1 TS1-04.1 · TS2 TS2-04.1 · TS3-01, TD-D24
@@ -167,6 +251,12 @@ entries:
   source: —
   expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
   status_notes: Confirmed
+  ig_trace:
+    status: mapped
+    requirements: [REF-21]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-patient
+      elements: [Patient.name]
 - id: TR-014
   data_requirement: PhilSys number ★
   criteria: TS1 TS1-04.2 · TS2 TS2-04.2 · TS0-07.2, TS1-16
@@ -181,6 +271,12 @@ entries:
   status_notes: |
     Confirmed
     IG example: PUT Patient?identifier=<PhilSys system>|<number> (patient matching).
+  ig_trace:
+    status: mapped
+    requirements: [REF-25]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-patient
+      elements: ['Patient.identifier:PHCorePhilSysID']
 - id: TR-015
   data_requirement: PhilHealth ID ★
   criteria: TS1 TS1-04.3 · TS2 TS2-04.3 · TS0-07.1, TS1-16
@@ -193,6 +289,12 @@ entries:
   source: SRC-13
   expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
   status_notes: Confirmed
+  ig_trace:
+    status: mapped
+    requirements: [REF-26]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-patient
+      elements: ['Patient.identifier:PHCorePhilHealthID']
 - id: TR-016
   data_requirement: Birth date
   criteria: TS1 TS1-04.4 · TS2 TS2-04.4 / .5 · TS3-01.1, TS3-02.3
@@ -205,6 +307,13 @@ entries:
   source: —
   expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
   status_notes: Confirmed
+  ig_trace:
+    status: mapped
+    requirements: [REF-23, REF-24]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-patient
+      elements: [Patient.birthDate]
+    note: REF-24 (age) is computed from Patient.birthDate.
 - id: TR-017
   data_requirement: Sex ★
   criteria: TS1 TS1-04.5 · TS2 TS2-04.6 · TS0-01.1
@@ -217,6 +326,12 @@ entries:
   source: SRC-05
   expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
   status_notes: Confirmed
+  ig_trace:
+    status: mapped
+    requirements: [REF-22]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-patient
+      elements: [Patient.gender]
 - id: TR-018
   data_requirement: Civil status
   criteria: TS1 TS1-04.6 · TS2 TS2-04.7 · TS0-01.3
@@ -231,6 +346,13 @@ entries:
   status_notes: |
     Confirmed
     Required binding in the IG — added to TS0-01 in Rev 7.
+  ig_trace:
+    status: partial
+    requirements: []
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-patient
+      elements: [Patient.maritalStatus]
+    reason: The data dictionary has no civil status element; ERefPatient marks Patient.maritalStatus Must Support without a key.
 - id: TR-019
   data_requirement: Patient address (PSGC)
   criteria: TS1 TS1-04.7 · TS2 TS2-04.8 · TS0-06.1, L3-15.3
@@ -243,6 +365,12 @@ entries:
   source: SRC-10
   expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
   status_notes: Confirmed
+  ig_trace:
+    status: mapped
+    requirements: [REF-27]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-patient
+      elements: [Patient.address]
 - id: TR-020
   data_requirement: Patient contact number
   criteria: TS1 TS1-04.8 · TS2 TS2-04.9 · TS0-01.2
@@ -255,6 +383,12 @@ entries:
   source: SRC-05
   expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
   status_notes: Confirmed
+  ig_trace:
+    status: mapped
+    requirements: [REF-28]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-patient
+      elements: [Patient.telecom]
 - id: TR-021
   data_requirement: PWD registration
   criteria: TS1 TS1-04.9 · TS2 TS2-04.10
@@ -267,6 +401,12 @@ entries:
   source: —
   expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
   status_notes: Confirmed
+  ig_trace:
+    status: mapped
+    requirements: [REF-30]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-patient
+      elements: ['Patient.extension:pwdDisability']
 - id: TR-022
   data_requirement: Accompanied by / next of kin
   criteria: TS1 TS1-05 · TS2 TS2-04.11 · TS0-01.4
@@ -281,6 +421,14 @@ entries:
   status_notes: |
     Confirmed
     Cardinality shown is for Patient.contact.relationship.
+  ig_trace:
+    status: mapped
+    requirements: [REF-29]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-patient
+      elements: [Patient.contact, Patient.contact.relationship, Patient.contact.name]
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-related-person
+      elements: [RelatedPerson.relationship, RelatedPerson.name]
 - id: TR-023
   data_requirement: Date of referral
   criteria: TS1 TS1-06.1 · TS2 TS2-05.1 · IND-01, TS3-05.3
@@ -295,6 +443,12 @@ entries:
   status_notes: |
     Confirmed
     Basis of the reporting period (IND-01).
+  ig_trace:
+    status: mapped
+    requirements: [REF-13]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-service-request
+      elements: [ServiceRequest.authoredOn]
 - id: TR-024
   data_requirement: Referral category ★
   criteria: TS1 TS1-06.2 · TS2 TS2-05.2 · TS0-02.2, TS0-04.2
@@ -307,6 +461,13 @@ entries:
   source: SRC-02
   expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
   status_notes: Confirmed
+  ig_trace:
+    status: mapped
+    requirements: [REF-14]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-service-request
+      elements: [ServiceRequest.category]
+    note: ERefServiceRequest maps REF-14 to ServiceRequest.category; the data dictionary row still names ServiceRequest.priority.
 - id: TR-025
   data_requirement: Priority ★
   criteria: TS1 TS1-06.3 · TS2 TS2-05.3 · TS0-02.3
@@ -321,6 +482,13 @@ entries:
   status_notes: |
     IG discrepancy — TDG to confirm
     Rev 6 used EReferralPriority (routine | urgent | stat), which exists only in the workflow-branch build. The 9 Sep 2026 v0.1.0 main build does not profile priority: only the base FHIR required binding applies (RequestPriority: routine | urgent | asap | stat) and it is not Must Support. TDG to confirm the value set and whether priority stays critical.
+  ig_trace:
+    status: partial
+    requirements: []
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-service-request
+      elements: [ServiceRequest.priority]
+    reason: 'ServiceRequest.priority exists only as the base FHIR element: not Must Support, no PHeReF binding. REF-14 now maps to ServiceRequest.category.'
 - id: TR-026
   data_requirement: Reason for referral ★
   criteria: TS1 TS1-06.4 · TS2 TS2-05.4 · TS0-02.4, TS0-04.3, IND-06
@@ -335,6 +503,12 @@ entries:
   status_notes: |
     Confirmed
     Now a REQUIRED binding in v0.1.0 (Rev 6 noted 'example').
+  ig_trace:
+    status: mapped
+    requirements: [REF-16]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-service-request
+      elements: [ServiceRequest.reasonCode]
 - id: TR-027
   data_requirement: Subject link ★
   criteria: TS1 TS1-06.5
@@ -347,6 +521,13 @@ entries:
   source: —
   expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
   status_notes: Confirmed
+  ig_trace:
+    status: mapped
+    requirements: [REF-21]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-service-request
+      elements: [ServiceRequest.subject]
+    note: ERefServiceRequest annotates ServiceRequest.subject with REF-21 (patient demographics).
 - id: TR-028
   data_requirement: Performer (receiving facility)
   criteria: TS1 TS1-06.5 · TS2 TS2-01 · TS3-01.2
@@ -361,6 +542,12 @@ entries:
   status_notes: |
     Confirmed
     0..* in the IG; mandatory by DOH rule (TS3-01.2) because the referral must be addressed.
+  ig_trace:
+    status: mapped
+    requirements: [REF-10, REF-11]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-service-request
+      elements: [ServiceRequest.performer]
 - id: TR-029
   data_requirement: Intent / status
   criteria: TS1 TS1-06.6
@@ -373,6 +560,13 @@ entries:
   source: —
   expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
   status_notes: Confirmed
+  ig_trace:
+    status: partial
+    requirements: []
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-service-request
+      elements: [ServiceRequest.intent, ServiceRequest.status]
+    reason: The data dictionary has no key for intent or status; ERefServiceRequest fixes intent = order without a key.
 - id: TR-030
   data_requirement: Chief complaint
   criteria: TS1 TS1-07.1 · TS2 TS2-06.1
@@ -385,6 +579,12 @@ entries:
   source: —
   expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
   status_notes: Confirmed
+  ig_trace:
+    status: mapped
+    requirements: [REF-31]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-condition
+      elements: [Condition.code.text, Condition.category]
 - id: TR-031
   data_requirement: Working impression ★
   criteria: TS1 TS1-07.2 · TS2 TS2-06.2 · TS0-05.3, IND-10
@@ -399,6 +599,12 @@ entries:
   status_notes: |
     TDG to confirm
     Binding is 'example' in the IG; ICD-10 used by DOH decision (SRC-08).
+  ig_trace:
+    status: mapped
+    requirements: [REF-41]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-condition
+      elements: [Condition.code, Condition.category]
 - id: TR-032
   data_requirement: Clinical history
   criteria: TS1 TS1-07.3 · TS2 TS2-06.3
@@ -411,6 +617,13 @@ entries:
   source: —
   expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
   status_notes: Confirmed
+  ig_trace:
+    status: mapped
+    requirements: [REF-32]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-condition
+      elements: [Condition.note]
+    note: ERefCondition maps REF-32 to Condition.note; the data dictionary row names Observation.note.
 - id: TR-033
   data_requirement: Vital signs (BP, HR, RR, SpO2, temp, weight) ★BP
   criteria: TS1 TS1-08 · TS2 TS2-07 · TS0-05.2, TS3-02.2
@@ -425,6 +638,12 @@ entries:
   status_notes: |
     Confirmed
     Binding of Observation.code is 'example'; LOINC vital-sign codes per SRC-07.
+  ig_trace:
+    status: mapped
+    requirements: [REF-33, REF-34, REF-35, REF-36, REF-37, REF-38]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-observation
+      elements: [Observation.code, 'Observation.value[x]', Observation.component]
 - id: TR-034
   data_requirement: Laboratory result attachment
   criteria: TS1 TS1-09 · TS2 TS2-08 · L4-05
@@ -439,6 +658,12 @@ entries:
   status_notes: |
     Confirmed
     ERefDiagnosticReport added to the IG on 9 Sep 2026.
+  ig_trace:
+    status: mapped
+    requirements: [REF-40]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-diagnostic-report
+      elements: [DiagnosticReport.presentedForm]
 - id: TR-035
   data_requirement: Treatment given
   criteria: TS1 TS1-10 · TS2 TS2-09.1
@@ -451,6 +676,15 @@ entries:
   source: —
   expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
   status_notes: Confirmed
+  ig_trace:
+    status: mapped
+    requirements: [REF-39]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-medication-administration
+      elements: [MedicationAdministration]
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-procedure
+      elements: [Procedure]
+    note: The data dictionary row names Procedure.note; ERefMedicationAdministration claims REF-39.
 - id: TR-036
   data_requirement: Professional signature
   criteria: TS1 TS1-11.1 · TS2 TS2-09.2
@@ -463,6 +697,12 @@ entries:
   source: —
   expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
   status_notes: Confirmed
+  ig_trace:
+    status: mapped
+    requirements: [REF-4]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-provenance
+      elements: [Provenance.signature]
 - id: TR-037
   data_requirement: Date & time of signature
   criteria: TS1 TS1-11.2 · TS2 TS2-09.3
@@ -475,6 +715,12 @@ entries:
   source: —
   expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
   status_notes: Confirmed
+  ig_trace:
+    status: mapped
+    requirements: [REF-3]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-provenance
+      elements: [Provenance.recorded]
 - id: TR-038
   data_requirement: Referral task status = requested ★
   criteria: TS1 TS1-12.1 · TS2 TS2-11 · TS0-02.5, TS2-13.1
@@ -487,6 +733,13 @@ entries:
   source: SRC-04
   expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
   status_notes: Confirmed
+  ig_trace:
+    status: partial
+    requirements: []
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task
+      elements: [Task.status]
+    reason: REF-17 and REF-18 cover the receiving actions; the data dictionary has no key for the initial status requested.
 - id: TR-039
   data_requirement: Task linked to referral ★
   criteria: TS1 TS1-12.2
@@ -499,6 +752,13 @@ entries:
   source: —
   expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
   status_notes: Confirmed
+  ig_trace:
+    status: partial
+    requirements: []
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task
+      elements: [Task.focus]
+    reason: The data dictionary has no key for the Task-to-ServiceRequest link.
 - id: TR-040
   data_requirement: Task requester / owner
   criteria: TS1 TS1-12.3 · TS2 TS2-10.2
@@ -511,6 +771,13 @@ entries:
   source: —
   expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
   status_notes: Confirmed
+  ig_trace:
+    status: partial
+    requirements: []
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task
+      elements: [Task.requester, Task.owner]
+    reason: REF-9 (Care Navigator) is the only key on Task.owner / Task.requester; it is traced by TR-046. No key covers the requester / owner link itself.
 - id: TR-041
   data_requirement: Date / time sent
   criteria: TS1 TS1-12.4 · TS2-13.1
@@ -523,6 +790,13 @@ entries:
   source: —
   expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
   status_notes: Confirmed
+  ig_trace:
+    status: partial
+    requirements: []
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task
+      elements: [Task.authoredOn]
+    reason: 'No key for date / time sent. The data dictionary maps REF-15 (Time Called) to Task.authoredOn, but ERefServiceRequest maps REF-15 to ServiceRequest.occurrence[x].'
 - id: TR-042
   data_requirement: Encounter at referring facility
   criteria: TS1 TS1-13 · TS2 TS2-06.4
@@ -535,6 +809,15 @@ entries:
   source: —
   expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
   status_notes: Confirmed
+  ig_trace:
+    status: partial
+    requirements: []
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-service-request
+      elements: [ServiceRequest.encounter]
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-encounter
+      elements: [Encounter.status]
+    reason: The data dictionary has no key for the referring encounter.
 - id: TR-043
   data_requirement: Time called (info only)
   criteria: TS1 TS1-14
@@ -549,6 +832,13 @@ entries:
   status_notes: |
     TDG to confirm
     IG v0.1.0 comments map Time Called to occurrence[x]; Rev 6 recorded 'no IG element'. Remains info-only until confirmed.
+  ig_trace:
+    status: mapped
+    requirements: [REF-15]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-service-request
+      elements: ['ServiceRequest.occurrence[x]']
+    note: 'ERefServiceRequest maps REF-15 to occurrence[x]; the data dictionary row maps it to Task.authoredOn.'
 - id: TR-044
   data_requirement: Mode of transportation (info only)
   criteria: TS1 TS1-15
@@ -561,6 +851,11 @@ entries:
   source: —
   expected: Info only
   status_notes: TDG to confirm
+  ig_trace:
+    status: unmapped
+    requirements: []
+    targets: []
+    reason: Neither IG has a requirement key or element for mode of transportation.
 - id: TR-045
   data_requirement: Patient matching (no duplicate) ★
   criteria: TS1 TS1-16 · IND-02
@@ -573,6 +868,13 @@ entries:
   source: SRC-13, SRC-14
   expected: Single Patient for 3 referrals
   status_notes: Confirmed
+  ig_trace:
+    status: mapped
+    requirements: [REF-25, REF-26]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-patient
+      elements: ['Patient.identifier:PHCorePhilSysID', 'Patient.identifier:PHCorePhilHealthID']
+    note: Conditional update (patient matching) is server behaviour; only the identifiers are elements.
 - id: TR-046
   data_requirement: Receiving practitioner / care navigator
   criteria: TS2 TS2-10
@@ -585,6 +887,12 @@ entries:
   source: SRC-01
   expected: —
   status_notes: Confirmed
+  ig_trace:
+    status: mapped
+    requirements: [REF-9]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task
+      elements: [Task.owner]
 - id: TR-047
   data_requirement: 'Receiving response: received / accepted / rejected / completed ★'
   criteria: TS2 TS2-11, TS2-12 · TS2-13
@@ -597,6 +905,12 @@ entries:
   source: SRC-04
   expected: —
   status_notes: Confirmed
+  ig_trace:
+    status: mapped
+    requirements: [REF-17, REF-18]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task
+      elements: [Task.status, Task.statusReason, Task.businessStatus]
 - id: TR-048
   data_requirement: Status timestamps ★
   criteria: TS2 TS2-13 · IND-08
@@ -609,6 +923,13 @@ entries:
   source: —
   expected: —
   status_notes: Confirmed
+  ig_trace:
+    status: partial
+    requirements: []
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task
+      elements: [Task.authoredOn, Task.lastModified]
+    reason: The data dictionary has no key for status timestamps.
 - id: TR-049
   data_requirement: Onward referral
   criteria: TS1 TS1-T.04 · L4-10
@@ -621,6 +942,15 @@ entries:
   source: —
   expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
   status_notes: TDG to confirm
+  ig_trace:
+    status: mapped
+    requirements: [REF-18]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-service-request
+      elements: [ServiceRequest.replaces, ServiceRequest.basedOn]
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task
+      elements: [Task.businessStatus]
+    note: REF-18 (Referred / forwarded) uses Task.status rejected + businessStatus referred-onward in the IG examples.
 - id: TR-050
   data_requirement: Profile declaration (all resources)
   criteria: TS1 TS1-T.03 · TS1-T.02
@@ -633,3 +963,8 @@ entries:
   source: —
   expected: Declared on every resource
   status_notes: Confirmed
+  ig_trace:
+    status: unmapped
+    requirements: []
+    targets: []
+    reason: meta.profile applies to every resource; it is not one profile element and has no requirement key.

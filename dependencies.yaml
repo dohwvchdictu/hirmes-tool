@@ -1,0 +1,42 @@
+# The implementation guides the criteria are checked against.
+# The FHIR traceability register (registers/traceability.yaml, field ig_trace) points to profiles,
+# elements and requirement keys of exactly these versions.
+#
+# To move to a new IG version:
+#   1. Change version, git tag / commit and package_url below.
+#   2. Run: python scripts/ig_index.py   (writes ig/index.json from the packages and the data dictionary)
+#   3. Run: python scripts/check.py      (the trace check shows every TR- entry that no longer resolves)
+#   4. Fix the ig_trace fields, then commit: chore(deps): pin <IG> <version>
+fhir_version: 4.0.1
+
+igs:
+  ph_core:
+    name: PH Core Implementation Guide
+    package_id: fhir.ph.core
+    version: 0.2.1
+    canonical: https://fhir.doh.gov.ph/phcore
+    repository: https://github.com/UPM-NTHC/ph-core
+    git_tag: 0.2.1
+    git_commit: 84ca18f0eb41b321a236cbc5233c2d81ffdd37ae   # 2026-10-26, "Draft PH Core IG v0.2.1 (#425)"; tag 0.2.1 points here
+    package_url: https://build.fhir.org/ig/UPM-NTHC/ph-core/package.tgz
+    package_sha256: ef28ba6723e107f2fc864035b90cadda124fc2b36cf29b6cafc82c0eca4b4866   # CI build of 2026-10-26 05:47 UTC
+    release_label: ci-build
+
+  pheref:
+    name: PH eReferral Implementation Guide (PHeReF)
+    package_id: fhir.ph.ereferral
+    version: 0.1.0
+    canonical: https://fhir.doh.gov.ph/pheref
+    repository: https://github.com/UPM-NTHC/ph-ereferral
+    # Tag 0.1.0 (45d0d5e, 2026-06-21) predates ERefDiagnosticReport. The criteria use the main build of
+    # 9 Sep 2026, which still says version 0.1.0, so the commit is pinned and the tag is only recorded.
+    git_tag: 0.1.0
+    git_commit: da85c90085115799f65cd755ed31f84f26f06b13   # 2026-09-09, "Add ERefDiagnosticReport (#130)"; main
+    package_url: https://build.fhir.org/ig/UPM-NTHC/ph-ereferral/package.tgz
+    package_sha256: 9bb3c72beafc8936b8a58e43591f7dd4562cb9eb4805ee0aa1e12d453a88a971   # CI build of 2026-09-09 03:52 UTC
+    release_label: ci-build
+    # Requirement keys (REF-n) are the Element IDs of the TDG data dictionary at git_commit.
+    requirements: input/images/data-dictionary.csv
+    # The PHeReF build depends on fhir.ph.core "dev" (not a fixed version). Its profiles were
+    # snapshotted against the PH Core dev build of 9 Sep 2026, not against PH Core 0.2.1 above.
+    depends_on_ph_core: dev
