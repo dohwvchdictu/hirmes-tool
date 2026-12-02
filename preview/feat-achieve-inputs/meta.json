@@ -3,18 +3,18 @@
  "ref_type": "branch",
  "kind": "branch",
  "path": "preview/feat-achieve-inputs",
- "commit": "8a3f67e",
- "commit_date": "2026-12-02T14:22:13+08:00",
- "subject": "feat(testdata): read registers/traceability.yaml in the citation check",
- "built": "2026-12-02 14:22 PHT",
- "built_iso": "2026-12-02T06:22:39+00:00",
+ "commit": "77be9e5",
+ "commit_date": "2026-12-02T15:38:04+08:00",
+ "subject": "Merge pull request #12 from dohwvchdictu/feat/level-restructure",
+ "built": "2026-12-02 15:38 PHT",
+ "built_iso": "2026-12-02T07:38:20+00:00",
  "ok": false,
  "files": {
   "scorecard": "index.html"
  },
  "error": "scripts/build_xlsx.py failed",
  "version": "unreleased draft",
- "label": "unreleased draft \u00b7 branch feat/achieve-inputs \u00b7 commit 8a3f67e",
+ "label": "unreleased draft \u00b7 branch feat/achieve-inputs \u00b7 commit 77be9e5",
  "counts": {
   "criteria": 103,
   "sub_items": 272

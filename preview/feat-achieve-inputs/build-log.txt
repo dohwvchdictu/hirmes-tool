@@ -11,15 +11,15 @@ L1            6        1       0    12     0      6
 L2A           8        4      13    20     1      7
 L2B          20        3      18    58     2     18
 L2C          13        3      19    50     0     13
-L2D          22        7      12    51     0     22
+L2D           3        1       0     3     0      3
 L3           21        4       0    52     1     20
-L4            7        1       0    23     0      7
+L4           26        7      12    71     0     26
 TOTAL       103       27      62   272     4     99
 
 0 error(s), 2 warning(s).
 
-$ scripts/build_web.py --out /tmp/tmp2u1kb5is/out
-Wrote web scorecard to /tmp/tmp2u1kb5is/out
+$ scripts/build_web.py --out /tmp/tmpqvjabvg1/out
+Wrote web scorecard to /tmp/tmpqvjabvg1/out
 
-$ scripts/build_xlsx.py --out /tmp/tmp2u1kb5is/out
-/opt/hostedtoolcache/Python/3.12.16/x64/bin/python: can't open file '/tmp/tmp2u1kb5is/src/scripts/build_xlsx.py': [Errno 2] No such file or directory
+$ scripts/build_xlsx.py --out /tmp/tmpqvjabvg1/out
+/opt/hostedtoolcache/Python/3.12.16/x64/bin/python: can't open file '/tmp/tmpqvjabvg1/src/scripts/build_xlsx.py': [Errno 2] No such file or directory
