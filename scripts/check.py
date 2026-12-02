@@ -260,8 +260,82 @@ def testdata_context(ref_type: str = "", ref: str = "") -> dict:
             "indicators": register_ids("indicators.yaml", "id"), "ref_type": ref_type, "ref": ref}
 
 
+def td_units(doc: dict) -> list[tuple[str, dict]]:
+    """[(ID, {field key: field})] of a section file. A row of B or C is the template with its own fields on top."""
+    if doc["section"] in ("A", "D"):
+        return [(s["id"], s.get("fields") or {}) for s in doc["scenarios"] if s.get("status") == "active"]
+    return [("template", doc["template"])] + [(r["id"], {**doc["template"], **(r.get("fields") or {})}) for r in doc["rows"]]
+
+
+def td_gens(doc: dict):
+    """(unit, name, generator) of every generator in a section file: fields, slots and the `gen` of a D change."""
+    for uid, fields in td_units(doc):
+        for key, f in fields.items():
+            yield uid, key, f["gen"]
+    for name, slot in (doc.get("slots") or {}).items():
+        yield "slots", name, slot["gen"]
+    for s in doc.get("scenarios") or []:
+        if s.get("status") == "active" and "gen" in (s.get("change") or {}):
+            yield s["id"], s["change"]["field"], s["change"]["gen"]
+
+
+def check_testdata_references(td: dict, criteria: dict, ctx: dict, err) -> None:
+    """R-exercises, R-trace, R-element, R-valueset and R-same."""
+    active_ids = {c["id"] for items in criteria.values() for c in active(items)}
+    active_ids |= {s["id"] for items in criteria.values() for c in active(items) for s in active_subs(c)}
+    index = ctx["index"]
+    elements = {e for ig in index.values() for p in ig["profiles"].values() for e in p["elements"]}
+    valuesets = {u for ig in index.values() for u in ig.get("valuesets", [])}
+    fields_of = {uid: fields for doc in td["sections"].values() for uid, fields in td_units(doc)}
+    for doc in td["sections"].values():
+        where = doc["_file"]
+        cites = [(s["id"], s["exercises"]) for s in doc.get("scenarios") or [] if s.get("status") == "active"]
+        cites += [(f"expected {e['key']}", e["exercises"]) for e in doc.get("expected") or []]
+        for who, ids in cites:
+            for i in ids:
+                if i not in active_ids:
+                    err(f"{where}: {who}: exercises {i}, which is not an active criterion or sub-item")
+        for uid, fields in td_units(doc):
+            if uid == "template" or doc["section"] in ("A", "D"):
+                for key, f in fields.items():
+                    tr = f.get("trace")
+                    if tr:
+                        entry = ctx["tr"].get(tr)
+                        allowed = [e for t in ((entry or {}).get("ig_trace") or {}).get("targets") or [] for e in t["elements"]]
+                        if entry is None:
+                            err(f"{where}: {uid}: {key}: trace {tr} is not in registers/traceability.yaml")
+                        elif f["element"] not in allowed:
+                            err(f"{where}: {uid}: {key}: element {f['element']} is not an element of {tr} ({', '.join(allowed)})")
+                    elif f["element"] not in elements:
+                        err(f"{where}: {uid}: {key}: element {f['element']} is not in any profile of the pinned IGs")
+        for uid, name, gen in td_gens(doc):
+            url = (gen.get("valueset") or {}).get("url")
+            if url and url not in valuesets and not url.startswith("http://hl7.org/fhir/ValueSet/"):
+                err(f"{where}: {uid}: {name}: ValueSet {url} is not in the pinned IGs")
+        # R-same: the target exists, and the references do not loop
+        edges = {}
+        for uid, fields in td_units(doc):
+            for key, f in fields.items():
+                ref = f["gen"].get("same")
+                if ref is None:
+                    continue
+                tid, tkey = ref.split(":") if ":" in ref else (uid, ref)
+                if tkey not in fields_of.get(tid, {}):
+                    err(f"{where}: {uid}: {key}: same {ref} does not name a field")
+                else:
+                    edges[(uid, key)] = (tid, tkey)
+        for start in edges:
+            seen_nodes, node = [], start
+            while node in edges and node not in seen_nodes:
+                seen_nodes.append(node)
+                node = edges[node]
+            if node in seen_nodes and node == start:
+                err(f"{where}: same references form a cycle: " + " -> ".join(f"{u}:{k}" for u, k in seen_nodes + [start]))
+
+
 def check_testdata(td: dict, criteria: dict, ctx: dict, err, warn) -> None:
     """Rules of testdata/*.yaml that the JSON Schema cannot express."""
+    check_testdata_references(td, criteria, ctx, err)
     where = "testdata/identifiers.yaml"
     release = ctx.get("ref_type") == "tag" and "-rc" not in ctx.get("ref", "")
     for kind, k in td["identifiers"].items():

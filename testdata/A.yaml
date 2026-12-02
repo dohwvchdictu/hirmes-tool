@@ -1,0 +1,171 @@
+# Section A: the test referral that the registrant sends (TS0, TS1, TS2).
+# Fields are rules, not values. ACHIEVE generates the values for each run, so no two runs use the same values.
+# The registrant's own facility data (TR-001 to TR-005), the care navigator (TR-011), the mode of transport
+# (TR-044), the profile declaration (TR-050) and the working impression (TR-031) have no field yet: the first
+# four come from the registrant's own system, and TR-031 needs the ICD-10 ValueSet URL of the DOH terminology server.
+section: A
+title: Test referral
+used_in: [TS0, TS1, TS2]
+scenarios:
+- id: TD-A01
+  status: active
+  purpose: One complete referral that the registrant sends to the counterpart facility.
+  exercises: [TS0-01.1, TS0-01.3, TS0-01.4, TS0-02.1, TS0-02.2, TS0-02.3, TS0-02.4, TS0-05.2, TS0-06.1, TS0-06.2, TS0-06.3,
+              TS0-07.1, TS0-07.2, TS1-02, TS1-03, TS1-04.1, TS1-04.2, TS1-04.3, TS1-04.4, TS1-04.5, TS1-04.6, TS1-04.7,
+              TS1-04.9, TS1-05, TS1-06.1, TS1-06.2, TS1-06.3, TS1-06.4, TS1-06.5, TS1-07.1, TS1-07.3, TS1-08.1, TS1-08.2,
+              TS1-08.3, TS1-08.4, TS1-08.5, TS1-08.6, TS1-10, TS1-11.2, TS1-14]
+  repeat: 1
+  awaits: send
+  fields:
+    referral.performer:
+      element: ServiceRequest.performer
+      trace: TR-028
+      gen: {registry: {name: nhfr, where: {sandbox: true}}}
+    practitioner.given:
+      element: Practitioner.name
+      trace: TR-009
+      gen: {name: {part: given}}
+    practitioner.family:
+      element: Practitioner.name
+      trace: TR-009
+      gen: {name: {part: family}}
+    practitioner.role:
+      element: PractitionerRole.code
+      trace: TR-010
+      gen: {valueset: {url: "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role"}}
+    referral.requester:
+      element: ServiceRequest.requester
+      trace: TR-012
+      gen: {registry: {name: nhwr}}
+    patient.given:
+      element: Patient.name
+      trace: TR-013
+      gen: {name: {part: given, sex_from: patient.gender}}
+    patient.family:
+      element: Patient.name
+      trace: TR-013
+      gen: {name: {part: family}}
+    patient.philsys:
+      element: Patient.identifier:PHCorePhilSysID
+      trace: TR-014
+      gen: {identifier: {kind: philsys}}
+    patient.philhealth:
+      element: Patient.identifier:PHCorePhilHealthID
+      trace: TR-015
+      gen: {identifier: {kind: philhealth}}
+    patient.birth_date:
+      element: Patient.birthDate
+      trace: TR-016
+      gen: {age: {years: [1, 80]}}
+    patient.gender:
+      element: Patient.gender
+      trace: TR-017
+      gen: {valueset: {url: "http://hl7.org/fhir/ValueSet/administrative-gender", codes: [male, female]}}
+    patient.civil_status:
+      element: Patient.maritalStatus
+      trace: TR-018
+      gen: {valueset: {url: "http://hl7.org/fhir/ValueSet/marital-status", codes: [S, M]}}
+    patient.address:
+      element: Patient.address
+      trace: TR-019
+      gen: {registry: {name: psgc, level: barangay}}
+    patient.pwd:
+      element: Patient.extension:pwdDisability
+      trace: TR-021
+      gen: {valueset: {url: "https://fhir.doh.gov.ph/pheref/ValueSet/pwd-disability-type-vs"}}
+    patient.contact_relationship:
+      element: Patient.contact.relationship
+      trace: TR-022
+      gen: {valueset: {url: "https://fhir.doh.gov.ph/pheref/ValueSet/ereferral-relationship-type"}}
+    patient.contact_name:
+      element: Patient.contact.name
+      trace: TR-022
+      gen: {name: {part: given}}
+    referral.authored:
+      element: ServiceRequest.authoredOn
+      trace: TR-023
+      gen: {datetime: {anchor: reveal, offset: ["-PT2H", "-PT10M"]}}
+    referral.category:
+      element: ServiceRequest.category
+      trace: TR-024
+      gen: {valueset: {url: "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category"}}
+    referral.priority:
+      element: ServiceRequest.priority
+      trace: TR-025
+      gen: {valueset: {url: "http://hl7.org/fhir/ValueSet/request-priority", codes: [routine, urgent]}}
+    referral.reason:
+      element: ServiceRequest.reasonCode
+      trace: TR-026
+      gen: {valueset: {url: "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type"}}
+    referral.time_called:
+      element: ServiceRequest.occurrence[x]
+      trace: TR-043
+      gen: {datetime: {anchor: reveal, offset: ["-PT30M", "-PT15M"]}}
+    complaint.text:
+      element: Condition.code.text
+      trace: TR-030
+      gen: {text: {words: [3, 8], with_tag: true}}
+    complaint.history:
+      element: Condition.note
+      trace: TR-032
+      gen: {text: {words: [6, 20]}}
+    vitals.bp_systolic:
+      element: Observation.component
+      trace: TR-033
+      gen: {int: {min: 90, max: 140, unit: {ucum: "mm[Hg]", display: millimeter of mercury}}}
+    vitals.bp_diastolic:
+      element: Observation.component
+      trace: TR-033
+      gen: {int: {min: 60, max: 90, unit: {ucum: "mm[Hg]", display: millimeter of mercury}}}
+    vitals.heart_rate:
+      element: Observation.value[x]
+      trace: TR-033
+      gen: {int: {min: 55, max: 120, unit: {ucum: /min, display: beats/minute}}}
+    vitals.heart_rate_code:
+      element: Observation.code
+      trace: TR-033
+      gen: {const: {system: "http://loinc.org", code: "8867-4", display: Heart rate}}
+    vitals.respiratory_rate:
+      element: Observation.value[x]
+      trace: TR-033
+      gen: {int: {min: 12, max: 24, unit: {ucum: /min, display: breaths/minute}}}
+    vitals.oxygen_saturation:
+      element: Observation.value[x]
+      trace: TR-033
+      gen: {int: {min: 94, max: 100, unit: {ucum: "%", display: percent}}}
+    vitals.temperature:
+      element: Observation.value[x]
+      trace: TR-033
+      gen: {decimal: {min: 36.0, max: 38.5, places: 1, unit: {ucum: Cel, display: degree Celsius}}}
+    vitals.weight:
+      element: Observation.value[x]
+      trace: TR-033
+      gen: {decimal: {min: 10.0, max: 100.0, places: 1, unit: {ucum: kg, display: kilogram}}}
+    treatment.drug:
+      element: MedicationAdministration.medication[x]
+      gen: {valueset: {url: "https://fhir.doh.gov.ph/phcore/ValueSet/drugs-vs"}}
+    signature.recorded:
+      element: Provenance.recorded
+      trace: TR-037
+      gen: {datetime: {anchor: reveal, offset: ["-PT9M", "-PT1M"]}}
+  invariants:
+  - {before: [patient.birth_date, referral.authored]}
+  - {before: [referral.authored, signature.recorded]}
+- id: TD-A02
+  status: active
+  purpose: Three referrals for one patient. The SHR must keep one Patient (TS1-16).
+  exercises: [TS1-16.1, TS1-16.2, TS1-16.3]
+  repeat: 3
+  awaits: send
+  fields:
+    patient.philsys:
+      element: Patient.identifier:PHCorePhilSysID
+      trace: TR-045
+      gen: {same: "TD-A01:patient.philsys"}
+    complaint.text:
+      element: Condition.code.text
+      trace: TR-030
+      gen: {text: {words: [3, 8], with_tag: true}}
+  invariants:
+  - {equal: [patient.philsys]}
+  - {distinct: [complaint.text]}

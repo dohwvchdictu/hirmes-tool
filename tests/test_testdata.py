@@ -5,6 +5,7 @@
     python tests/test_testdata.py
 """
 import copy
+import json
 import sys
 from pathlib import Path
 
@@ -114,6 +115,59 @@ def test_placeholder_warns_on_branch_and_fails_on_release_tag():
     assert not run_check(td, "branch", "main")[0]
     assert any("placeholder" in e for e in run_check(td, "tag", "v1.1.0")[0])
     assert not run_check(td, "tag", "v1.1.0-rc1")[0]
+
+
+# ---- Task 2: Section A and the reference checks
+def section_a():
+    td = load_testdata()
+    return td, td["sections"]["A"]["scenarios"][0]
+
+
+def messages(td):
+    errs, warns = run_check(td)
+    return errs + warns
+
+
+def test_exercises_must_be_active_ids():
+    td, a01 = section_a()
+    a01["exercises"].append("TS1-99.1")
+    assert any("testdata/A.yaml: TD-A01: exercises TS1-99.1, which is not an active criterion or sub-item" in m for m in messages(td))
+
+
+def test_element_must_be_in_trace_targets():
+    td, a01 = section_a()
+    a01["fields"]["patient.birth_date"] = {"element": "Patient.gender", "trace": "TR-016", "gen": {"age": {"years": [1, 80]}}}
+    assert any("TD-A01: patient.birth_date: element Patient.gender is not an element of TR-016 (Patient.birthDate)" in m for m in messages(td))
+
+
+def test_element_without_trace_must_be_indexed():
+    td, a01 = section_a()
+    a01["fields"]["patient.extra"] = {"element": "Patient.noSuchElement", "gen": {"const": 1}}
+    assert any("TD-A01: patient.extra: element Patient.noSuchElement is not in any profile of the pinned IGs" in m for m in messages(td))
+
+
+def test_valueset_must_be_in_pinned_igs_or_core():
+    td, a01 = section_a()
+    a01["fields"]["patient.core"] = {"element": "Patient.gender", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/anything"}}}
+    assert not any("patient.core" in m for m in messages(td))
+    a01["fields"]["patient.gone"] = {"element": "Patient.gender", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/no-such-set"}}}
+    assert any("TD-A01: patient.gone: ValueSet https://fhir.doh.gov.ph/pheref/ValueSet/no-such-set is not in the pinned IGs" in m for m in messages(td))
+
+
+def test_same_reference_must_resolve_and_not_cycle():
+    td, a01 = section_a()
+    a01["fields"]["patient.one"] = {"element": "Patient.gender", "gen": {"same": "patient.no_such_field"}}
+    assert any("TD-A01: patient.one: same patient.no_such_field does not name a field" in m for m in messages(td))
+    td, a01 = section_a()
+    a01["fields"]["patient.one"] = {"element": "Patient.gender", "gen": {"same": "patient.two"}}
+    a01["fields"]["patient.two"] = {"element": "Patient.gender", "gen": {"same": "patient.one"}}
+    assert any("same references form a cycle" in m for m in messages(td))
+
+
+def test_ig_index_has_valuesets_and_identifier_systems():
+    igs = json.loads((ROOT / "ig/index.json").read_text(encoding="utf-8"))["igs"]
+    assert "Patient.identifier:PHCorePhilSysID" in igs["ph_core"]["identifier_systems"]
+    assert igs["ph_core"]["valuesets"] and igs["pheref"]["valuesets"]
 
 
 if __name__ == "__main__":

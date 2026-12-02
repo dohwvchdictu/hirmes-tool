@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Department of Health – Western Visayas Center for Health Development
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Write ig/index.json: the profiles, element IDs and requirement keys of the IG versions pinned in
+"""Write ig/index.json: the profiles, element IDs, ValueSets, identifier systems and requirement keys of the IG versions pinned in
 dependencies.yaml. check.py reads the index, so the trace check runs without network access.
 
     python scripts/ig_index.py                          # download the pinned packages
@@ -32,9 +32,10 @@ def fetch(url: str) -> bytes:
         return r.read()
 
 
-def profiles(tgz: bytes) -> tuple[dict, dict]:
-    """package.json and {canonical: {"id", "type", "kind", "elements": [element IDs of the snapshot]}}"""
-    out, meta = {}, {}
+def profiles(tgz: bytes) -> tuple[dict, dict, list, dict]:
+    """package.json, {canonical: {"id", "type", "kind", "elements": [element IDs of the snapshot]}},
+    the canonical URLs of the ValueSets, and {identifier slice element ID: fixed system URI}."""
+    out, meta, valuesets, systems = {}, {}, [], {}
     with tarfile.open(fileobj=io.BytesIO(tgz), mode="r:gz") as tar:
         for m in tar.getmembers():
             if not m.isfile() or "/" not in m.name or m.name.count("/") != 1:
@@ -42,11 +43,17 @@ def profiles(tgz: bytes) -> tuple[dict, dict]:
             name = m.name.split("/", 1)[1]
             if name == "package.json":
                 meta = json.load(tar.extractfile(m))
+            elif name.startswith("ValueSet-") and name.endswith(".json"):
+                valuesets.append(json.load(tar.extractfile(m))["url"])
             elif name.startswith("StructureDefinition-") and name.endswith(".json"):
                 sd = json.load(tar.extractfile(m))
-                out[sd["url"]] = {"id": sd["id"], "type": sd["type"], "kind": sd["kind"],
-                                  "elements": [e["id"] for e in sd.get("snapshot", {}).get("element", [])]}
-    return meta, dict(sorted(out.items()))
+                elements = sd.get("snapshot", {}).get("element", [])
+                out[sd["url"]] = {"id": sd["id"], "type": sd["type"], "kind": sd["kind"], "elements": [e["id"] for e in elements]}
+                for e in elements:
+                    uri = e.get("fixedUri") or e.get("patternUri")
+                    if uri and e["id"].endswith(".system") and ".identifier" in e["id"]:
+                        systems.setdefault(e["id"].removesuffix(".system"), uri)
+    return meta, dict(sorted(out.items())), sorted(set(valuesets)), dict(sorted(systems.items()))
 
 
 def requirements(dep: dict) -> dict:
@@ -76,13 +83,15 @@ def main():
         if digest != dep["package_sha256"]:
             sys.exit(f"{key}: package SHA-256 is {digest}, dependencies.yaml pins {dep['package_sha256']}. "
                      "The build changed: check it is the pinned commit, then update package_sha256.")
-        meta, profs = profiles(tgz)
+        meta, profs, valuesets, systems = profiles(tgz)
         for k, want in (("name", dep["package_id"]), ("version", dep["version"]), ("canonical", dep["canonical"])):
             if meta.get(k) != want:
                 sys.exit(f"{key}: package.json {k} is {meta.get(k)!r}, dependencies.yaml pins {want!r}")
         entry = {k: dep[k] for k in ("package_id", "version", "canonical", "git_commit", "package_sha256")}
         entry["package_date"] = meta.get("date")
         entry["profiles"] = profs
+        entry["valuesets"] = valuesets
+        entry["identifier_systems"] = systems
         if dep.get("requirements"):
             entry["requirements"] = requirements(dep)
         index["igs"][key] = entry

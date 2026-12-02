@@ -1629,6 +1629,32 @@
       "Extension.value[x]"
      ]
     }
+   },
+   "valuesets": [
+    "https://fhir.doh.gov.ph/phcore/ValueSet/barangays",
+    "https://fhir.doh.gov.ph/phcore/ValueSet/cities",
+    "https://fhir.doh.gov.ph/phcore/ValueSet/drugs-vs",
+    "https://fhir.doh.gov.ph/phcore/ValueSet/educational-attainments",
+    "https://fhir.doh.gov.ph/phcore/ValueSet/indigenous-status-vs",
+    "https://fhir.doh.gov.ph/phcore/ValueSet/occupational-classifications",
+    "https://fhir.doh.gov.ph/phcore/ValueSet/ph-core-disability-type-vs",
+    "https://fhir.doh.gov.ph/phcore/ValueSet/prc-all-codes",
+    "https://fhir.doh.gov.ph/phcore/ValueSet/prc-council-codes",
+    "https://fhir.doh.gov.ph/phcore/ValueSet/prc-licensure-examinations",
+    "https://fhir.doh.gov.ph/phcore/ValueSet/prc-profession-codes",
+    "https://fhir.doh.gov.ph/phcore/ValueSet/provinces",
+    "https://fhir.doh.gov.ph/phcore/ValueSet/regions"
+   ],
+   "identifier_systems": {
+    "Organization.identifier:HcpnSite": "https://fhir.doh.gov.ph/phcore/Identifier/hcpn-code",
+    "Organization.identifier:NhfrCode": "https://nhfr.doh.gov.ph/",
+    "Organization.identifier:PAN": "http://nhdr.gov.ph/fhir/Identifier/philhealthaccreditationnumber",
+    "Organization.identifier:PEN": "http://nhdr.gov.ph/fhir/Identifier/philhealthemployernumber",
+    "Patient.identifier:PHCorePhilHealthID": "http://philhealth.gov.ph/fhir/Identifier/philhealth-id",
+    "Patient.identifier:PHCorePhilSysID": "http://philsys.gov.ph/fhir/Identifier/philsys-id",
+    "Practitioner.qualification:PRCLicense.identifier": "https://www.prc.gov.ph",
+    "RelatedPerson.identifier:PHCorePhilHealthID": "http://philhealth.gov.ph/fhir/Identifier/philhealth-id",
+    "RelatedPerson.identifier:PHCorePhilSysID": "http://philsys.gov.ph/fhir/Identifier/philsys-id"
    }
   },
   "pheref": {
@@ -2976,7 +3002,16 @@
      "data_element": "Working Impression (clinical reason)",
      "fhir_element": "Condition ├─ Condition.code ├─ Condition.category = encounter-diagnosis"
     }
-   }
+   },
+   "valuesets": [
+    "https://fhir.doh.gov.ph/pheref/ValueSet/ereferral-receiving-response",
+    "https://fhir.doh.gov.ph/pheref/ValueSet/ereferral-relationship-type",
+    "https://fhir.doh.gov.ph/pheref/ValueSet/pwd-disability-type-vs",
+    "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role",
+    "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
+    "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category"
+   ],
+   "identifier_systems": {}
   }
  }
 }
