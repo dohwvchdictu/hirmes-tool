@@ -1,0 +1,25 @@
+$ -m pip install --quiet --disable-pip-version-check -r requirements.txt
+
+$ scripts/check.py
+WARNING  testdata/identifiers.yaml: philsys: placeholder range, the DOH has not issued the test range yet
+WARNING  testdata/identifiers.yaml: philhealth: placeholder range, the DOH has not issued the test range yet
+
+Count Register
+Sheet  Criteria Critical  ★ subs  Subs  Info Scored
+L0            6        4       0     6     0      6
+L1            6        1       0    12     0      6
+L2A           8        4      13    20     1      7
+L2B          20        3      18    58     2     18
+L2C          13        3      19    50     0     13
+L2D           3        1       0     3     0      3
+L3           21        4       0    52     1     20
+L4           26        7      12    71     0     26
+TOTAL       103       27      62   272     4     99
+
+0 error(s), 2 warning(s).
+
+$ scripts/build_web.py --out /tmp/tmpq45cmp7a/out
+Wrote web scorecard to /tmp/tmpq45cmp7a/out
+
+$ scripts/build_xlsx.py --out /tmp/tmpq45cmp7a/out
+/opt/hostedtoolcache/Python/3.12.16/x64/bin/python: can't open file '/tmp/tmpq45cmp7a/src/scripts/build_xlsx.py': [Errno 2] No such file or directory

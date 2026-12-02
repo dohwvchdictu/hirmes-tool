@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-02T06:22:43+00:00",
+ "generated": "2026-12-02T06:59:52+00:00",
  "repository": "https://github.com/dohwvchdictu/hirmes-tool",
  "latest": null,
  "releases": [],
@@ -30,6 +30,28 @@
   }
  ],
  "branches": [
+  {
+   "ref": "feat/level-restructure",
+   "ref_type": "branch",
+   "kind": "branch",
+   "path": "preview/feat-level-restructure",
+   "commit": "0861725",
+   "commit_date": "2026-12-02T14:58:53+08:00",
+   "subject": "chore: record the scoring scenarios again after the level restructure (ACHIEVE decision C5)",
+   "built": "2026-12-02 14:59 PHT",
+   "built_iso": "2026-12-02T06:59:49+00:00",
+   "ok": false,
+   "files": {
+    "scorecard": "index.html"
+   },
+   "error": "scripts/build_xlsx.py failed",
+   "version": "unreleased draft",
+   "label": "unreleased draft \u00b7 branch feat/level-restructure \u00b7 commit 0861725",
+   "counts": {
+    "criteria": 103,
+    "sub_items": 272
+   }
+  },
   {
    "ref": "feat/achieve-inputs",
    "ref_type": "branch",
