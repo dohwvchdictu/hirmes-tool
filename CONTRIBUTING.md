@@ -1,7 +1,8 @@
 # Contributing
 
 A change is **one edit and one commit**. The workflows check it and regenerate every output.
-Never edit a generated workbook or document by hand; change the source file instead.
+Never edit a generated document by hand; change the source file instead. ACHIEVE is the system of record
+for an evaluation. The workbook is retired. A release from before the retirement keeps its workbook download.
 
 ## The routine
 
@@ -9,7 +10,7 @@ Never edit a generated workbook or document by hand; change the source file inst
    introduction (`criteria/sheets.yaml`). VS Code with the YAML extension checks the fields as you type.
 2. Run `python scripts/check.py` (optional locally; CI always runs it).
 3. Commit with a structured message (below) and push.
-4. Check the workflow run: it must be green. Download the generated workbook from the run if needed.
+4. Check the workflow run: it must be green. Download the generated web scorecard from the run if needed.
 5. When a revision is ready for the Project Workstreams, tag a release candidate (see *Releasing*).
 
 For a larger revision, work on a branch (for example `next-release`) and merge it into `main` when the
@@ -88,7 +89,7 @@ git tag v1.0.0-rc1 -m "Release candidate 1 for Project Workstreams review"
 git push origin v1.0.0-rc1
 ```
 
-The release workflow builds the workbook, the change summary (compared with the previous tag) and the
+The release workflow builds the web scorecard, the change summary (compared with the previous tag) and the
 change log, and publishes them as a GitHub Release. Tags with `-rc` are marked as pre-releases.
 After Project Workstreams approval, tag the final version (`v1.0.0`) on the approved commit.
 
@@ -197,6 +198,7 @@ hand in the tool: it is generated from the files below, so editing one file upda
 | A TB-, SRC-, TR- or IND- entry | the matching file in `registers/` | ID → popover with "Used by"; register page |
 | Help next to a control (ⓘ) | `registers/form-help.yaml` | ⓘ popover on Result, Scoring, Critical, Weight, Validation role, summary |
 | System Profile sections, field labels, help and choices; team roles, agencies and sign-off order | `criteria/profile.yaml` | System Profile page: hint under each field, ⓘ popover, ✎ Edit on each section; one row per person on the Printed Report sign-off (keep `key` unchanged; saved evaluations use it) |
+| Printed report: background and scope paragraphs | `criteria/report.yaml` | Printed report › Background, Scope and Coverage |
 | Developer's / Validator's guide, Evidence | the criterion's YAML (`developer_guide`, `validator_guide`, `evidence`) | Guide drawer (buttons under each criterion) |
 | Traces | the criterion's `traces` | Guide drawer › Traces, and "Used by" on the register entry |
 | Technical Reference Guide prose | `docs/reference-guide/reference-guide.md` | Reference (one page per chapter; the register tables appear where the guide has a `<!-- register: KEY -->` marker, see `docs/README.md`) |
@@ -245,9 +247,8 @@ the published site (they need the repository address that GitHub Actions provide
 - every file carries a license: content CC BY 4.0, code GPL-3.0-or-later (`reuse lint`; new folders need an entry in `REUSE.toml`)
 - every sheet has a threshold; an Approved policy has its approval details
 - every entry in `criteria/certificates-issued.yaml` matches its fingerprint, and the certificate checks above hold; `tool/cert.js` and `scripts/common.py` compute the same fingerprints, and the QR codes match the `qrcode` package (`tests/test_certificate.py`)
-- the generated workbook matches the YAML (round trip), and `tool/scoring.js` scores the test scenarios
-  of `tests/scenarios.yaml` with the recorded results (`python tests/test_scoring.py --record` records them
+- `tool/scoring.js` scores the test scenarios of `tests/scenarios.yaml` with the recorded results (`python tests/test_scoring.py --record` records them
   again after an intended scoring change)
 - `see:` entries in `registers/form-help.yaml` and criterion `terms:` resolve to a glossary term, abbreviation, register ID or criterion ID
 - every `<!-- register: KEY -->` marker in the Technical Reference Guide names a known register, and each register appears once
-- sheet `tab` names in `criteria/sheets.yaml` are valid Excel sheet names (at most 31 characters, none of `: \ / ? * [ ] '`) and unique; renaming a tab there renames the workbook sheet and every formula that refers to it
+- sheet `tab` names in `criteria/sheets.yaml` are unique

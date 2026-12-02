@@ -3,7 +3,7 @@
 """Shared helpers: load the criteria, sheets, scoring rules and version information.
 
 Every build and check script reads the repository through these functions, so the
-workbook, the web scorecard and the change summary always see the same data.
+web scorecard and the change summary always see the same data.
 """
 from __future__ import annotations
 
@@ -22,7 +22,6 @@ LEGACY_RETIRED_FILE = CRITERIA_DIR / "retired-legacy.yaml"
 SCORING_FILE = ROOT / "scoring.yaml"
 REGISTERS_DIR = ROOT / "registers"
 TESTDATA_DIR = ROOT / "testdata"
-TEMPLATE_XLSX = ROOT / "templates" / "scorecard-template.xlsx"
 CERTIFICATE_FILE = CRITERIA_DIR / "certificate.yaml"
 ISSUED_FILE = CRITERIA_DIR / "certificates-issued.yaml"
 
@@ -30,11 +29,11 @@ TITLE = "Healthcare Interoperability Readiness Matrix for EMR Systems"
 OWNER = "Department of Health – Western Visayas Center for Health Development"
 CONTENT_LICENSE = "CC BY 4.0"
 CODE_LICENSE = "GPL-3.0-or-later"
-# Licence notices on the web pages, the printed report and the workbook. Off for now; the LICENSE
+# Licence notices on the web pages and the printed report. Off for now; the LICENSE
 # files and the per-file licence headers in this repository are unaffected.
 SHOW_LICENSE_NOTICE = False
 # Times are stored in UTC (ISO 8601) and shown in the reader's own time zone on the web; where a
-# fixed text is needed (workbook, fallback) Philippine Standard Time is used.
+# fixed text is needed (fallback) Philippine Standard Time is used.
 PHT = _dt.timezone(_dt.timedelta(hours=8), "PHT")
 
 
@@ -45,13 +44,6 @@ def now_stamp() -> dict:
 
 
 CREDIT = f"Healthcare Interoperability Readiness Matrix for EMR Systems, {OWNER}, licensed under {CONTENT_LICENSE}"
-
-# Values as they appear in the workbook <-> values stored in YAML
-CRITICAL_TO_XLSX = {"yes": "Yes", "no": "No", "subs": "★ subs"}
-CRITICAL_FROM_XLSX = {v: k for k, v in CRITICAL_TO_XLSX.items()}
-SCORING_TO_XLSX = {"binary": "Binary", "count": "Count", "all-or-nothing": "All-or-nothing", "tier": "Tier"}
-SCORING_FROM_XLSX = {v: k for k, v in SCORING_TO_XLSX.items()}
-
 
 # --------------------------------------------------------------------------- YAML
 class _Dumper(yaml.SafeDumper):
@@ -163,6 +155,22 @@ def load_testdata(folder: Path = TESTDATA_DIR) -> dict:
     return out
 
 
+def retired_list(criteria_by_sheet: dict) -> list[dict]:
+    """Every retired, moved or merged ID (and retired sub-item) with its reason, legacy IDs first."""
+    rows = [{"id": x["id"], "revision": x["legacy_revision"], "action": x["action"],
+             "now": x.get("replaced_by") or "—", "reason": x["reason"]} for x in load_legacy_retired()]
+    for items in criteria_by_sheet.values():
+        for c in items:
+            if c.get("status", "active") != "active":
+                rows.append({"id": c["id"], "revision": f"v{c.get('retired_in', '')}", "action": c["status"].capitalize(),
+                             "now": c.get("replaced_by") or "—", "reason": c.get("reason", "")})
+            for s in c.get("sub_items") or []:
+                if s.get("status", "active") != "active":
+                    rows.append({"id": s["id"], "revision": f"v{s.get('retired_in', '')}", "action": "Removed",
+                                 "now": "—", "reason": s.get("reason", "")})
+    return rows
+
+
 def load_criteria(root: Path = ROOT) -> dict[str, list[dict]]:
     """Return {sheet_key: [criterion, ...]} in display order.
 
@@ -198,12 +206,6 @@ def _git(*args: str, root: Path = ROOT) -> str:
         return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, check=True).stdout.strip()
     except Exception:
         return ""
-
-
-def workbook_name(info: dict) -> str:
-    """File name of the generated scorecard workbook for a build (used by build_xlsx and the web page)."""
-    safe = re.sub(r"[^A-Za-z0-9._-]+", "-", info["version"]).strip("-")
-    return f"testing-criteria-scorecard-{safe}.xlsx"
 
 
 def version_info(root: Path = ROOT) -> dict:

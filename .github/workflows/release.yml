@@ -22,10 +22,9 @@ jobs:
       - name: Check
         run: |
           python scripts/check.py --counts
-          python tests/test_roundtrip.py
       - name: Build release files
         run: |
-          python scripts/build_xlsx.py --out dist
+          mkdir -p dist
           python scripts/change_summary.py --to "${GITHUB_REF_NAME}" --out dist/CHANGE-SUMMARY.md
           python scripts/build_web.py --out site
           (cd site && zip -qr "../dist/web-scorecard-${GITHUB_REF_NAME}.zip" .)
@@ -57,7 +56,6 @@ jobs:
           body_path: dist/RELEASE-NOTES.md
           prerelease: ${{ contains(github.ref_name, '-rc') }}
           files: |
-            dist/*.xlsx
             dist/CHANGE-SUMMARY.md
             dist/CHANGELOG.md
             dist/web-scorecard-*.zip

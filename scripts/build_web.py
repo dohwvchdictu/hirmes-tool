@@ -17,23 +17,13 @@ import shutil
 from pathlib import Path
 
 from build_reference import build_reference
-from build_xlsx import retired_list
-from common import (CERTIFICATE_FILE, ISSUED_FILE, SHOW_LICENSE_NOTICE, CODE_LICENSE, CONTENT_LICENSE, CREDIT, OWNER, ROOT, SHEETS_FILE, TEMPLATE_XLSX, TITLE, _git, active,
-                    active_subs, load_criteria, load_scoring, load_sheets, load_testdata, load_yaml, version_info, workbook_name, yaml_lines)
+from common import (CERTIFICATE_FILE, ISSUED_FILE, SHOW_LICENSE_NOTICE, CODE_LICENSE, CONTENT_LICENSE, CREDIT, OWNER, ROOT, SHEETS_FILE, TITLE, _git, active,
+                    active_subs, load_criteria, load_scoring, load_sheets, load_testdata, load_yaml, retired_list, version_info, yaml_lines)
 
 
 def report_text() -> dict:
-    """Background and scope paragraphs of the printed report, kept in the workbook template."""
-    import warnings
-    import openpyxl
-    warnings.filterwarnings("ignore")
-    ws = openpyxl.load_workbook(TEMPLATE_XLSX)["Printed Evaluation Report"]
-    out = {}
-    for r in range(1, 40):
-        v = ws.cell(r, 1).value
-        if v in ("Background", "Scope and Coverage"):
-            out["background" if v == "Background" else "scope"] = str(ws.cell(r + 1, 1).value or "").replace("\r\n", "\n")
-    return out
+    """Background and scope paragraphs of the printed report (criteria/report.yaml)."""
+    return {k: v.strip() for k, v in load_yaml(ROOT / "criteria" / "report.yaml").items()}
 
 
 CRITERION_FIELDS = ("title", "section", "critical", "weight", "scoring", "validation_role", "evidence",
@@ -150,7 +140,7 @@ def export(out: Path) -> Path:
                  "content_license": CONTENT_LICENSE, "code_license": CODE_LICENSE, "credit": CREDIT, "title": TITLE,
                  "sha": os.environ.get("GITHUB_SHA") or _git("rev-parse", "HEAD") or "",
                  "default_branch": os.environ.get("DEFAULT_BRANCH") or "main",
-                 "workbook": workbook_name(info), "show_license": SHOW_LICENSE_NOTICE},
+                 "show_license": SHOW_LICENSE_NOTICE},
         "report": report_text(),
         "scoring": scoring,
         "profile": profile_form(),

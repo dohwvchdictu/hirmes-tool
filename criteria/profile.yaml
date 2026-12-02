@@ -1,6 +1,6 @@
 # System Profile form of the web scorecard: sections, field labels, help, choices.
 # Follows the System Profile sheet of the scorecard workbook (sections A–D there, numbered 1–4 on
-# the web). The workbook sheet itself comes from templates/scorecard-template.xlsx; keep the
+# the web). The workbook template is retired; keep the
 # choice lists in step with its data validations.
 #
 # key:         where the answer is stored in a saved evaluation. Do not rename: saved files and

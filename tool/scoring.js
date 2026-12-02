@@ -1,9 +1,8 @@
 /* SPDX-FileCopyrightText: 2026 Department of Health – Western Visayas Center for Health Development
  * SPDX-License-Identifier: GPL-3.0-or-later */
 /*
- * Scoring rules of the web scorecard. They mirror the workbook formulas exactly
- * (scripts/build_xlsx.py); tests/test_scoring.py runs the same scenarios through
- * both and fails if they disagree.
+ * Scoring rules of the web scorecard. tests/test_scoring.py scores the scenarios of
+ * tests/scenarios.yaml with them and fails if a result differs from the recorded one.
  */
 (function (root) {
   "use strict";

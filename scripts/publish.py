@@ -14,7 +14,8 @@ Site layout:
     draft/                         the main branch
     preview/<branch>/              every other branch
 
-Each folder holds the web scorecard, the generated workbook, the change summary and meta.json.
+Each folder holds the web scorecard, the change summary and meta.json. A folder of a ref from before the
+retirement of the workbook also holds its workbook.
 Every ref is built with its own scripts, so an old release is shown exactly as it was released.
 """
 from __future__ import annotations
@@ -70,6 +71,27 @@ def remote_ref(ref: str, ref_type: str) -> str:
 
 
 # --------------------------------------------------------------------------- build one ref
+def build_steps(wt: Path, out: Path, ref: str, ref_type: str, sha: str) -> list[list[str]]:
+    """The commands that build one ref, run in a checkout (wt) of that ref with that ref's own scripts.
+    A ref from before the retirement of the workbook has scripts/build_xlsx.py and still gets its workbook.
+    A newer ref has not, and builds without one."""
+    steps = [[sys.executable, "scripts/check.py"],
+             [sys.executable, "scripts/build_web.py", "--out", str(out)]]
+    if (wt / "scripts" / "build_xlsx.py").is_file():
+        steps.append([sys.executable, "scripts/build_xlsx.py", "--out", str(out)])
+    steps.append([sys.executable, "scripts/change_summary.py", "--to", sha if ref_type != "tag" else ref,
+                  "--out", str(out / "CHANGE-SUMMARY.md")])
+    summary = wt / "scripts" / "change_summary.py"
+    if ref_type != "tag" and summary.is_file() and '"--label"' in summary.read_text(encoding="utf-8"):
+        steps[-1] += ["--label", f"branch {ref}"]
+    # Each ref may pin different packages (a branch can add one that the default branch does
+    # not have yet), so install the ref's own requirements before building it.
+    if (wt / "requirements.txt").exists():
+        steps.insert(0, [sys.executable, "-m", "pip", "install", "--quiet", "--disable-pip-version-check",
+                         "-r", "requirements.txt"])
+    return steps
+
+
 def build_ref(pages: Path, ref: str, ref_type: str) -> dict:
     target = pages / folder_for(ref, ref_type)
     sha = git("rev-parse", remote_ref(ref, ref_type) + "^{commit}")
@@ -85,20 +107,7 @@ def build_ref(pages: Path, ref: str, ref_type: str) -> dict:
             env = {**os.environ, "GITHUB_REF_TYPE": ref_type, "GITHUB_REF_NAME": ref, "GITHUB_SHA": sha}
             out = Path(tmp) / "out"
             log = []
-            steps = [
-                [sys.executable, "scripts/check.py"],
-                [sys.executable, "scripts/build_web.py", "--out", str(out)],
-                [sys.executable, "scripts/build_xlsx.py", "--out", str(out)],
-                [sys.executable, "scripts/change_summary.py", "--to", sha if ref_type != "tag" else ref,
-                 "--out", str(out / "CHANGE-SUMMARY.md")],
-            ]
-            if ref_type != "tag" and '"--label"' in (wt / "scripts" / "change_summary.py").read_text(encoding="utf-8"):
-                steps[-1] += ["--label", f"branch {ref}"]
-            # Each ref may pin different packages (a branch can add one that the default branch does
-            # not have yet), so install the ref's own requirements before building it.
-            if (wt / "requirements.txt").exists():
-                steps.insert(0, [sys.executable, "-m", "pip", "install", "--quiet", "--disable-pip-version-check",
-                                 "-r", "requirements.txt"])
+            steps = build_steps(wt, out, ref, ref_type, sha)
             for cmd in steps:
                 r = subprocess.run(cmd, cwd=wt, env=env, capture_output=True, text=True)
                 log.append(f"$ {' '.join(cmd[1:])}\n{r.stdout}{r.stderr}")

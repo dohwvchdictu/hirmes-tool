@@ -22,7 +22,7 @@ GitHub account.
 | --- | --- |
 | Test a system against the criteria | [The scorecard site](https://dohwvchdictu.github.io/hirmes-tool/). See [Using the scorecard site](#using-the-scorecard-site). |
 | Review the criteria and propose a change | ✉ **Suggest a change** on an item in the site, or [open an issue](../../issues/new/choose) |
-| Download the official files | [Releases](../../releases): scorecard workbook, change summary, change log, web scorecard (`.zip`) |
+| Download the official files | [Releases](../../releases): change summary, change log, web scorecard (`.zip`). A release from before the retirement of the workbook also has its workbook. |
 | See what changed and why | `CHANGE-SUMMARY.md` in each release, or the [commit history](../../commits) |
 | Edit the criteria files | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Set up the GitHub repository | [docs/maintainer-setup.md](docs/maintainer-setup.md) |
@@ -46,13 +46,13 @@ row that you need.
 
 | Label | Description | Use |
 | --- | --- | --- |
-| Release | The official version. The Project Workstreams approved it. | Practise and prepare for an evaluation. The released workbook is the official, signed record. |
+| Release | The official version. The Project Workstreams approved it. | Practise and prepare for an evaluation. ACHIEVE is the system of record for an evaluation. |
 | Release candidate | A version that the Project Workstreams review | Review the text that the Project Workstreams must approve. |
 | Draft · main | The latest accepted changes. They are not released yet. | See the current state of the criteria. |
 | Branch preview | A proposed change that is not complete | Check a change before a maintainer accepts it. |
 
-Each row also has links to the workbook (`.xlsx`), the change summary and the source of that
-version. The yellow bar at the top of each scorecard page shows the version, the branch and the
+Each row also has links to the change summary and the source of that version. A version from before the
+retirement of the workbook also has a link to its workbook (`.xlsx`). The yellow bar at the top of each scorecard page shows the version, the branch and the
 commit. *All published versions* opens the landing page again.
 
 ### 2. Find items on the site
@@ -116,10 +116,9 @@ answers:
 | Print report | Prints the evaluation report. To make a PDF, use the print dialog of the browser. |
 | Print certificate | Prints the Certificate of Validation (proof of concept, see [step 6](#6-certificate-proof-of-concept)). |
 | Clear answers | Removes all data that this browser keeps for the evaluation. |
-| Blank workbook (.xlsx) | Downloads the scorecard workbook of this version. You can complete it offline. |
 
-The site cannot make a workbook that contains the web answers. Use *Save evaluation*, or copy the
-results into the blank workbook.
+The workbook is retired. ACHIEVE is the system of record for an evaluation. The pages of a release from
+before the retirement keep their workbook download.
 
 ### 5. Review the criteria and propose a change
 
@@ -189,11 +188,10 @@ registers/           Technical Baseline (TB-), sources (SRC-), FHIR traceability
                      glossary, abbreviations, ID prefixes, and form-help.yaml (the ⓘ help in the web scorecard)
 schema/              rules for each YAML file
 testdata/            rules that ACHIEVE uses to make the test data of each run (identifier ranges, Sections A to D)
-templates/           workbook layout for the scorecard
-scripts/             check, build, publish and change-summary scripts (import_rev9.py: the one-time Rev 9 import)
+scripts/             check, build, publish and change-summary scripts (import_rev9.py: the one-time Rev 9 import, needs openpyxl)
 tool/                web scorecard (static page), certificate code (cert.js), letterhead images (img/)
                      and landing page template
-tests/               round-trip, scoring, certificate, test-data and content-rule tests
+tests/               scoring, publishing, certificate, test-data, automation and content-rule tests
 docs/                Technical Reference Guide (text, with tables from registers/, see docs/README.md)
                      and the one-time GitHub setup (maintainer-setup.md)
 .github/             workflows (check, publish, release) and issue templates (change request, certificate record)
@@ -203,7 +201,6 @@ docs/                Technical Reference Guide (text, with tables from registers
 
 | Output | Made by | When |
 | --- | --- | --- |
-| Scorecard workbook (`.xlsx`) | `scripts/build_xlsx.py` | At each push and at each release. Download it from the workflow run or from the Evaluation menu of the web scorecard. |
 | Web scorecard and landing page | `scripts/build_web.py` (with `scripts/build_reference.py` for the glossary, registers and documents), `scripts/publish.py` | At each push to a branch or tag (GitHub Pages, `gh-pages` branch). Each release also contains a `.zip` of the scorecard. |
 | Printed report and certificate (PDF) | The web scorecard: Output › Printed report and Output › Certificate in the sidebar, or the Evaluation menu. The certificate is a proof of concept, see [CONTRIBUTING.md](CONTRIBUTING.md#certificates). | When a user prints from an evaluation |
 | Change summary | `scripts/change_summary.py` | At each release (compared with the previous release) |
@@ -231,18 +228,17 @@ Each file contains its version, branch and commit. Thus you can find the source 
 - A new revision increases the major version (`v2.0.0`).
 - A text clarification that does not change the scores increases the minor version (`v1.1.0`).
 - A correction to a released version increases the patch version (`v1.0.1`).
-- The released workbook is the official, signed record. The web scorecard is a tool for review
-  and practice.
+- ACHIEVE is the system of record for an evaluation. The web scorecard is a tool for review
+  and practice. A release before the retirement of the workbook keeps its workbook.
 
 ### Run it locally
 
 ```bash
 python -m pip install -r requirements.txt
 python scripts/check.py --counts        # validate all files and print the Count Register
-python scripts/build_xlsx.py            # writes dist/testing-criteria-scorecard-<version>.xlsx
 python scripts/build_web.py             # writes site/
 python -m http.server -d site 8000      # open http://localhost:8000
-python tests/test_roundtrip.py          # workbook rows match the YAML
+python tests/test_publish.py            # the publishing steps follow the ref
 python tests/test_certificate.py        # certificate fingerprints and QR codes (needs Node.js; pip install qrcode for the full QR check)
 python tests/test_scoring.py            # scoring.js gives the recorded results of tests/scenarios.yaml (needs Node.js)
 python scripts/change_summary.py        # changes in the criteria since the previous tag

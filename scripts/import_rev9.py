@@ -18,8 +18,12 @@ from pathlib import Path
 
 import openpyxl
 
-from common import (CRITERIA_DIR, CRITICAL_FROM_XLSX, REGISTERS_DIR, ROOT, SCORING_FROM_XLSX, SCORING_FILE,
+from common import (CRITERIA_DIR, REGISTERS_DIR, ROOT, SCORING_FILE,
                     dump_yaml)
+
+# Values as they appear in the Rev 9 workbook -> values stored in YAML
+CRITICAL_FROM_XLSX = {"Yes": "yes", "No": "no", "★ subs": "subs"}
+SCORING_FROM_XLSX = {"Binary": "binary", "Count": "count", "All-or-nothing": "all-or-nothing", "Tier": "tier"}
 
 warnings.filterwarnings("ignore")
 

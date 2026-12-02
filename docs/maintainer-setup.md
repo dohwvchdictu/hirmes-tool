@@ -37,7 +37,7 @@ that branch when it runs for the first time.
 | Site folder | Content |
 | --- | --- |
 | `/` | Landing page: latest release, releases, release candidates, main draft, branch previews |
-| `/releases/<tag>/` | Scorecard, workbook and change summary of each release and release candidate |
+| `/releases/<tag>/` | Scorecard and change summary of each release and release candidate (a release from before the retirement of the workbook also has its workbook) |
 | `/draft/` | The main branch |
 | `/preview/<branch>/` | Each other branch. The workflow removes the preview when you delete the branch. |
 
@@ -63,7 +63,7 @@ git tag v1.0.0-rc1 -m "Revision 1, release candidate 1 for Project Workstreams r
 git push origin v1.0.0-rc1
 ```
 
-The *Release* workflow publishes the workbook, the change summary and the change log under
+The *Release* workflow publishes the web scorecard, the change summary and the change log under
 *Releases*, with the pre-release mark. *Publish scorecards* adds the version to the landing page.
 
 After the Project Workstreams approve the release candidate:
