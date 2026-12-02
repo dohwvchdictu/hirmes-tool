@@ -241,7 +241,7 @@ entries:
     note: ERefServiceRequest maps REF-1 and REF-2 to ServiceRequest.requester.
 - id: TR-013
   data_requirement: Patient full name
-  criteria: TS1 TS1-04.1 · TS2 TS2-04.1 · TS3-01, TD-D24
+  criteria: TS1 TS1-04.1 · TS2 TS2-04.1 · TS3-01
   resource_profile: |
     Patient
     ereferral-patient
