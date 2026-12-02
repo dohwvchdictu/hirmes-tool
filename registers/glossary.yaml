@@ -86,15 +86,15 @@ sections:
   - term: Gate
     meaning: A level or part that must be passed before the next one counts. TS0 is the gate inside Level 2.
   - term: Part (2A to 2D)
-    meaning: 'The four sub-sections of Level 2: 2A TS0 Terminology & Registries, 2B TS1 Submission, 2C TS2 Retrieval, 2D Security, Reliability & Exception Handling.'
+    meaning: 'The four sub-sections of Level 2: 2A TS0 Terminology & Registries, 2B TS1 Submission, 2C TS2 Retrieval, 2D TS4 Back-referral & Referral Chain.'
   - term: Test Scenario (TS)
-    meaning: 'A scripted test performed on the sandbox: TS0 terminology, TS1 submission, TS2 retrieval, TS3 exception (error-path) scenarios. Not a real-world use of the EMR.'
+    meaning: 'A scripted test performed on the sandbox: TS0 terminology, TS1 submission, TS2 retrieval, TS3 exception (error-path) scenarios, TS4 back-referral. Not a real-world use of the EMR.'
   - term: TEC
-    meaning: Prefix of the TECHNICAL security and reliability criteria in Level 2D (TEC-01 to TEC-14), e.g., encryption, accounts, roles, audit log, backup.
+    meaning: Prefix of the TECHNICAL security and reliability criteria in Level 4 (TEC-01 to TEC-14), e.g., encryption, accounts, roles, audit log, backup.
   - term: TS3 (exception scenarios)
-    meaning: 'The error-path tests in Level 2D (TS3-01 to TS3-09): missing or malformed data, invalid references, duplicate submission, interruption and retry, partial failure, service outage, credential failure, receiving-side outage.'
-  - term: Core-track / Maturity
-    meaning: Level 4 tags. Core-track items are fundamental and will move to Level 2 when the IG models them; Maturity items stay optional targets.
+    meaning: 'The error-path tests in Level 4 (TS3-01 to TS3-09): missing or malformed data, invalid references, duplicate submission, interruption and retry, partial failure, service outage, credential failure, receiving-side outage.'
+  - term: Maturity item
+    meaning: A Level 4 item (L4-03, L4-04, L4-05, L4-11). It is a capability target and stays optional.
   - term: Criterion / Ref ID
     meaning: One requirement row with its own ID (e.g., TS1-04). IDs are never renumbered or reused.
   - term: Sub-item (↳)

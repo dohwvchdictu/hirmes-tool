@@ -41,8 +41,8 @@ comes from evidence, not from the opinion of the evaluator.
   and SLAs, privacy registration and impact assessments, data sharing agreements, ICT assets,
   connectivity, personnel and training. These items are handled after the system passes.
 
-- **Not a security assessment:** the security checks of Level 2D are CONFORMANCE tests of defined
-  controls. A pass in Level 2D is not equivalent to a pass in a vulnerability assessment and
+- **Not a security assessment:** the security checks of Level 4 are CONFORMANCE tests of defined
+  controls. A pass in Level 4 is not equivalent to a pass in a vulnerability assessment and
   penetration test (VAPT) or in a full cybersecurity assessment. TEC-14 only checks that an
   independent assessment exists.
 
@@ -67,9 +67,9 @@ comes from evidence, not from the opinion of the evaluator.
 | **2A: TS0 Terminology & Registries** | Coded values and identifiers come from official sources. This part is a gate inside Level 2. Test it first. | 100% |
 | **2B: TS1 Submission** | A referral gets to the SHR complete and correct, and the patient is not duplicated. | 100% |
 | **2C: TS2 Retrieval** | The receiving facility finds, shows and updates the referral. Each status has a time stamp. | 100% |
-| **2D: Security, Reliability & Exception Handling** | Safeguards and access boundaries operate when a user uses the system (TEC-). Wrong, duplicated or interrupted exchanges fail safely and recover (TS3-). | 85% |
+| **2D: TS4 Back-referral & Referral Chain** | The receiving facility sends a back-referral to the original referring facility, and each referral in a chain links to the previous one. PHeReF v0.1.0 does not model back-referral yet. The criteria use the existing ServiceRequest and Task profiles. | 100% |
 | **3: Reports & Dashboard** | Reports give exactly the values of the known test referrals, with the Indicator Definitions (Chapter 6). | 85% |
-| **4: Advanced** | Core-track items (back-referral, multi-tier chain) and Maturity items. The Core-track items move to Level 2 when the IG models them. | 75% |
+| **4: System Resilience, Security & Advanced Interoperability** | Safeguards and access boundaries operate when a user uses the system (TEC-). Wrong, duplicated or interrupted exchanges fail safely and recover (TS3-). Maturity items (L4-03, L4-04, L4-05, L4-11) are capability targets. | 75% |
 
 ## 1.4 How each criterion is scored
 
@@ -171,7 +171,7 @@ result shows the range of levels passed, for example "YES (Levels 0–4 passed)"
 | **A: Test referral** | Standard fictional values. The evaluator enters them at the referring EMR and compares them at the receiving EMR. | TS0, TS1, TS2 |
 | **B: Reconciliation set** | 10 known referrals with automatically calculated expected report values. | L3-03 to L3-16, L3-20.2 |
 | **C: Level 3 edge cases** | 6 referrals that the DOH loads on the SHR before the test. They have fixed time stamps in a separate reporting month (month boundary, late update, duplicate, cancelled, status change, filter case). | L3-17 to L3-21 |
-| **D: Error inputs** | Error, duplicate, outage and security inputs (TD-D01 to TD-D22), with expected results fixed before the test. | Level 2D: TS3-, TEC-09, TEC-13 |
+| **D: Error inputs** | Error, duplicate, outage and security inputs (TD-D01 to TD-D22), with expected results fixed before the test. | Level 4: TS3-, TEC-09, TEC-13 |
 
 All data are synthetic. ACHIEVE makes the values for each run from the rules in `testdata/`.
 The evaluation no longer uses the same values for each vendor. The rules do not hold values that a run
