@@ -2,18 +2,18 @@
  "meta": {
   "version": "unreleased draft",
   "branch": "feat/clinical-scenarios",
-  "commit": "909a72b",
-  "built": "2026-12-02 16:10 PHT",
-  "built_iso": "2026-12-02T08:10:26+00:00",
+  "commit": "fcc0370",
+  "built": "2026-12-02 16:23 PHT",
+  "built_iso": "2026-12-02T08:23:08+00:00",
   "is_release": false,
-  "label": "unreleased draft · branch feat/clinical-scenarios · commit 909a72b",
+  "label": "unreleased draft · branch feat/clinical-scenarios · commit fcc0370",
   "repository": "https://github.com/dohwvchdictu/hirmes-tool",
   "owner": "Department of Health – Western Visayas Center for Health Development",
   "content_license": "CC BY 4.0",
   "code_license": "GPL-3.0-or-later",
   "credit": "Healthcare Interoperability Readiness Matrix for EMR Systems, Department of Health – Western Visayas Center for Health Development, licensed under CC BY 4.0",
   "title": "Healthcare Interoperability Readiness Matrix for EMR Systems",
-  "sha": "909a72bdbd11461f426def9d6031fea5f9ee1bac",
+  "sha": "fcc03704c5117cc8c38e8e28b0a6411ab36b3fbc",
   "default_branch": "main",
   "show_license": false,
   "verify_url": "",
@@ -12190,7 +12190,7 @@
      {
       "id": "TD-A03",
       "status": "active",
-      "purpose": "Arc 1 (the registrant is the primary care facility), hop 1. The registrant sends an adult with type 2 diabetes and a foot ulcer to the district hospital for further assessment. This hop has the lab-result PDF. A counterpart facility is the receiving side.",
+      "purpose": "Arc 1 (the registrant is the primary care facility), hop 1. The registrant sends an adult with type 2 diabetes and a foot ulcer to the district hospital for further assessment. This hop has the lab-result PDF. A counterpart facility is the receiving side and changes the Task after the send.",
       "exercises": [
        "TS0-07",
        "TS1-02",
@@ -12432,14 +12432,6 @@
          }
         }
        },
-       "referral.identifier": {
-        "element": "ServiceRequest.identifier",
-        "gen": {
-         "identifier": {
-          "kind": "tag"
-         }
-        }
-       },
        "referral.category": {
         "element": "ServiceRequest.category",
         "trace": "TR-024",
@@ -12483,8 +12475,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P22D",
-           "-P21D"
+           "-PT2H",
+           "-PT30M"
           ]
          }
         }
@@ -12515,8 +12507,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P23D",
-           "-P22D"
+           "-PT5H",
+           "-PT4H"
           ]
          }
         }
@@ -12527,8 +12519,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P23D",
-           "-P22D"
+           "-PT4H",
+           "-PT3H"
           ]
          }
         }
@@ -12793,16 +12785,10 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P23D",
-           "-P22D"
+           "-PT4H",
+           "-PT3H"
           ]
          }
-        }
-       },
-       "task.identifier": {
-        "element": "Task.identifier",
-        "gen": {
-         "same": "referral.identifier"
         }
        },
        "task.status_requested": {
@@ -12822,8 +12808,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P22D",
-           "-P21D"
+           "-PT2H",
+           "-PT30M"
           ]
          }
         }
@@ -12843,10 +12829,10 @@
         "trace": "TR-048",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P21D",
-           "-P20D"
+           "PT0S",
+           "PT1M"
           ]
          }
         }
@@ -12866,10 +12852,10 @@
         "trace": "TR-048",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P20D",
-           "-P19D"
+           "PT1M",
+           "PT3M"
           ]
          }
         }
@@ -12888,10 +12874,10 @@
         "element": "Task.executionPeriod",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P19D",
-           "-P18D"
+           "PT3M",
+           "PT5M"
           ]
          }
         }
@@ -12930,8 +12916,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P22D",
-           "-P21D"
+           "-PT29M",
+           "-PT5M"
           ]
          }
         }
@@ -13000,12 +12986,13 @@
      {
       "id": "TD-A04",
       "status": "active",
-      "purpose": "Arc 1, hop 2. ACHIEVE seeds the referral of the district hospital to the provincial hospital (ankle-brachial index). The registrant is not a party. The referral links to hop 1.",
+      "purpose": "Arc 1, hop 2. After the send of TD-A03, ACHIEVE seeds the referral of the district hospital to the provincial hospital (ankle-brachial index). The registrant is not a party. The referral links to hop 1.",
       "exercises": [
        "TS4-03"
       ],
       "repeat": 1,
       "awaits": "none",
+      "after": "TD-A03",
       "fields": {
        "profile.service_request": {
         "element": "ServiceRequest.meta",
@@ -13191,10 +13178,10 @@
         "trace": "TR-023",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P17D",
-           "-P16D"
+           "PT1M",
+           "PT90S"
           ]
          }
         }
@@ -13203,13 +13190,13 @@
         "element": "ServiceRequest.basedOn",
         "trace": "TR-049",
         "gen": {
-         "same": "TD-A03:referral.identifier"
+         "same": "TD-A03:complaint.text"
         }
        },
        "task.part_of": {
         "element": "Task.partOf",
         "gen": {
-         "same": "TD-A03:task.identifier"
+         "same": "TD-A03:complaint.text"
         }
        },
        "encounter.status": {
@@ -13236,10 +13223,10 @@
         "element": "Encounter.period",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P18D",
-           "-P17D"
+           "PT0S",
+           "PT30S"
           ]
          }
         }
@@ -13248,10 +13235,10 @@
         "element": "Encounter.period",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P18D",
-           "-P17D"
+           "PT30S",
+           "PT1M"
           ]
          }
         }
@@ -13514,10 +13501,10 @@
         "element": "Procedure.performed[x]",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P18D",
-           "-P17D"
+           "PT30S",
+           "PT1M"
           ]
          }
         }
@@ -13545,10 +13532,10 @@
         "trace": "TR-041",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P17D",
-           "-P16D"
+           "PT1M",
+           "PT90S"
           ]
          }
         }
@@ -13568,10 +13555,10 @@
         "trace": "TR-048",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P16D",
-           "-P15D"
+           "PT2M",
+           "PT3M"
           ]
          }
         }
@@ -13591,10 +13578,10 @@
         "trace": "TR-048",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P15D",
-           "-P14D"
+           "PT3M",
+           "PT4M"
           ]
          }
         }
@@ -13613,10 +13600,10 @@
         "element": "Task.executionPeriod",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P14D",
-           "-P13D"
+           "PT4M",
+           "PT5M"
           ]
          }
         }
@@ -13653,10 +13640,10 @@
         "trace": "TR-037",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P17D",
-           "-P16D"
+           "PT90S",
+           "PT2M"
           ]
          }
         }
@@ -13895,10 +13882,10 @@
         "trace": "TR-023",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P12D",
-           "-P11D"
+           "PT1M",
+           "PT90S"
           ]
          }
         }
@@ -13940,10 +13927,10 @@
         "element": "Encounter.period",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P13D",
-           "-P12D"
+           "PT0S",
+           "PT30S"
           ]
          }
         }
@@ -13952,10 +13939,10 @@
         "element": "Encounter.period",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P13D",
-           "-P12D"
+           "PT30S",
+           "PT1M"
           ]
          }
         }
@@ -14218,10 +14205,10 @@
         "element": "Procedure.performed[x]",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P13D",
-           "-P12D"
+           "PT30S",
+           "PT1M"
           ]
          }
         }
@@ -14249,10 +14236,10 @@
         "trace": "TR-041",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P12D",
-           "-P11D"
+           "PT1M",
+           "PT90S"
           ]
          }
         }
@@ -14272,10 +14259,10 @@
         "trace": "TR-048",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P11D",
-           "-P10D"
+           "PT2M",
+           "PT3M"
           ]
          }
         }
@@ -14295,10 +14282,10 @@
         "trace": "TR-048",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P10D",
-           "-P9D"
+           "PT3M",
+           "PT4M"
           ]
          }
         }
@@ -14317,10 +14304,10 @@
         "element": "Task.executionPeriod",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P9D",
-           "-P8D"
+           "PT4M",
+           "PT5M"
           ]
          }
         }
@@ -14357,10 +14344,10 @@
         "trace": "TR-037",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P12D",
-           "-P11D"
+           "PT90S",
+           "PT2M"
           ]
          }
         }
@@ -14589,10 +14576,10 @@
         "trace": "TR-023",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P7D",
-           "-P6D"
+           "PT1M",
+           "PT90S"
           ]
          }
         }
@@ -14634,10 +14621,10 @@
         "element": "Encounter.period",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P8D",
-           "-P7D"
+           "PT0S",
+           "PT30S"
           ]
          }
         }
@@ -14646,10 +14633,10 @@
         "element": "Encounter.period",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P8D",
-           "-P7D"
+           "PT30S",
+           "PT1M"
           ]
          }
         }
@@ -14912,10 +14899,10 @@
         "element": "Procedure.performed[x]",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P8D",
-           "-P7D"
+           "PT30S",
+           "PT1M"
           ]
          }
         }
@@ -14943,10 +14930,10 @@
         "trace": "TR-041",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P7D",
-           "-P6D"
+           "PT1M",
+           "PT90S"
           ]
          }
         }
@@ -14956,10 +14943,10 @@
         "trace": "TR-037",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P7D",
-           "-P6D"
+           "PT90S",
+           "PT2M"
           ]
          }
         }
@@ -15145,10 +15132,10 @@
         "element": "Encounter.period",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P3D",
-           "-P2D"
+           "PT0S",
+           "PT30S"
           ]
          }
         }
@@ -15157,10 +15144,10 @@
         "element": "Encounter.period",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P3D",
-           "-P2D"
+           "PT30S",
+           "PT1M"
           ]
          }
         }
@@ -15423,22 +15410,23 @@
         "element": "Procedure.performed[x]",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P3D",
-           "-P2D"
+           "PT30S",
+           "PT1M"
           ]
          }
         }
        },
        "signature.recorded": {
         "element": "Provenance.recorded",
+        "trace": "TR-037",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P3D",
-           "-P2D"
+           "PT90S",
+           "PT2M"
           ]
          }
         }
@@ -15464,10 +15452,10 @@
         "trace": "TR-048",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P6D",
-           "-P5D"
+           "PT2M",
+           "PT3M"
           ]
          }
         }
@@ -15487,10 +15475,10 @@
         "trace": "TR-048",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P5D",
-           "-P4D"
+           "PT3M",
+           "PT4M"
           ]
          }
         }
@@ -15509,10 +15497,10 @@
         "element": "Task.executionPeriod",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P3D",
-           "-P2D"
+           "PT4M",
+           "PT5M"
           ]
          }
         }
@@ -15831,8 +15819,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-PT3H",
-           "-PT1H"
+           "-PT4H",
+           "-PT3H"
           ]
          }
         }
@@ -16100,8 +16088,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-PT3H",
-           "-PT1H"
+           "-PT4H",
+           "-PT3H"
           ]
          }
         }
@@ -16113,8 +16101,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-PT2H",
-           "-PT1H"
+           "-PT3H",
+           "-PT2H30M"
           ]
          }
         }
@@ -16348,14 +16336,6 @@
          }
         }
        },
-       "referral.identifier": {
-        "element": "ServiceRequest.identifier",
-        "gen": {
-         "identifier": {
-          "kind": "tag"
-         }
-        }
-       },
        "referral.category": {
         "element": "ServiceRequest.category",
         "trace": "TR-024",
@@ -16399,8 +16379,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-PT3H",
-           "-PT1H"
+           "-PT2H",
+           "-PT30M"
           ]
          }
         }
@@ -16643,12 +16623,6 @@
          }
         }
        },
-       "task.identifier": {
-        "element": "Task.identifier",
-        "gen": {
-         "same": "referral.identifier"
-        }
-       },
        "task.status_requested": {
         "element": "Task.status",
         "trace": "TR-038",
@@ -16666,8 +16640,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-PT3H",
-           "-PT1H"
+           "-PT2H",
+           "-PT30M"
           ]
          }
         }
@@ -16687,10 +16661,10 @@
         "trace": "TR-048",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-PT1H",
-           "-PT40M"
+           "PT0S",
+           "PT1M"
           ]
          }
         }
@@ -16710,10 +16684,23 @@
         "trace": "TR-048",
         "gen": {
          "datetime": {
+          "anchor": "action",
+          "offset": [
+           "PT1M",
+           "PT3M"
+          ]
+         }
+        }
+       },
+       "signature.recorded": {
+        "element": "Provenance.recorded",
+        "trace": "TR-037",
+        "gen": {
+         "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-PT40M",
-           "-PT30M"
+           "-PT29M",
+           "-PT5M"
           ]
          }
         }
@@ -16737,19 +16724,6 @@
           "system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow",
           "code": "capacity-full",
           "display": "Capacity full"
-         }
-        }
-       },
-       "signature.recorded": {
-        "element": "Provenance.recorded",
-        "trace": "TR-037",
-        "gen": {
-         "datetime": {
-          "anchor": "reveal",
-          "offset": [
-           "-PT2H",
-           "-PT1H"
-          ]
          }
         }
        }
@@ -16981,14 +16955,6 @@
          }
         }
        },
-       "referral.identifier": {
-        "element": "ServiceRequest.identifier",
-        "gen": {
-         "identifier": {
-          "kind": "tag"
-         }
-        }
-       },
        "referral.category": {
         "element": "ServiceRequest.category",
         "trace": "TR-024",
@@ -17032,8 +16998,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-PT3H",
-           "-PT1H"
+           "-PT2H",
+           "-PT30M"
           ]
          }
         }
@@ -17276,12 +17242,6 @@
          }
         }
        },
-       "task.identifier": {
-        "element": "Task.identifier",
-        "gen": {
-         "same": "referral.identifier"
-        }
-       },
        "task.status_requested": {
         "element": "Task.status",
         "trace": "TR-038",
@@ -17299,8 +17259,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-PT3H",
-           "-PT1H"
+           "-PT2H",
+           "-PT30M"
           ]
          }
         }
@@ -17312,8 +17272,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-PT2H",
-           "-PT1H"
+           "-PT29M",
+           "-PT5M"
           ]
          }
         }
@@ -17454,14 +17414,6 @@
          }
         }
        },
-       "referral.identifier": {
-        "element": "ServiceRequest.identifier",
-        "gen": {
-         "identifier": {
-          "kind": "tag"
-         }
-        }
-       },
        "referral.category": {
         "element": "ServiceRequest.category",
         "trace": "TR-024",
@@ -17505,8 +17457,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-PT3H",
-           "-PT1H"
+           "-PT2H",
+           "-PT30M"
           ]
          }
         }
@@ -17749,12 +17701,6 @@
          }
         }
        },
-       "task.identifier": {
-        "element": "Task.identifier",
-        "gen": {
-         "same": "referral.identifier"
-        }
-       },
        "task.status_requested": {
         "element": "Task.status",
         "trace": "TR-038",
@@ -17772,8 +17718,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-PT3H",
-           "-PT1H"
+           "-PT2H",
+           "-PT30M"
           ]
          }
         }
@@ -17793,10 +17739,10 @@
         "trace": "TR-048",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-PT1H",
-           "-PT40M"
+           "PT0S",
+           "PT1M"
           ]
          }
         }
@@ -17808,8 +17754,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-PT2H",
-           "-PT1H"
+           "-PT29M",
+           "-PT5M"
           ]
          }
         }
@@ -17949,14 +17895,6 @@
          }
         }
        },
-       "referral.identifier": {
-        "element": "ServiceRequest.identifier",
-        "gen": {
-         "identifier": {
-          "kind": "tag"
-         }
-        }
-       },
        "referral.category": {
         "element": "ServiceRequest.category",
         "trace": "TR-024",
@@ -18000,8 +17938,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-PT3H",
-           "-PT1H"
+           "-PT2H",
+           "-PT30M"
           ]
          }
         }
@@ -18244,12 +18182,6 @@
          }
         }
        },
-       "task.identifier": {
-        "element": "Task.identifier",
-        "gen": {
-         "same": "referral.identifier"
-        }
-       },
        "task.status_requested": {
         "element": "Task.status",
         "trace": "TR-038",
@@ -18267,8 +18199,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-PT3H",
-           "-PT1H"
+           "-PT2H",
+           "-PT30M"
           ]
          }
         }
@@ -18288,10 +18220,23 @@
         "trace": "TR-048",
         "gen": {
          "datetime": {
+          "anchor": "action",
+          "offset": [
+           "PT0S",
+           "PT1M"
+          ]
+         }
+        }
+       },
+       "signature.recorded": {
+        "element": "Provenance.recorded",
+        "trace": "TR-037",
+        "gen": {
+         "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-PT1H",
-           "-PT40M"
+           "-PT29M",
+           "-PT5M"
           ]
          }
         }
@@ -18314,19 +18259,6 @@
           "offset": [
            "-PT3H",
            "-PT2H"
-          ]
-         }
-        }
-       },
-       "signature.recorded": {
-        "element": "Provenance.recorded",
-        "trace": "TR-037",
-        "gen": {
-         "datetime": {
-          "anchor": "reveal",
-          "offset": [
-           "-PT2H",
-           "-PT1H"
           ]
          }
         }
@@ -18626,8 +18558,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P22D",
-           "-P21D"
+           "-PT4H",
+           "-PT3H"
           ]
          }
         }
@@ -18658,8 +18590,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P23D",
-           "-P22D"
+           "-PT6H",
+           "-PT5H"
           ]
          }
         }
@@ -18670,8 +18602,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P23D",
-           "-P22D"
+           "-PT5H",
+           "-PT4H"
           ]
          }
         }
@@ -18936,8 +18868,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P23D",
-           "-P22D"
+           "-PT5H",
+           "-PT4H"
           ]
          }
         }
@@ -18967,8 +18899,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P22D",
-           "-P21D"
+           "-PT4H",
+           "-PT3H"
           ]
          }
         }
@@ -18980,8 +18912,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P22D",
-           "-P21D"
+           "-PT3H",
+           "-PT2H30M"
           ]
          }
         }
@@ -19047,10 +18979,10 @@
         "trace": "TR-048",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P21D",
-           "-P20D"
+           "PT0S",
+           "PT1M"
           ]
          }
         }
@@ -19070,10 +19002,10 @@
         "trace": "TR-048",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P20D",
-           "-P19D"
+           "PT1M",
+           "PT2M"
           ]
          }
         }
@@ -19091,7 +19023,7 @@
      {
       "id": "TD-A15",
       "status": "active",
-      "purpose": "Arc 2, hop 2. After the assessment the registrant sends the patient onward to the provincial hospital (ankle-brachial index). The referral links to hop 1.",
+      "purpose": "Arc 2, hop 2. After it accepts hop 1, the registrant sends the patient onward to the provincial hospital (ankle-brachial index). The referral links to hop 1.",
       "exercises": [
        "TS1-T.04",
        "TS4-03",
@@ -19230,14 +19162,6 @@
          }
         }
        },
-       "referral.identifier": {
-        "element": "ServiceRequest.identifier",
-        "gen": {
-         "identifier": {
-          "kind": "tag"
-         }
-        }
-       },
        "referral.category": {
         "element": "ServiceRequest.category",
         "trace": "TR-024",
@@ -19279,10 +19203,10 @@
         "trace": "TR-023",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P19D",
-           "-P18D"
+           "PT1M",
+           "PT90S"
           ]
          }
         }
@@ -19324,10 +19248,10 @@
         "element": "Encounter.period",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P20D",
-           "-P19D"
+           "PT0S",
+           "PT30S"
           ]
          }
         }
@@ -19336,10 +19260,10 @@
         "element": "Encounter.period",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P20D",
-           "-P19D"
+           "PT30S",
+           "PT1M"
           ]
          }
         }
@@ -19602,18 +19526,12 @@
         "element": "Procedure.performed[x]",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P20D",
-           "-P19D"
+           "PT30S",
+           "PT1M"
           ]
          }
-        }
-       },
-       "task.identifier": {
-        "element": "Task.identifier",
-        "gen": {
-         "same": "referral.identifier"
         }
        },
        "task.status_requested": {
@@ -19631,10 +19549,10 @@
         "trace": "TR-041",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P19D",
-           "-P18D"
+           "PT1M",
+           "PT90S"
           ]
          }
         }
@@ -19654,10 +19572,10 @@
         "trace": "TR-048",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P18D",
-           "-P17D"
+           "PT2M",
+           "PT3M"
           ]
          }
         }
@@ -19677,10 +19595,10 @@
         "trace": "TR-048",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P17D",
-           "-P16D"
+           "PT3M",
+           "PT4M"
           ]
          }
         }
@@ -19699,10 +19617,10 @@
         "element": "Task.executionPeriod",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P16D",
-           "-P15D"
+           "PT4M",
+           "PT5M"
           ]
          }
         }
@@ -19728,10 +19646,10 @@
         "trace": "TR-037",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P19D",
-           "-P18D"
+           "PT90S",
+           "PT2M"
           ]
          }
         }
@@ -19779,7 +19697,7 @@
      {
       "id": "TD-A16",
       "status": "active",
-      "purpose": "Arc 3 (the registrant is the apex hospital), hop 1. ACHIEVE seeds the referral of a primary care facility to the district hospital. This facility is the first facility of the arc.",
+      "purpose": "Arc 3 (the registrant is the apex hospital), hop 1. ACHIEVE seeds the referral of a primary care facility to the district hospital as history, some days in the past. This facility is the first facility of the arc.",
       "exercises": [
        "TS4-03"
       ],
@@ -20072,8 +19990,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P22D",
-           "-P21D"
+           "-P5D",
+           "-P4D"
           ]
          }
         }
@@ -20104,8 +20022,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P23D",
-           "-P22D"
+           "-P6D",
+           "-P5D"
           ]
          }
         }
@@ -20116,8 +20034,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P23D",
-           "-P22D"
+           "-P6D",
+           "-P5D"
           ]
          }
         }
@@ -20382,8 +20300,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P23D",
-           "-P22D"
+           "-P6D",
+           "-P5D"
           ]
          }
         }
@@ -20413,8 +20331,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P22D",
-           "-P21D"
+           "-P5D",
+           "-P4D"
           ]
          }
         }
@@ -20436,8 +20354,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P21D",
-           "-P20D"
+           "-P4D",
+           "-P3D"
           ]
          }
         }
@@ -20459,8 +20377,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P20D",
-           "-P19D"
+           "-P3D",
+           "-P2D"
           ]
          }
         }
@@ -20481,8 +20399,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P19D",
-           "-P18D"
+           "-P2D",
+           "-P1D"
           ]
          }
         }
@@ -20521,8 +20439,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P22D",
-           "-P21D"
+           "-P5D",
+           "-P4D"
           ]
          }
         }
@@ -20570,7 +20488,7 @@
      {
       "id": "TD-A17",
       "status": "active",
-      "purpose": "Arc 3, hop 2. ACHIEVE seeds the referral of the district hospital to the provincial hospital. It links to hop 1.",
+      "purpose": "Arc 3, hop 2. ACHIEVE seeds the referral of the district hospital to the provincial hospital as history, about one day in the past. It links to hop 1.",
       "exercises": [
        "TS4-03"
       ],
@@ -20763,8 +20681,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P17D",
-           "-P16D"
+           "-PT22H",
+           "-PT21H"
           ]
          }
         }
@@ -20808,8 +20726,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P18D",
-           "-P17D"
+           "-PT23H",
+           "-PT22H"
           ]
          }
         }
@@ -20820,8 +20738,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P18D",
-           "-P17D"
+           "-PT23H",
+           "-PT22H"
           ]
          }
         }
@@ -21086,8 +21004,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P18D",
-           "-P17D"
+           "-PT23H",
+           "-PT22H"
           ]
          }
         }
@@ -21117,8 +21035,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P17D",
-           "-P16D"
+           "-PT22H",
+           "-PT21H"
           ]
          }
         }
@@ -21140,8 +21058,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P16D",
-           "-P15D"
+           "-PT21H",
+           "-PT20H"
           ]
          }
         }
@@ -21163,8 +21081,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P15D",
-           "-P14D"
+           "-PT20H",
+           "-PT19H"
           ]
          }
         }
@@ -21185,8 +21103,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P14D",
-           "-P13D"
+           "-PT19H",
+           "-PT18H"
           ]
          }
         }
@@ -21225,8 +21143,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P17D",
-           "-P16D"
+           "-PT22H",
+           "-PT21H"
           ]
          }
         }
@@ -21456,8 +21374,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P12D",
-           "-P11D"
+           "-PT4H",
+           "-PT3H"
           ]
          }
         }
@@ -21501,8 +21419,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P13D",
-           "-P12D"
+           "-PT6H",
+           "-PT5H"
           ]
          }
         }
@@ -21513,8 +21431,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P13D",
-           "-P12D"
+           "-PT5H",
+           "-PT4H"
           ]
          }
         }
@@ -21779,8 +21697,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P13D",
-           "-P12D"
+           "-PT5H",
+           "-PT4H"
           ]
          }
         }
@@ -21810,8 +21728,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P12D",
-           "-P11D"
+           "-PT4H",
+           "-PT3H"
           ]
          }
         }
@@ -21823,8 +21741,8 @@
          "datetime": {
           "anchor": "reveal",
           "offset": [
-           "-P12D",
-           "-P11D"
+           "-PT3H",
+           "-PT2H30M"
           ]
          }
         }
@@ -21891,10 +21809,10 @@
         "trace": "TR-048",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P11D",
-           "-P10D"
+           "PT0S",
+           "PT1M"
           ]
          }
         }
@@ -21914,10 +21832,10 @@
         "trace": "TR-048",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P10D",
-           "-P9D"
+           "PT1M",
+           "PT2M"
           ]
          }
         }
@@ -21936,10 +21854,10 @@
         "element": "Task.executionPeriod",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P9D",
-           "-P8D"
+           "PT2M",
+           "PT5M"
           ]
          }
         }
@@ -21979,7 +21897,7 @@
      {
       "id": "TD-A20",
       "status": "active",
-      "purpose": "Arc 3, hop 4. The registrant sends the back-referral to the first facility of the arc (the primary care facility of TD-A16). It states the final diagnosis, the treatment given and the follow-up instructions. It links to hop 3, the referral that it answers.",
+      "purpose": "Arc 3, hop 4. After it completes hop 3, the registrant sends the back-referral to the first facility of the arc (the primary care facility of TD-A16). It states the final diagnosis, the treatment given and the follow-up instructions. It links to hop 3, the referral that it answers.",
       "exercises": [
        "TS4-01",
        "TS4-02",
@@ -22110,14 +22028,6 @@
          "same": "TD-A16:facility.referring"
         }
        },
-       "referral.identifier": {
-        "element": "ServiceRequest.identifier",
-        "gen": {
-         "identifier": {
-          "kind": "tag"
-         }
-        }
-       },
        "referral.category": {
         "element": "ServiceRequest.category",
         "trace": "TR-024",
@@ -22159,10 +22069,10 @@
         "trace": "TR-023",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P7D",
-           "-P6D"
+           "PT1M",
+           "PT90S"
           ]
          }
         }
@@ -22204,10 +22114,10 @@
         "element": "Encounter.period",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P8D",
-           "-P7D"
+           "PT0S",
+           "PT30S"
           ]
          }
         }
@@ -22216,10 +22126,10 @@
         "element": "Encounter.period",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P8D",
-           "-P7D"
+           "PT30S",
+           "PT1M"
           ]
          }
         }
@@ -22482,18 +22392,12 @@
         "element": "Procedure.performed[x]",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P8D",
-           "-P7D"
+           "PT30S",
+           "PT1M"
           ]
          }
-        }
-       },
-       "task.identifier": {
-        "element": "Task.identifier",
-        "gen": {
-         "same": "referral.identifier"
         }
        },
        "task.status_requested": {
@@ -22511,10 +22415,10 @@
         "trace": "TR-041",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P7D",
-           "-P6D"
+           "PT1M",
+           "PT90S"
           ]
          }
         }
@@ -22534,10 +22438,10 @@
         "trace": "TR-048",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P6D",
-           "-P5D"
+           "PT2M",
+           "PT3M"
           ]
          }
         }
@@ -22557,10 +22461,10 @@
         "trace": "TR-048",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P5D",
-           "-P4D"
+           "PT3M",
+           "PT4M"
           ]
          }
         }
@@ -22579,10 +22483,10 @@
         "element": "Task.executionPeriod",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P4D",
-           "-P3D"
+           "PT4M",
+           "PT5M"
           ]
          }
         }
@@ -22608,10 +22512,10 @@
         "trace": "TR-037",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-P7D",
-           "-P6D"
+           "PT90S",
+           "PT2M"
           ]
          }
         }
@@ -22712,10 +22616,10 @@
         "trace": "TR-048",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-PT1H",
-           "-PT40M"
+           "PT0S",
+           "PT1M"
           ]
          }
         }
@@ -22735,10 +22639,10 @@
         "trace": "TR-048",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-PT40M",
-           "-PT30M"
+           "PT1M",
+           "PT2M"
           ]
          }
         }
@@ -22767,12 +22671,13 @@
      {
       "id": "TD-A22",
       "status": "active",
-      "purpose": "Cancelled, the action. The registrant cancels the referral of TD-A10 before the receiving facility acts. The receiving EMR shows it as cancelled.",
+      "purpose": "Cancelled, the action. The registrant cancels the referral of TD-A10 before the receiving facility acts. The receiving EMR shows it as cancelled. ACHIEVE finds the referral by the tag of TD-A10.",
       "exercises": [
        "L4-11"
       ],
       "repeat": 1,
       "awaits": "update",
+      "after": "TD-A10",
       "fields": {
        "profile.task": {
         "element": "Task.meta",
@@ -22789,7 +22694,7 @@
        "task.identifier": {
         "element": "Task.identifier",
         "gen": {
-         "same": "TD-A10:task.identifier"
+         "same": "TD-A10:complaint.text"
         }
        },
        "task.status_cancelled": {
@@ -22807,10 +22712,10 @@
         "trace": "TR-048",
         "gen": {
          "datetime": {
-          "anchor": "reveal",
+          "anchor": "action",
           "offset": [
-           "-PT50M",
-           "-PT10M"
+           "PT0S",
+           "PT1M"
           ]
          }
         }
@@ -22818,7 +22723,7 @@
        "referral.identifier": {
         "element": "ServiceRequest.identifier",
         "gen": {
-         "same": "TD-A10:referral.identifier"
+         "same": "TD-A10:complaint.text"
         }
        },
        "referral.status_after": {

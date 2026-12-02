@@ -3,18 +3,18 @@
  "ref_type": "branch",
  "kind": "branch",
  "path": "preview/feat-clinical-scenarios",
- "commit": "909a72b",
- "commit_date": "2026-12-02T16:10:05+08:00",
- "subject": "docs: cite the three arcs in the validator guides of TS1-T.04, TS4-01 to TS4-03, L3-03 and L3-16",
- "built": "2026-12-02 16:10 PHT",
- "built_iso": "2026-12-02T08:10:22+00:00",
+ "commit": "fcc0370",
+ "commit_date": "2026-12-02T16:22:47+08:00",
+ "subject": "docs: describe the action anchor, the after key and the identifiers of the registrant in CONTRIBUTING",
+ "built": "2026-12-02 16:23 PHT",
+ "built_iso": "2026-12-02T08:23:05+00:00",
  "ok": false,
  "files": {
   "scorecard": "index.html"
  },
  "error": "scripts/build_xlsx.py failed",
  "version": "unreleased draft",
- "label": "unreleased draft \u00b7 branch feat/clinical-scenarios \u00b7 commit 909a72b",
+ "label": "unreleased draft \u00b7 branch feat/clinical-scenarios \u00b7 commit fcc0370",
  "counts": {
   "criteria": 103,
   "sub_items": 272
