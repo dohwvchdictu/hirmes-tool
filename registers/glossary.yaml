@@ -36,7 +36,7 @@ sections:
   - term: Confidentiality undertaking
     meaning: A signed promise by the Regional Validation Team to use the vendor's evidence only for this validation and keep it private.
   - term: Coordination meeting
-    meaning: The first meeting between the vendor's contact persons and the Regional Validation Team before testing (L0-05).
+    meaning: 'The first coordination between the vendor''s contact persons and the Regional Validation Team before testing: a meeting (virtual or face-to-face) or a response letter (L0-05). The conducting office chooses.'
   - term: Sign-Off
     meaning: The signature section of the Printed Evaluation Report; names come from System Profile section C.
   - term: Conforme

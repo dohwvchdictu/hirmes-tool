@@ -71,6 +71,13 @@ def test_contact_role_is_integration_developer():
     assert crit("L0-05")["sub_items"][1]["text"].startswith("Integration developer")
 
 
+def test_l0_05_accepts_a_meeting_or_a_response_letter():
+    c = crit("L0-05")
+    t = text_of(c)
+    assert "virtual or face-to-face" in t and "response letter" in c["evidence"]
+    assert all("response letter" in s["text"] for s in c["sub_items"])
+
+
 if __name__ == "__main__":  # same runner as the other test scripts: prints "OK (<n> tests)"
     tests = [f for n, f in sorted(globals().items()) if n.startswith("test_")]
     for t in tests:
