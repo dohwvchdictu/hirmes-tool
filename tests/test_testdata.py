@@ -6,6 +6,7 @@
 """
 import copy
 import json
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -260,8 +261,8 @@ def test_scenario_not_cited_anywhere_is_warning():   # exercised but never named
 
 def test_base_must_be_section_a_and_change_field_must_exist():
     td, d = section("D")
-    d["scenarios"][0]["base"] = "TD-A09"
-    assert any("TD-D01: base TD-A09 is not a scenario of Section A" in m for m in errors_of_check(td))
+    d["scenarios"][0]["base"] = "TD-A99"
+    assert any("TD-D01: base TD-A99 is not a scenario of Section A" in m for m in errors_of_check(td))
     td, d = section("D")
     d["scenarios"][0]["change"]["field"] = "patient.no_such_field"
     assert any("TD-D01: change field patient.no_such_field is not a field of TD-A01" in m for m in errors_of_check(td))
@@ -311,6 +312,160 @@ def test_register_citing_missing_td_is_error():       # registers/traceability.y
     errs.clear()
     check.check_testdata(td, check.load_criteria(), ctx, errs.append, warns.append)
     assert not errs, errs
+
+
+# ---- Clinical scenarios: the vascular chain and its variants
+CHAIN = ["TD-A03", "TD-A04", "TD-A05", "TD-A06"]    # primary care -> district -> provincial -> apex -> back-referral
+FOLLOW_UP = "TD-A07"
+VARIANTS = {"TD-A08": "TS2-11", "TD-A09": "L3-05", "TD-A10": "L4-11", "TD-A11": "TS1-16", "TD-A12": "TS0-07"}
+WORKFLOW_CS = "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow"
+# Code systems of FHIR 4.0.1 (hl7.fhir.r4.core, hl7.terminology.r4 7.1.0) and the PHeReF workflow code system (ERefWorkflowCS at
+# da85c90). ig/index.json lists value sets by URL only, so the codes of these systems are written here.
+CODES = {
+    "http://hl7.org/fhir/task-status": {"requested", "received", "accepted", "rejected", "cancelled", "completed"},
+    "http://hl7.org/fhir/request-status": {"active", "revoked", "completed"},
+    "http://hl7.org/fhir/encounter-status": {"finished"},
+    "http://terminology.hl7.org/CodeSystem/v3-ActCode": {"AMB"},
+    "http://terminology.hl7.org/CodeSystem/condition-category": {"encounter-diagnosis", "problem-list-item"},
+    "http://terminology.hl7.org/CodeSystem/observation-category": {"vital-signs", "laboratory"},
+    "http://terminology.hl7.org/CodeSystem/iso-21089-lifecycle": {"verify"},
+    WORKFLOW_CS: {"received", "accepted", "rejected", "referred-onward", "capacity-full", "onward-referral-request", "consultation-summary"},
+}
+VALUESET_CODES = {   # PHeReF value sets that Sections A and B narrow with `codes` (SNOMED CT; ERefValueSets at da85c90)
+    "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category": {"73770003", "440655000"},
+    "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type": {"11429006", "165197003", "71388002", "3457005"},
+    "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role": {"158965000", "265937000", "309453006"},
+}
+CODED = {"ServiceRequest.category", "ServiceRequest.reasonCode", "ServiceRequest.priority", "ServiceRequest.status", "Condition.code",
+         "Condition.category", "Observation.code", "Observation.category", "Procedure.code", "Task.status", "Task.businessStatus",
+         "Task.statusReason", "Encounter.status", "Encounter.class", "DiagnosticReport.code", "Provenance.activity"}
+
+
+def a_scenarios():
+    return {s["id"]: s for s in load_testdata()["sections"]["A"]["scenarios"] if s["status"] == "active"}
+
+
+def all_fields():
+    """[(unit, key, field)] of every field and slot of every section."""
+    out = []
+    for doc in load_testdata()["sections"].values():
+        out += [(uid, k, f) for uid, fields in check.td_units(doc) for k, f in fields.items()]
+        out += [("slots", n, {"element": "", "gen": sl["gen"]}) for n, sl in (doc.get("slots") or {}).items()]
+    return out
+
+
+def test_each_hop_links_to_the_previous_one():
+    a = a_scenarios()
+    assert "referral.based_on" not in a[CHAIN[0]]["fields"]
+    for prev, cur in zip(CHAIN, CHAIN[1:]):
+        f = a[cur]["fields"]
+        assert f["referral.based_on"]["element"] == "ServiceRequest.basedOn", cur
+        assert f["referral.based_on"]["gen"] == {"same": f"{prev}:referral.identifier"}, cur
+        assert f["task.part_of"]["element"] == "Task.partOf", cur
+        assert f["task.part_of"]["gen"] == {"same": f"{prev}:task.identifier"}, cur
+        assert f["facility.referring"]["gen"] == {"same": f"{prev}:referral.performer"}, cur   # it leaves from the facility that the previous hop addressed
+    assert a[FOLLOW_UP]["fields"]["encounter.based_on"]["gen"] == {"same": f"{CHAIN[-1]}:referral.identifier"}
+
+
+def test_back_referral_addresses_the_first_facility():
+    a = a_scenarios()
+    assert a[CHAIN[0]]["fields"]["facility.referring"]["element"] == "Task.requester"
+    back = a[CHAIN[-1]]["fields"]
+    assert back["referral.performer"]["gen"] == {"same": f"{CHAIN[0]}:facility.referring"}
+    for key in ("backref.final_diagnosis", "treatment.procedure", "backref.follow_up"):   # TS4-02
+        assert key in back, key
+    assert a[FOLLOW_UP]["fields"]["facility.visit"]["gen"] == {"same": f"{CHAIN[0]}:facility.referring"}   # the visit is at the first facility
+
+
+def test_every_hop_tells_the_clinical_story():
+    a = a_scenarios()
+    need = ["referral.identifier", "task.identifier", "referral.authored", "referral.reason", "complaint.text", "impression.code",
+            "encounter.start", "encounter.end", "vitals.bp_systolic", "vitals.heart_rate", "treatment.procedure", "signature.recorded"]
+    for sid in CHAIN:
+        f = a[sid]["fields"]
+        assert all(k in f for k in need), (sid, [k for k in need if k not in f])
+        steps = ("task.status_requested", "task.status_received", "task.status_accepted", "task.status_completed")
+        assert [f[k]["gen"]["const"]["code"] for k in steps] == ["requested", "received", "accepted", "completed"], sid
+        assert "task.output_type" in f and "task.output_text" in f, sid
+        assert {"before": ["task.received_at", "task.accepted_at"]} in a[sid]["invariants"], sid
+    assert "lab.report_form" in a[CHAIN[0]]["fields"] and "lab.report_form" not in a[CHAIN[1]]["fields"]   # only hop 1 has the lab PDF
+
+
+def test_variants_are_tied_to_their_criteria():
+    a = a_scenarios()
+    for sid, crit in VARIANTS.items():
+        assert any(x == crit or x.startswith(crit + ".") for x in a[sid]["exercises"]), (sid, crit)
+    assert a["TD-A11"]["fields"]["patient.philsys"]["gen"] == {"same": "TD-A03:patient.philsys"}      # a returning patient is the same Patient
+    assert a["TD-A12"]["fields"]["identity.event"]["gen"]["const"]["code"] == "verify"                # a recorded event, no live service
+
+
+def test_every_resource_declares_its_profile():
+    index = check.testdata_context()["index"]
+    profiles = {u: p["type"] for ig in index.values() for u, p in ig["profiles"].items()}
+    for sid in list(CHAIN) + [FOLLOW_UP] + list(VARIANTS):
+        fields = a_scenarios()[sid]["fields"]
+        metas = {k: f for k, f in fields.items() if f["element"].endswith(".meta")}
+        assert metas, sid
+        for k, f in metas.items():
+            url = f["gen"]["const"]
+            assert profiles.get(url) == f["element"].split(".")[0], (sid, k, url)
+        used = {f["element"].split(".")[0] for f in fields.values() if "." in f["element"]}
+        declared = {f["element"].split(".")[0] for f in metas.values()}
+        assert used <= declared, (sid, sorted(used - declared))
+
+
+def test_every_code_resolves():
+    index = check.testdata_context()["index"]
+    valuesets = {u for ig in index.values() for u in ig["valuesets"]}
+    src07 = next(e for e in check.load_yaml(ROOT / "registers" / "sources.yaml")["entries"] if e["ref"] == "SRC-07")
+    loinc = set(re.findall(r"\b[0-9]{1,5}-[0-9]\b", src07["what_the_system_must_use"])) | {"11502-2"}   # SRC-07 and LOINC "Laboratory report"
+    for unit, key, f in all_fields():
+        gen, where = f["gen"], f"{unit}: {key}"
+        if f["element"] in CODED:
+            assert not {"text", "name"} & set(gen), f"{where} is a coded element and MUST NOT be text only"
+        vs = gen.get("valueset")
+        if vs:
+            assert vs["url"] in valuesets or vs["url"].startswith("http://hl7.org/fhir/ValueSet/"), (where, vs["url"])
+            if vs["url"] in VALUESET_CODES:
+                assert set(vs.get("codes") or []) <= VALUESET_CODES[vs["url"]], (where, vs["codes"])
+        const = gen.get("const")
+        if isinstance(const, dict) and "system" in const:
+            system, code = const["system"], const["code"]
+            if system == "http://loinc.org":
+                assert code in loinc, (where, code)
+            elif system == "http://hl7.org/fhir/sid/icd-10":
+                assert re.fullmatch(r"[A-Z][0-9]{2}(\.[0-9]{1,2})?", code), (where, code)
+            elif system == "http://snomed.info/sct":
+                assert re.fullmatch(r"[0-9]{6,18}", code), (where, code)
+            else:
+                assert code in CODES.get(system, ()), (where, system, code)
+    assert len([1 for _, _, f in all_fields() if f["element"] in CODED]) > 100   # the clinical scenarios are coded, not text
+
+
+def test_no_identifier_outside_its_range():
+    td = load_testdata()
+    kinds, fields = td["identifiers"], {(u, k): f for u, k, f in all_fields()}
+    for (unit, key), f in fields.items():
+        gen = f["gen"]
+        if "identifier" in gen:
+            assert gen["identifier"]["kind"] in kinds, (unit, key)
+        if "same" in gen:   # a link to an identifier field points to an identifier field, and a literal number never appears
+            ref = gen["same"]
+            target = fields[tuple(ref.split(":"))] if ":" in ref else fields[(unit, ref)]
+            assert target["gen"].get("identifier", {}).get("kind") in (None, *kinds), (unit, key)
+        for text in re.findall(r"\b[0-9]{12}\b|\bTD[0-9A-Z]{6}\b", json.dumps(gen.get("const", ""))):   # a literal identifier
+            prefix = {"TD": "tag", "9990": "philsys", "9991": "philhealth"}.get(text[:4]) or {"TD": "tag"}.get(text[:2])
+            assert prefix and re.fullmatch(kinds[prefix]["pattern"], text), (unit, key, text)
+    for kind, k in kinds.items():
+        assert re.fullmatch(k["pattern"], k["example"]), kind
+
+
+def test_the_patient_and_the_clock_are_rules_not_values():
+    for unit, key, f in all_fields():
+        if unit in CHAIN or unit == FOLLOW_UP or unit in VARIANTS:
+            varies = key.split(".")[0] in ("patient", "vitals") and not key.endswith(("_code", ".category"))
+            if varies or key.endswith(("_at", ".authored", ".start", ".end")):
+                assert "const" not in f["gen"], (unit, key)
 
 
 if __name__ == "__main__":
