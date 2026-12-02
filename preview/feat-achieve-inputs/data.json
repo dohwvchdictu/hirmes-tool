@@ -2,21 +2,22 @@
  "meta": {
   "version": "unreleased draft",
   "branch": "feat/achieve-inputs",
-  "commit": "6197f70",
-  "built": "2026-12-02 13:59 PHT",
-  "built_iso": "2026-12-02T05:59:50+00:00",
+  "commit": "d77194a",
+  "built": "2026-12-02 14:12 PHT",
+  "built_iso": "2026-12-02T06:12:12+00:00",
   "is_release": false,
-  "label": "unreleased draft · branch feat/achieve-inputs · commit 6197f70",
+  "label": "unreleased draft · branch feat/achieve-inputs · commit d77194a",
   "repository": "https://github.com/dohwvchdictu/hirmes-tool",
   "owner": "Department of Health – Western Visayas Center for Health Development",
   "content_license": "CC BY 4.0",
   "code_license": "GPL-3.0-or-later",
   "credit": "Healthcare Interoperability Readiness Matrix for EMR Systems, Department of Health – Western Visayas Center for Health Development, licensed under CC BY 4.0",
   "title": "Healthcare Interoperability Readiness Matrix for EMR Systems",
-  "sha": "6197f70990c0953d9ea9dbcc166c1c685a2c9a54",
+  "sha": "d77194a78b4161b5cf7fc34dbdfafd3644e85086",
   "default_branch": "main",
-  "workbook": "testing-criteria-scorecard-unreleased-draft.xlsx",
   "show_license": false,
+  "verify_url": "",
+  "seal_url": "img/doh-seal.png",
   "home": "../../",
   "kind": "branch"
  },
@@ -739,7 +740,7 @@
    },
    {
     "title": "Certificate",
-    "note": "Filled in by the Regional Validation Team on approval. Printed on the Certificate (Output › Certificate) with the application details and the IG versions above.",
+    "note": "Filled in by the Regional Validation Team on approval. Printed in section E of the Printed Report with the application details and the IG versions above.",
     "team": null,
     "fields": [
      {
@@ -831,7 +832,7 @@
      {
       "key": "signatory",
       "label": "Signatory",
-      "help": "Who signs the certificate. The choices and their printed designation are kept in criteria/certificate.yaml.",
+      "help": "Who signs the certificate.",
       "options": [
        "Head of KMITS",
        "DOH CHD Regional Director"
@@ -882,7 +883,7 @@
       "key": "signatory_designation",
       "label": "Signatory's designation",
       "placeholder": "Leave blank for the designation of the chosen signatory",
-      "help": "Printed under the name. Leave blank to print the designation from criteria/certificate.yaml.",
+      "help": "Printed under the name.",
       "src": {
        "l": [
         159,
@@ -907,7 +908,7 @@
      {
       "key": "certificate_orientation",
       "label": "Certificate orientation",
-      "help": "Page orientation of the printed certificate. Leave blank for the default in criteria/certificate.yaml. Not part of the fingerprint.",
+      "help": "Page orientation of the printed certificate. The certificate page is retired; evaluations that were saved before keep the choice.",
       "options": [
        "Landscape",
        "Portrait"
@@ -991,277 +992,6 @@
     ]
    }
   }
- },
- "certificate": {
-  "notice": "This certificate feature is a proof of concept for discussion. Its design, wording, signatories, integrity features and verification process do not represent the actual DOH certificate or its implementation, and a certificate printed from it has no official standing.",
-  "orientation": "landscape",
-  "title": "Certificate of Validation",
-  "subtitle": "Healthcare Interoperability Readiness Matrix for EMR Systems",
-  "certifies": "This certifies that the electronic medical record system",
-  "statement": "has been validated by the Regional Validation Team of the {office}, in compliance with the Standards Conformance and Interoperability Validation guidelines under DOH MC 2021-0045, against the testing criteria {criteria} and the implementation guides and resources indicated below, pursuant to DOH-PhilHealth-DICT JAO 2021-0001.",
-  "microtext": "REPUBLIC OF THE PHILIPPINES · DEPARTMENT OF HEALTH · CERTIFICATE OF VALIDATION",
-  "seal": "img/doh-seal.png",
-  "logos": [
-   {
-    "file": "img/bagongpilipinas.png",
-    "alt": "Bagong Pilipinas"
-   }
-  ],
-  "signatories": [
-   {
-    "label": "Head of KMITS",
-    "designation": "Head, Knowledge Management and Information Technology Service",
-    "office": "Department of Health – Central Office"
-   },
-   {
-    "label": "DOH CHD Regional Director",
-    "designation": "Regional Director",
-    "office": "conducting office"
-   }
-  ],
-  "verify": {
-   "url": "",
-   "label": "Verify this certificate at"
-  },
-  "seal_url": "img/doh-seal.png",
-  "logo_list": [
-   {
-    "url": "img/bagongpilipinas.png",
-    "alt": "Bagong Pilipinas",
-    "present": true
-   }
-  ],
-  "src": {
-   "p": "criteria/certificate.yaml",
-   "l": [
-    1,
-    62
-   ],
-   "f": {
-    "notice": [
-     16,
-     19
-    ],
-    "orientation": [
-     22,
-     22
-    ],
-    "title": [
-     23,
-     23
-    ],
-    "subtitle": [
-     24,
-     24
-    ],
-    "certifies": [
-     25,
-     25
-    ],
-    "statement": [
-     26,
-     29
-    ],
-    "microtext": [
-     31,
-     31
-    ],
-    "seal": [
-     34,
-     34
-    ],
-    "logos": [
-     43,
-     48
-    ],
-    "signatories": [
-     49,
-     55
-    ],
-    "verify": [
-     56,
-     62
-    ]
-   }
-  }
- },
- "issued": [
-  {
-   "number": "SAMPLE-2026-0001",
-   "issued": "2026-10-16",
-   "expires": "2028-10-16",
-   "vendor": "Sample Health Systems, Inc. (sample data)",
-   "category": "Third-party EMR provider",
-   "product": "Sample EMR (sample data)",
-   "version": "1.0.0 (build 2026.10.01)",
-   "ph_core": "0.2.0",
-   "pheref": "0.1.0",
-   "level": "Level 3",
-   "criteria": "v1.0.0-rc1+dev",
-   "signatory": "DOH CHD Regional Director",
-   "signatory_name": "Sample Signatory",
-   "fhir_release": "R4",
-   "results": {
-    "L2A": "100.0% PASSED",
-    "L2B": "100.0% PASSED",
-    "L2C": "100.0% PASSED",
-    "L2D": "100.0% PASSED",
-    "L3": "100.0% PASSED",
-    "L4": "70.0% NOT PASSED"
-   },
-   "fingerprint": "195436CE47F06F41",
-   "status": "valid",
-   "sample": true,
-   "validation": {
-    "application_no": "SAMPLE-APP-0001",
-    "evaluation_type": "Initial",
-    "test_dates": "2026-10-12 to 2026-10-14",
-    "deployment": "Cloud",
-    "terminology": "Sample terminology release",
-    "office": "Western Visayas Center for Health Development",
-    "conditions": "Sample data for reviewers: not an issued certificate.",
-    "levels": {
-     "L0": "PASSED",
-     "L1": "PASSED",
-     "L2": "PASSED",
-     "L3": "PASSED",
-     "L4": "NOT PASSED"
-    },
-    "sheets": {
-     "L0": {
-      "score": "100.0%",
-      "threshold": "90%",
-      "status": "PASSED",
-      "criteria": 6,
-      "met": 6,
-      "partial": 0,
-      "not_met": 0,
-      "na": 0,
-      "not_tested": 0,
-      "info": 0,
-      "critical_not_met": 0,
-      "needs_compliance": []
-     },
-     "L1": {
-      "score": "100.0%",
-      "threshold": "85%",
-      "status": "PASSED",
-      "criteria": 6,
-      "met": 6,
-      "partial": 0,
-      "not_met": 0,
-      "na": 0,
-      "not_tested": 0,
-      "info": 0,
-      "critical_not_met": 0,
-      "needs_compliance": []
-     },
-     "L2A": {
-      "score": "100.0%",
-      "threshold": "85%",
-      "status": "PASSED",
-      "criteria": 8,
-      "met": 7,
-      "partial": 0,
-      "not_met": 0,
-      "na": 0,
-      "not_tested": 0,
-      "info": 1,
-      "critical_not_met": 0,
-      "needs_compliance": []
-     },
-     "L2B": {
-      "score": "100.0%",
-      "threshold": "85%",
-      "status": "PASSED",
-      "criteria": 20,
-      "met": 18,
-      "partial": 0,
-      "not_met": 0,
-      "na": 0,
-      "not_tested": 0,
-      "info": 2,
-      "critical_not_met": 0,
-      "needs_compliance": []
-     },
-     "L2C": {
-      "score": "100.0%",
-      "threshold": "85%",
-      "status": "PASSED",
-      "criteria": 13,
-      "met": 13,
-      "partial": 0,
-      "not_met": 0,
-      "na": 0,
-      "not_tested": 0,
-      "info": 0,
-      "critical_not_met": 0,
-      "needs_compliance": []
-     },
-     "L2D": {
-      "score": "100.0%",
-      "threshold": "85%",
-      "status": "PASSED",
-      "criteria": 22,
-      "met": 22,
-      "partial": 0,
-      "not_met": 0,
-      "na": 0,
-      "not_tested": 0,
-      "info": 0,
-      "critical_not_met": 0,
-      "needs_compliance": []
-     },
-     "L3": {
-      "score": "100.0%",
-      "threshold": "85%",
-      "status": "PASSED",
-      "criteria": 21,
-      "met": 20,
-      "partial": 0,
-      "not_met": 0,
-      "na": 0,
-      "not_tested": 0,
-      "info": 1,
-      "critical_not_met": 0,
-      "needs_compliance": []
-     },
-     "L4": {
-      "score": "70.0%",
-      "threshold": "75%",
-      "status": "NOT PASSED",
-      "criteria": 7,
-      "met": 4,
-      "partial": 0,
-      "not_met": 3,
-      "na": 0,
-      "not_tested": 0,
-      "info": 0,
-      "critical_not_met": 0,
-      "needs_compliance": [
-       "L4-05",
-       "L4-10",
-       "L4-11"
-      ]
-     }
-    }
-   },
-   "src_l": [
-    14,
-    55
-   ],
-   "src_status": [
-    36,
-    36
-   ]
-  }
- ],
- "issued_src": {
-  "p": "criteria/certificates-issued.yaml",
-  "l": [
-   12,
-   55
-  ]
  },
  "sheets": [
   {

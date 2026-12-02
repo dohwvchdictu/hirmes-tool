@@ -18,11 +18,8 @@ TOTAL       103       27      62   272     4     99
 
 0 error(s), 2 warning(s).
 
-$ scripts/build_web.py --out /tmp/tmp93e6ne5z/out
-Wrote web scorecard to /tmp/tmp93e6ne5z/out
+$ scripts/build_web.py --out /tmp/tmppmkme9wg/out
+Wrote web scorecard to /tmp/tmppmkme9wg/out
 
-$ scripts/build_xlsx.py --out /tmp/tmp93e6ne5z/out
-Wrote /tmp/tmp93e6ne5z/out/testing-criteria-scorecard-unreleased-draft.xlsx
-
-$ scripts/change_summary.py --to 6197f70990c0953d9ea9dbcc166c1c685a2c9a54 --out /tmp/tmp93e6ne5z/out/CHANGE-SUMMARY.md --label branch feat/achieve-inputs
-Wrote /tmp/tmp93e6ne5z/out/CHANGE-SUMMARY.md
+$ scripts/build_xlsx.py --out /tmp/tmppmkme9wg/out
+/opt/hostedtoolcache/Python/3.12.16/x64/bin/python: can't open file '/tmp/tmppmkme9wg/src/scripts/build_xlsx.py': [Errno 2] No such file or directory
