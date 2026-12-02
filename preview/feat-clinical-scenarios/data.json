@@ -2,18 +2,18 @@
  "meta": {
   "version": "unreleased draft",
   "branch": "feat/clinical-scenarios",
-  "commit": "fcc0370",
-  "built": "2026-12-02 16:23 PHT",
-  "built_iso": "2026-12-02T08:23:08+00:00",
+  "commit": "10c601a",
+  "built": "2026-12-02 16:32 PHT",
+  "built_iso": "2026-12-02T08:32:27+00:00",
   "is_release": false,
-  "label": "unreleased draft · branch feat/clinical-scenarios · commit fcc0370",
+  "label": "unreleased draft · branch feat/clinical-scenarios · commit 10c601a",
   "repository": "https://github.com/dohwvchdictu/hirmes-tool",
   "owner": "Department of Health – Western Visayas Center for Health Development",
   "content_license": "CC BY 4.0",
   "code_license": "GPL-3.0-or-later",
   "credit": "Healthcare Interoperability Readiness Matrix for EMR Systems, Department of Health – Western Visayas Center for Health Development, licensed under CC BY 4.0",
   "title": "Healthcare Interoperability Readiness Matrix for EMR Systems",
-  "sha": "fcc03704c5117cc8c38e8e28b0a6411ab36b3fbc",
+  "sha": "10c601afa0e333136387cd77f23229ef26ef5c53",
   "default_branch": "main",
   "show_license": false,
   "verify_url": "",
@@ -13697,6 +13697,7 @@
       ],
       "repeat": 1,
       "awaits": "none",
+      "after": "TD-A04",
       "fields": {
        "profile.service_request": {
         "element": "ServiceRequest.meta",
@@ -14405,6 +14406,7 @@
       ],
       "repeat": 1,
       "awaits": "receive",
+      "after": "TD-A05",
       "fields": {
        "profile.service_request": {
         "element": "ServiceRequest.meta",
@@ -15002,6 +15004,7 @@
       ],
       "repeat": 1,
       "awaits": "update",
+      "after": "TD-A06",
       "fields": {
        "profile.task": {
         "element": "Task.meta",
@@ -20488,12 +20491,13 @@
      {
       "id": "TD-A17",
       "status": "active",
-      "purpose": "Arc 3, hop 2. ACHIEVE seeds the referral of the district hospital to the provincial hospital as history, about one day in the past. It links to hop 1.",
+      "purpose": "Arc 3, hop 2. ACHIEVE seeds the referral of the district hospital to the provincial hospital as history, about one day in the past, after the seed of TD-A16. It links to hop 1.",
       "exercises": [
        "TS4-03"
       ],
       "repeat": 1,
       "awaits": "none",
+      "after": "TD-A16",
       "fields": {
        "profile.service_request": {
         "element": "ServiceRequest.meta",
@@ -21201,6 +21205,7 @@
       ],
       "repeat": 1,
       "awaits": "receive",
+      "after": "TD-A17",
       "fields": {
        "profile.service_request": {
         "element": "ServiceRequest.meta",
@@ -21781,6 +21786,7 @@
       ],
       "repeat": 1,
       "awaits": "update",
+      "after": "TD-A18",
       "fields": {
        "profile.task": {
         "element": "Task.meta",
@@ -21906,6 +21912,7 @@
       ],
       "repeat": 1,
       "awaits": "send",
+      "after": "TD-A19",
       "fields": {
        "profile.service_request": {
         "element": "ServiceRequest.meta",
