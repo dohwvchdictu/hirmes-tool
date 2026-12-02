@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-02T08:32:28+00:00",
+ "generated": "2026-12-02T08:35:32+00:00",
  "repository": "https://github.com/dohwvchdictu/hirmes-tool",
  "latest": null,
  "releases": [],
@@ -31,6 +31,28 @@
  ],
  "branches": [
   {
+   "ref": "feat/achieve-inputs",
+   "ref_type": "branch",
+   "kind": "branch",
+   "path": "preview/feat-achieve-inputs",
+   "commit": "8c9cc1d",
+   "commit_date": "2026-12-02T16:35:15+08:00",
+   "subject": "Merge pull request #13 from dohwvchdictu/feat/clinical-scenarios",
+   "built": "2026-12-02 16:35 PHT",
+   "built_iso": "2026-12-02T08:35:28+00:00",
+   "ok": false,
+   "files": {
+    "scorecard": "index.html"
+   },
+   "error": "scripts/build_xlsx.py failed",
+   "version": "unreleased draft",
+   "label": "unreleased draft \u00b7 branch feat/achieve-inputs \u00b7 commit 8c9cc1d",
+   "counts": {
+    "criteria": 103,
+    "sub_items": 272
+   }
+  },
+  {
    "ref": "feat/clinical-scenarios",
    "ref_type": "branch",
    "kind": "branch",
@@ -47,28 +69,6 @@
    "error": "scripts/build_xlsx.py failed",
    "version": "unreleased draft",
    "label": "unreleased draft \u00b7 branch feat/clinical-scenarios \u00b7 commit 10c601a",
-   "counts": {
-    "criteria": 103,
-    "sub_items": 272
-   }
-  },
-  {
-   "ref": "feat/achieve-inputs",
-   "ref_type": "branch",
-   "kind": "branch",
-   "path": "preview/feat-achieve-inputs",
-   "commit": "77be9e5",
-   "commit_date": "2026-12-02T15:38:04+08:00",
-   "subject": "Merge pull request #12 from dohwvchdictu/feat/level-restructure",
-   "built": "2026-12-02 15:38 PHT",
-   "built_iso": "2026-12-02T07:38:20+00:00",
-   "ok": false,
-   "files": {
-    "scorecard": "index.html"
-   },
-   "error": "scripts/build_xlsx.py failed",
-   "version": "unreleased draft",
-   "label": "unreleased draft \u00b7 branch feat/achieve-inputs \u00b7 commit 77be9e5",
    "counts": {
     "criteria": 103,
     "sub_items": 272
