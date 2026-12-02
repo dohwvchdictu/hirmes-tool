@@ -241,7 +241,7 @@ def scenario(td, sid):
 
 def test_cited_td_d_without_scenario_is_error():
     msgs = errors_of_check(td_without("TD-D17"))
-    assert any("criteria/L2D/TS3-09.yaml cites TD-D17, which testdata/D.yaml does not define" in m for m in msgs), msgs
+    assert any("criteria/L4/TS3-09.yaml cites TD-D17, which testdata/D.yaml does not define" in m for m in msgs), msgs
 
 
 def test_cited_c_alias_without_row_is_error():       # L3-17 cites C1

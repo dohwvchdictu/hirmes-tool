@@ -35,7 +35,7 @@ levels:
   parts:
   - L3
 - key: L4
-  name: Level 4 — Advanced Interoperability
+  name: Level 4 — System Resilience, Security & Advanced Interoperability
   parts:
   - L4
 conformant_after: L3
