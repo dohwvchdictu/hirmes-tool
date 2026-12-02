@@ -37,7 +37,7 @@ LABELS = {"card": "Cardinality", "fhir_source": "FHIR source", "notes_doh_decisi
           "binding_fixed": "Binding / fixed value", "how_the_validators_verify": "How the Validators verify",
           "where_to_retrieve_verify": "Where to retrieve / verify", "numerator_value": "Numerator / value",
           "formula_rounding": "Formula / rounding", "date_status_rule": "Date & status rule",
-          "inclusions_exclusions": "Inclusions / exclusions", "expected": "Expected (submission)"}
+          "inclusions_exclusions": "Inclusions / exclusions", "expected": "Expected (submission)", "ig_trace": "IG trace"}
 # never auto-linked: ID prefixes (they link to their registers instead) and status words of the tool itself
 SKIP_KEYS = {"TS", "TB", "TR", "SRC", "IND", "TEC", "ID", "N/A", "PASSED", "NOT PASSED", "INCOMPLETE", "LOCKED", "Not Tested"}
 CRIT_ID = re.compile(r"\b(?:L[0-4]|TS[0-3]|TEC)-(?:T\.)?\d{2}(?:\.\d+)?\b")
@@ -49,6 +49,16 @@ def slug(s: str) -> str:
 
 def label(key: str) -> str:
     return LABELS.get(key, key.replace("_", " ").capitalize())
+
+
+def ig_trace_text(t: dict) -> str:
+    """A TR- entry's ig_trace as plain lines for the register page."""
+    lines = [t.get("status", "")]
+    if t.get("requirements"):
+        lines.append("Requirements: " + ", ".join(t["requirements"]))
+    lines += [f"{x['profile']}: {', '.join(x['elements'])}" for x in t.get("targets") or []]
+    lines += [t[k] for k in ("reason", "note") if t.get(k)]
+    return "\n".join(lines)
 
 
 def match_keys(term: str) -> list[str]:
@@ -198,7 +208,7 @@ def build_reference() -> dict:
             for cid in CRIT_ID.findall(e.get(CRITERIA_FIELD[key]) or ""):
                 if cid in cindex:
                     crits.add(cindex[cid][1])
-            fields = [[label(k), v] for k, v in e.items() if k not in (idf, titlef) and v]
+            fields = [[label(k), ig_trace_text(v) if k == "ig_trace" else v] for k, v in e.items() if k not in (idf, titlef) and v]
             entries.append({"id": rid, "title": e.get(titlef) or "", "fields": fields,
                             "criteria": sorted(crits), "src": {"p": "registers/" + fname, "l": rl.get(("entries", ei))}})
         registers.append({"key": key, "name": name, "title": doc.get("title", name), "entries": entries, "src": "registers/" + fname})

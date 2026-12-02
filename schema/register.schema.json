@@ -7,7 +7,71 @@
   "properties": {
     "title": {"type": "string"},
     "source": {"type": "string"},
-    "entries": {"type": "array", "items": {"type": "object"}},
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ig_trace": {"$ref": "#/$defs/ig_trace"}
+        }
+      }
+    },
+    "coverage_exempt": {
+      "description": "TR- register only: critical FHIR criteria that need no TR- entry, each with the reason.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "reason"],
+        "additionalProperties": false,
+        "properties": {"id": {"type": "string"}, "reason": {"type": "string", "minLength": 1}}
+      }
+    },
     "sections": {"type": "array", "items": {"type": "object", "required": ["section", "terms"]}}
+  },
+  "$defs": {
+    "ig_trace": {
+      "description": "Where a TR- entry is in the IG versions pinned in dependencies.yaml. check.py resolves every key, profile and element against ig/index.json.",
+      "type": "object",
+      "required": ["status", "requirements", "targets"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": ["mapped", "partial", "unmapped"],
+          "description": "mapped = requirement key, profile and element found; partial = profile and element found, no requirement key; unmapped = nothing in the IG."
+        },
+        "requirements": {
+          "type": "array",
+          "items": {"type": "string", "pattern": "^REF-[0-9]+$"},
+          "description": "Element IDs (REF-n) of the PHeReF data dictionary."
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["profile", "elements"],
+            "additionalProperties": false,
+            "properties": {
+              "profile": {"type": "string", "format": "uri", "description": "Canonical URL of the profile."},
+              "elements": {
+                "type": "array",
+                "minItems": 1,
+                "items": {"type": "string"},
+                "description": "Element IDs as in the profile snapshot (slices as Organization.identifier:NhfrCode)."
+              }
+            }
+          }
+        },
+        "reason": {"type": "string", "minLength": 1, "description": "Why the entry is partial or unmapped."},
+        "note": {"type": "string", "description": "Where the IG differs from this entry or from its own data dictionary."}
+      },
+      "allOf": [
+        {"if": {"properties": {"status": {"const": "mapped"}}},
+         "then": {"properties": {"requirements": {"minItems": 1}, "targets": {"minItems": 1}}}},
+        {"if": {"properties": {"status": {"const": "partial"}}},
+         "then": {"required": ["reason"], "properties": {"targets": {"minItems": 1}}}},
+        {"if": {"properties": {"status": {"const": "unmapped"}}},
+         "then": {"required": ["reason"], "properties": {"requirements": {"maxItems": 0}, "targets": {"maxItems": 0}}}}
+      ]
+    }
   }
 }

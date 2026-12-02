@@ -7,7 +7,7 @@
 
 Checks: schema of every file, unique and never-reused IDs, sub-item IDs belong to their
 criterion, scoring type matches sub-items, sheet order lists, retired-ID links, register
-links in traces, scoring policy completeness.
+links in traces, scoring policy completeness, FHIR traceability against the pinned IGs (dependencies.yaml).
 """
 from __future__ import annotations
 
@@ -106,6 +106,84 @@ def check_reference(err, warn):
             for x in c.get("terms") or []:
                 if not ok(str(x)):
                     err(f"criteria/{c['id']}: terms '{x}' is not a glossary term, abbreviation or register ID")
+
+
+# Sheets that test FHIR content: every critical criterion in them needs a TR- entry
+FHIR_SHEETS = ("L2B", "L2C")
+
+
+def check_trace(criteria, err):
+    """Every TR- entry resolves in the IG versions pinned in dependencies.yaml (through ig/index.json),
+    cites only active criteria, and every critical FHIR criterion has at least one TR- entry."""
+    from build_reference import CRIT_ID  # same criterion-ID pattern as the register pages
+
+    deps = load_yaml(ROOT / "dependencies.yaml")["igs"]
+    index_path = ROOT / "ig" / "index.json"
+    if not index_path.exists():
+        err("ig/index.json is missing: run python scripts/ig_index.py")
+        return
+    index = json.loads(index_path.read_text(encoding="utf-8"))["igs"]
+    for key, dep in deps.items():
+        got = index.get(key, {})
+        for k in ("package_id", "version", "canonical", "git_commit", "package_sha256"):
+            if got.get(k) != dep.get(k):
+                err(f"ig/index.json: {key} {k} is {got.get(k)!r}, dependencies.yaml pins {dep.get(k)!r}; "
+                    "run python scripts/ig_index.py")
+    profiles = {url: p for ig in index.values() for url, p in ig["profiles"].items()}
+    reqs = {k for ig in index.values() for k in ig.get("requirements", {})}
+    pins = ", ".join(f"{d['package_id']} {d['version']}" for d in deps.values())
+
+    # criterion and sub-item IDs -> (criterion, sub-item or None)
+    cindex = {}
+    for items in criteria.values():
+        for c in items:
+            cindex[c["id"]] = (c, None)
+            for s in c.get("sub_items") or []:
+                cindex[s["id"]] = (c, s)
+    ind = register_ids("indicators.yaml", "id")
+
+    doc = load_yaml(ROOT / "registers" / "traceability.yaml")
+    covered = set()
+    for e in doc.get("entries", []):
+        where = f"registers/traceability.yaml: {e.get('id')}"
+        t = e.get("ig_trace")
+        if not t:
+            err(f"{where}: no ig_trace (set status unmapped with a reason when the IG has no match)")
+        else:
+            for r in t.get("requirements") or []:
+                if r not in reqs:
+                    err(f"{where}: requirement {r} is not in the PHeReF data dictionary ({pins})")
+            for tg in t.get("targets") or []:
+                p = profiles.get(tg.get("profile"))
+                if not p:
+                    err(f"{where}: profile {tg.get('profile')} does not exist in {pins}")
+                    continue
+                for el in tg.get("elements") or []:
+                    if el not in p["elements"]:
+                        err(f"{where}: element {el} does not exist in profile {p['id']} ({pins})")
+        cites = CRIT_ID.findall(e.get("criteria") or "")
+        for x in re.findall(r"\bIND-\d+\b", e.get("criteria") or ""):
+            if ind and x not in ind:
+                err(f"{where}: cites {x}, which is not in registers/indicators.yaml")
+        for x in cites:
+            if x not in cindex:
+                err(f"{where}: cites {x}, which is not a criterion or sub-item")
+                continue
+            c, s = cindex[x]
+            gone = c if c.get("status", "active") != "active" else s if s and s.get("status", "active") != "active" else None
+            if gone:
+                err(f"{where}: cites {x}, but {gone['id']} is {gone['status']} (retired in {gone.get('retired_in')})")
+            else:
+                covered.add(c["id"])
+    exempt = {x["id"] for x in doc.get("coverage_exempt") or []}
+    for x in sorted(exempt):
+        if x not in cindex:
+            err(f"registers/traceability.yaml: coverage_exempt names {x}, which is not a criterion")
+    for key in FHIR_SHEETS:
+        for c in active(criteria.get(key, [])):
+            if c["critical"] != "no" and c["id"] not in covered | exempt:
+                err(f"criteria/{key}/{c['id']}.yaml: critical FHIR criterion has no TR- entry in registers/traceability.yaml "
+                    "(cite it in an entry's criteria, or list it under coverage_exempt with a reason)")
 
 
 # System Profile keys that tool/app.js reads by name (Summary, Printed Report, file name)
@@ -306,6 +384,9 @@ def main():
     level_parts = [p for lvl in scoring["levels"] for p in lvl["parts"]]
     if sorted(level_parts) != sorted(sheet_keys):
         err("scoring.yaml: levels.parts must list every sheet exactly once")
+
+    # ---- FHIR traceability against the pinned IG versions (dependencies.yaml)
+    check_trace(criteria, err)
 
     # ---- reference layer: form help and criterion `terms` must resolve to something the web tool can link
     check_reference(err, warn)
