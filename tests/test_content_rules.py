@@ -20,7 +20,8 @@ def text_of(c):  # every user-facing string of a criterion
     return " ".join(parts + [s["text"] for s in c.get("sub_items") or []])
 
 
-RETIRED_PHRASES = ["letter of application", "proof of authority", "facility types"]  # Tasks 12 and 13 add to this list
+RETIRED_PHRASES = ["letter of application", "proof of authority", "facility types",
+                   "integration (fhir) developer", "fhir integration developer"]  # Tasks 12 and 13 add to this list
 SCANNED = ["registers/glossary.yaml", "docs/reference-guide/reference-guide.md"]
 
 L0_FIXED = {  # id: (critical, weight, scoring, sub-item IDs): text tasks never change these
@@ -63,6 +64,11 @@ def test_no_retired_phrases():
 def test_l0_03_asks_for_a_system_description():
     t = text_of(crit("L0-03"))
     assert "system description" in t and "600 characters" in t
+
+
+def test_contact_role_is_integration_developer():
+    assert crit("L0-02")["sub_items"][1]["text"].startswith("Integration developer")
+    assert crit("L0-05")["sub_items"][1]["text"].startswith("Integration developer")
 
 
 if __name__ == "__main__":  # same runner as the other test scripts: prints "OK (<n> tests)"

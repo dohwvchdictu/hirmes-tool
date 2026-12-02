@@ -19,7 +19,7 @@ sub_items:
   text: Product / technical lead attended the coordination meeting
   critical: false
 - id: L0-05.2
-  text: Integration (FHIR) developer attended the coordination meeting
+  text: Integration developer attended the coordination meeting
   critical: false
 - id: L0-05.3
   text: Data privacy contact attended the coordination meeting
