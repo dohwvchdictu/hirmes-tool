@@ -1,0 +1,23 @@
+{
+ "ref": "feat/achieve-decisions",
+ "ref_type": "branch",
+ "kind": "branch",
+ "path": "preview/feat-achieve-decisions",
+ "commit": "a7cdae5",
+ "commit_date": "2026-12-02T10:56:21+08:00",
+ "subject": "docs(profile): observers have no account and a validator records their rows (ACHIEVE decisions O1, O4)",
+ "built": "2026-12-02 10:56 PHT",
+ "built_iso": "2026-12-02T02:56:54+00:00",
+ "ok": true,
+ "files": {
+  "workbook": "testing-criteria-scorecard-unreleased-draft.xlsx",
+  "change_summary": "CHANGE-SUMMARY.md",
+  "scorecard": "index.html"
+ },
+ "version": "unreleased draft",
+ "label": "unreleased draft \u00b7 branch feat/achieve-decisions \u00b7 commit a7cdae5",
+ "counts": {
+  "criteria": 103,
+  "sub_items": 272
+ }
+}
