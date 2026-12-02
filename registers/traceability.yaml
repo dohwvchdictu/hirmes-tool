@@ -932,7 +932,7 @@ entries:
     reason: The data dictionary has no key for status timestamps.
 - id: TR-049
   data_requirement: Onward referral
-  criteria: TS1 TS1-T.04 · L4-10
+  criteria: TS1 TS1-T.04 · TS4 TS4-03
   resource_profile: |
     ServiceRequest
     ereferral-service-request

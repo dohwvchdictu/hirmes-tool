@@ -169,7 +169,7 @@ README is for maintainers and editors.
 ### Contents of this repository
 
 ```
-criteria/            one YAML file for each criterion, in a folder for each sheet (L0, L1, L2A to L2D, L3, L4)
+criteria/            one YAML file for each criterion, in a folder for each sheet (L0, L1, L2A to L2D, L3, L4; L2D holds the TS4 back-referral criteria, L4 holds TEC-, TS3- and the Maturity items)
 criteria/sheets.yaml sheet titles, introductions and the display order of the criteria
 criteria/profile.yaml              sections, fields and choices of the System Profile form
 criteria/retired-legacy.yaml  IDs retired before this repository existed (reserved)
@@ -305,13 +305,14 @@ In this list, "affects scoring" marks a change that can change the score of an e
 
 ### Criteria retired, moved or merged
 
+- **L4-01, L4-02, L4-10**: Move to the new Level 2D as TS4-01 (★ critical), TS4-02 and TS4-03 (ACHIEVE decision C5). TEC-01 to TEC-14 and TS3-01 to TS3-09 keep their IDs and move from Level 2D to Level 4. *(affects scoring)*
 - **TS1**: Retire TS1-1.01 to TS1-1.45. Their content is now in TS1-01 to TS1-16, with fields as sub-items (cross-walk §6.4). *(affects scoring)*
 - **TS1**: Merge the duplicate rows TS1-1.38, TS1-1.39 and TS1-1.40 into TS1-03.1, TS1-03.3 and TS1-03.2 *(affects scoring)*
 - **TS1**: Remove TS1-1.14 Action Point: Received and TS1-1.15 Referred (Forwarded). The referring EMR now sets Task requested (TS1-12.1 ★). *(affects scoring)*
 - **TS1**: Move TS1-1.22 Age (computed) to the display check at the receiving side, TS2-04.5 *(affects scoring)*
 - **TS2**: Retire TS2-2.01 to TS2-2.44 and TS2-T.01 to TS2-T.03. Their content is now in TS2-01 to TS2-13 (cross-walk §6.5). *(affects scoring)*
 - **TS2**: Remove TS2-2.16 Time Called. The receiving side does not check it now (information only in TS1-14). *(affects scoring)*
-- **TS2**: Remove TS2-2.18 Referred (Forwarded) as a receiving-side status. Onward referral is in TS1-T.04 / L4-10. *(affects scoring)*
+- **TS2**: Remove TS2-2.18 Referred (Forwarded) as a receiving-side status. Onward referral is in TS1-T.04 / TS4-03 (was L4-10). *(affects scoring)*
 - **TEC**: Move TEC-06 downtime handling to TS3-05. TS3-05 also tests retry and duplication. *(affects scoring)*
 - **L4**: Move L4-06 status time stamps to TS2-13 (fundamental, now critical in Level 2) *(affects scoring)*
 - **L4**: Move L4-07 identifier format validation to TS0-07 (Connectathon Issue #5. The number is not used again.) *(affects scoring)*
@@ -326,6 +327,7 @@ TS2-2.xx and TS2-T.xx ranges (audit §10, item 1).
 ### Policy (thresholds, weights, critical flags)
 
 - **2A, 2B and 2C**: Raise the pass threshold to 100%. *(affects scoring)*
+- **2D, L4**: Move back-referral and the referral chain to Level 2D, with a pass threshold of 100%. Move security and exception handling (TEC-, TS3-) to Level 4, with a pass threshold of 75% (ACHIEVE decision C5, 2 Dec 2026). The policy status stays Proposed. *(affects scoring)*
 - **2A**: Decrease the TS0 pass threshold from 100% to 85%. Critical items and ★ sub-items MUST still be Met. *(affects scoring)*
 - Add ★ critical sub-items (`critical: subs`). A criterion fails critically when a ★ sub-item is Not Met or N/A. *(affects scoring)*
 - Extend the pass rule: each critical item and each ★ sub-item MUST be Met. *(affects scoring)*
@@ -384,8 +386,8 @@ TS2-2.xx and TS2-T.xx ranges (audit §10, item 1).
 - **TS0**: Rename the sheet from "TS0 Terminology Server Validation" to "TS0 Terminology & Registry Validation" (tab L2-A TS0-Terminology); intro names the official source per concept (SRC-01 to SRC-15) and drops the 100% default
 - **TS1**: Drop "(PUT / POST)" from the sheet title (tab L2-B TS1-Submission); intro groups fields by FHIR resource and lists the evidence options
 - **TS2**: Retitle the sheet "eReferral Retrieval and Status Update by Receiving Facility", dropping "(GET; PUT for Task status)" (tab L2-C TS2-Retrieval)
-- **2D**: Retitle the sheet "Security, Reliability & Exception Handling" (tab L2-D System Resilience); intro adds outcome-based testing against TB-01 to TB-14, black-box testing and a not-a-VAPT disclaimer
-- **L4**: Label sections Core-track (L4-01, L4-02, L4-10) and Maturity (L4-03, L4-04, L4-05, L4-11); intro replaces the Connectathon gap text
+- **2D**: New sheet "TS4 Back-referral & Referral Chain" (tab L2-D TS4-Back-referral). The intro says that the criteria test back-referral on the ERefServiceRequest and ERefTask profiles
+- **L4**: Retitle the sheet "System Resilience, Security & Advanced Interoperability" (tab L4 Resilience & Advanced); intro adds outcome-based testing against TB-01 to TB-14, black-box testing and a not-a-VAPT disclaimer, and keeps the Maturity text
 - **L3-03**: Rename section "Aggregated Data" to "Accuracy"; cite calculation rules IND-01, IND-02
 - **L3-04 to L3-10**: Add the governing calculation rule to each validator's guide (IND-05 to IND-09)
 - **L3-14**: Note that export totals are reconciled in L3-21
@@ -393,5 +395,5 @@ TS2-2.xx and TS2-T.xx ranges (audit §10, item 1).
 - **TS0-04**: Allow a local translation in addition to, not instead of, the official display text
 - **TS1**: Mark addresses as PSGC-coded (TS1-01.4, TS1-02.3, TS1-04.7); relabel "Temperature" and "Weight" as "Body temperature" and "Body weight"
 - **TS2-06.4**: Relabel "Encounter (FHIR Requirement)" as "Referring encounter context (date / type of visit)"
-- Add Observer to the validation role of every TS0 criterion, L1-04, L1-05, TEC-02 to TEC-05, L4-01 to L4-05 and L4-11
+- Add Observer to the validation role of every TS0 criterion, L1-04, L1-05, TEC-02 to TEC-05, TS4-01, TS4-02, L4-03 to L4-05 and L4-11
 - Drop the default weight guidance ("critical items 2, others 1") from the Instructions; weights are set per criterion (0 to 3)

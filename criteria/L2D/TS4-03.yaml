@@ -1,7 +1,7 @@
-id: L4-10
+id: TS4-03
 status: active
-section: Core-track · Workflow
-title: 'Multi-tier referral: primary → district → apex preserves the chain (each step linked to the previous)'
+section: Referral chain
+title: 'Multi-tier referral: primary → district → apex preserves the chain (each step linked to the previous) (moved from L4-10)'
 critical: 'no'
 weight: 1
 scoring: binary
@@ -10,10 +10,13 @@ automation:
 validation_role: Validator (server-side check)
 evidence: SHR resources for each step
 developer_guide: |
-  Link each onward referral to the previous one as the IG defines.
+  Link each onward referral to the previous one with ServiceRequest.basedOn, Task.partOf, or both. The PHeReF profiles allow these elements.
 
   Purpose: Supports real escalation of care.
 validator_guide: Do a 3-step referral chain. Met if the SHR shows each referral linked to the previous one.
+history:
+- moved_from: L4-10
+  decision: ACHIEVE decision C5 (2 Dec 2026)
 traces:
   fhir_traceability:
   - TR-049
