@@ -5,6 +5,8 @@ title: Data held by the system is encrypted at rest (TB-03) and user passwords a
 critical: 'no'
 weight: 2
 scoring: binary
+automation:
+  mode_default: manual
 validation_role: Validator + server-side check + Observer
 evidence: Any accepted evidence option (view-only demo, masked screenshots, certification + signed attestation)
 developer_guide: |

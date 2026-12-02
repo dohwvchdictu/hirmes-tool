@@ -5,6 +5,8 @@ title: Contact persons (from L0-02) took part in the initial coordination with t
 critical: 'no'
 weight: 1
 scoring: count
+automation:
+  mode_default: form
 validation_role: Validator
 evidence: Attendance sheet or minutes of the coordination meeting, or the response letter (PDF)
 developer_guide: |

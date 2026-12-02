@@ -5,6 +5,8 @@ title: 'User manual of the eReferral module contains all seven REQUIRED sections
 critical: 'no'
 weight: 2
 scoring: all-or-nothing
+automation:
+  mode_default: manual
 validation_role: Validator
 evidence: User manual
 developer_guide: |

@@ -5,6 +5,8 @@ title: Referral request details are retrieved and shown correctly
 critical: subs
 weight: 2
 scoring: count
+automation:
+  mode_default: observed
 validation_role: Validator + server-side check + Observer
 evidence: Screenshot of receiving EMR + server-side evidence / resource ID
 developer_guide: |

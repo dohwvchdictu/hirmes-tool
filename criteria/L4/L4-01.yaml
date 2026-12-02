@@ -5,6 +5,8 @@ title: Receiving facility sends a back-referral that arrives at the original ref
 critical: 'yes'
 weight: 2
 scoring: binary
+automation:
+  mode_default: manual
 validation_role: Validator + server-side check + Observer
 evidence: Screenshots at both EMRs + SHR resource ID
 developer_guide: |

@@ -5,6 +5,8 @@ title: 'Receiving side: retrieval during an SHR outage is handled, nothing is mi
 critical: 'no'
 weight: 2
 scoring: count
+automation:
+  mode_default: automated
 validation_role: Validator + server-side check + Observer
 evidence: Screenshots of incoming list + server-side evidence
 developer_guide: |
@@ -24,12 +26,16 @@ sub_items:
 - id: TS3-09.1
   text: Outage shown to the user (list marked out of date / connection error)
   critical: false
+  automation:
+    mode_default: observed
 - id: TS3-09.2
   text: After recovery, both referrals appear without manual ID entry (TD-D16)
   critical: false
 - id: TS3-09.3
   text: 'Duplicate delivery (TD-D17): referral listed once only'
   critical: false
+  automation:
+    mode_default: observed
 traces:
   fhir_traceability: []
   technical_baseline: []

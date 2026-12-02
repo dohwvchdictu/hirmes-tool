@@ -5,6 +5,8 @@ title: A referral without an element that the IG makes mandatory is not shown as
 critical: 'yes'
 weight: 2
 scoring: count
+automation:
+  mode_default: automated
 validation_role: Validator + server-side check + Observer
 evidence: Screenshot of the block / error + server-side evidence of the rejected and the accepted submission
 developer_guide: |
@@ -26,9 +28,13 @@ sub_items:
 - id: TS3-01.1
   text: 'Missing Patient.birthDate (1..1): blocked or rejection shown, and referral not marked sent (TD-D01)'
   critical: true
+  automation:
+    mode_default: observed
 - id: TS3-01.2
   text: 'Missing receiving facility (ServiceRequest.performer): blocked or rejection shown (TD-D02)'
   critical: true
+  automation:
+    mode_default: observed
 - id: TS3-01.3
   text: After correction, the referral is accepted and exactly one ServiceRequest / Task exists on the SHR
   critical: true

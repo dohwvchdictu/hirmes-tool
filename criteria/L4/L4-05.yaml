@@ -5,6 +5,8 @@ title: 'Attachments (for example, laboratory result PDF) sent with the referral 
 critical: 'no'
 weight: 1
 scoring: binary
+automation:
+  mode_default: observed
 validation_role: Validator + server-side check + Observer
 evidence: Screenshot of opened file
 developer_guide: |

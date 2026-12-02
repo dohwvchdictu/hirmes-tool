@@ -5,6 +5,8 @@ title: The complete referral is accepted by the SHR (no error response)
 critical: 'yes'
 weight: 2
 scoring: binary
+automation:
+  mode_default: automated
 validation_role: Validator (server-side check)
 evidence: Server response with status code (IOL log or raw payload)
 developer_guide: |

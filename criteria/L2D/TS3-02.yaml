@@ -5,6 +5,8 @@ title: Malformed values (wrong data type or format) are prevented, or the SHR re
 critical: 'no'
 weight: 1
 scoring: count
+automation:
+  mode_default: automated
 validation_role: Validator + server-side check + Observer
 evidence: Screenshots + server-side evidence (where submitted)
 developer_guide: |
@@ -25,12 +27,18 @@ sub_items:
 - id: TS3-02.1
   text: 'Impossible date (TD-D03): prevented or rejection handled'
   critical: false
+  automation:
+    mode_default: observed
 - id: TS3-02.2
   text: 'Non-numeric vital-sign value (TD-D04): prevented or rejection handled'
   critical: false
+  automation:
+    mode_default: observed
 - id: TS3-02.3
   text: 'Birth date in the future (TD-D05): prevented or rejection handled'
   critical: false
+  automation:
+    mode_default: observed
 traces:
   fhir_traceability:
   - TR-016

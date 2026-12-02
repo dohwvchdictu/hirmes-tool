@@ -5,6 +5,8 @@ title: 'Geographic, facility and health-worker values come from the official nat
 critical: subs
 weight: 2
 scoring: count
+automation:
+  mode_default: automated
 validation_role: Validator + server-side check + Observer
 evidence: Screenshot of each field + registry / server response
 developer_guide: |

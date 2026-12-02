@@ -5,6 +5,8 @@ title: 'Process flows of the eReferral module as implemented in the system, for 
 critical: 'no'
 weight: 3
 scoring: binary
+automation:
+  mode_default: manual
 validation_role: Validator
 evidence: Process flow diagrams
 developer_guide: |

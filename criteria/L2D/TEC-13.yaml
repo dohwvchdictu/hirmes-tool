@@ -5,6 +5,8 @@ title: Outgoing connections verify server certificates, and any API the EMR expo
 critical: 'no'
 weight: 1
 scoring: count
+automation:
+  mode_default: manual
 validation_role: Validator + server-side check + Observer
 evidence: Connection error screenshot / log + throttling response or documented control
 developer_guide: |

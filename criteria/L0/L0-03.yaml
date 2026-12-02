@@ -5,6 +5,8 @@ title: 'EMR system identified: product name, version and build under test, deplo
 critical: 'yes'
 weight: 2
 scoring: binary
+automation:
+  mode_default: form
 validation_role: Validator
 evidence: Completed System Profile
 developer_guide: |

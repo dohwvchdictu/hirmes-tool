@@ -5,6 +5,8 @@ title: All data exchange is encrypted in transit and meets Technical Baseline TB
 critical: 'yes'
 weight: 2
 scoring: binary
+automation:
+  mode_default: manual
 validation_role: Validator (server-side check)
 evidence: Endpoint list + TLS scan report per endpoint
 developer_guide: |

@@ -5,6 +5,8 @@ title: Signed Undertaking and Conformance Statement (Part D of the application f
 critical: 'yes'
 weight: 2
 scoring: binary
+automation:
+  mode_default: form
 validation_role: Validator
 evidence: Part D of the signed application form LHIE-AF-L0 (the same upload as L0-01)
 developer_guide: |

@@ -5,6 +5,8 @@ title: Receiving facility can import the received referral data into its EMR rec
 critical: 'no'
 weight: 2
 scoring: count
+automation:
+  mode_default: observed
 validation_role: Validator + server-side check + Observer
 evidence: Screen recording
 developer_guide: |

@@ -5,6 +5,8 @@ title: The audit log cannot be changed through the application and records secur
 critical: 'no'
 weight: 2
 scoring: count
+automation:
+  mode_default: manual
 validation_role: Validator + server-side check + Observer
 evidence: Audit log extract + screenshots
 developer_guide: |

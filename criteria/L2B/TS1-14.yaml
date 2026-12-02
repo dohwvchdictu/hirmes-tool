@@ -5,6 +5,8 @@ title: 'Time Called: record whether the EMR captures it (for information)'
 critical: 'no'
 weight: 0
 scoring: binary
+automation:
+  mode_default: automated
 validation_role: Validator
 evidence: Screenshot (OPTIONAL)
 developer_guide: Capture the field in the EMR. This criterion is not scored until the TDG defines its FHIR element (IG v0.1 defines none).

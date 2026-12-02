@@ -5,6 +5,8 @@ title: References to a facility, practitioner or patient that does not exist are
 critical: 'no'
 weight: 1
 scoring: count
+automation:
+  mode_default: automated
 validation_role: Validator + server-side check + Observer
 evidence: Screenshots + server-side evidence
 developer_guide: |
@@ -23,9 +25,13 @@ sub_items:
 - id: TS3-03.1
   text: 'Unknown receiving facility NHFR code (TD-D06): prevented or handled'
   critical: false
+  automation:
+    mode_default: observed
 - id: TS3-03.2
   text: 'Unregistered practitioner as requester (TD-D07): prevented or handled'
   critical: false
+  automation:
+    mode_default: observed
 traces:
   fhir_traceability:
   - TR-003

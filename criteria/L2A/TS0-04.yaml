@@ -5,6 +5,8 @@ title: Codes are shown with their official display text (no locally renamed labe
 critical: 'no'
 weight: 1
 scoring: count
+automation:
+  mode_default: automated
 validation_role: Validator + server-side check + Observer
 evidence: Screenshots side-by-side
 developer_guide: |

@@ -5,6 +5,8 @@ title: 'Onward referral: when the receiving facility refers the patient onward, 
 critical: 'no'
 weight: 1
 scoring: binary
+automation:
+  mode_default: automated
 validation_role: Validator (server-side check)
 evidence: Server-side evidence for both ServiceRequests
 developer_guide: |

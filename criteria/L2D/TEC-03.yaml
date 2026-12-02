@@ -5,6 +5,8 @@ title: 'Role-based access works: (1) referring clinician, (2) receiving clinicia
 critical: 'no'
 weight: 1
 scoring: count
+automation:
+  mode_default: manual
 validation_role: Validator + server-side check + Observer
 evidence: Screenshots per role
 developer_guide: |

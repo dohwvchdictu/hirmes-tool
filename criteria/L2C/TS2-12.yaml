@@ -5,6 +5,8 @@ title: Status changes made by the receiving facility are shown at the referring 
 critical: 'yes'
 weight: 2
 scoring: binary
+automation:
+  mode_default: automated
 validation_role: Validator + server-side check + Observer
 evidence: Screenshot at referring EMR + server-side evidence
 developer_guide: |

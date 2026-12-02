@@ -5,6 +5,8 @@ title: 'Every status change of the referral is time-stamped and kept: requested,
 critical: 'yes'
 weight: 2
 scoring: count
+automation:
+  mode_default: automated
 validation_role: Validator (server-side check)
 evidence: Task history / Provenance from the SHR
 developer_guide: |

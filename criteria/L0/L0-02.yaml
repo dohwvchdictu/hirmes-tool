@@ -5,6 +5,8 @@ title: 'Vendor/developer contact persons designated: (1) product/technical lead,
 critical: 'yes'
 weight: 2
 scoring: count
+automation:
+  mode_default: form
 validation_role: Validator
 evidence: Designation / contact list
 developer_guide: |

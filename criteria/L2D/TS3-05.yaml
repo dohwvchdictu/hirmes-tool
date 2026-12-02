@@ -5,6 +5,8 @@ title: 'Connection loss during or before sending: no data is lost, the referral 
 critical: 'yes'
 weight: 2
 scoring: count
+automation:
+  mode_default: automated
 validation_role: Validator + server-side check + Observer
 evidence: Screenshots + server-side evidence + fallback record (if manual)
 developer_guide: |
@@ -26,6 +28,8 @@ sub_items:
 - id: TS3-05.1
   text: 'Offline creation (TD-D10): queued or documented fallback followed, and user sees status'
   critical: true
+  automation:
+    mode_default: observed
 - id: TS3-05.2
   text: 'Interruption mid-send (TD-D11): no loss, and exactly one copy after recovery'
   critical: true

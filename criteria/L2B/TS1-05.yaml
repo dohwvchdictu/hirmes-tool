@@ -5,6 +5,8 @@ title: Accompanied By / Next of Kin is submitted correctly
 critical: 'no'
 weight: 1
 scoring: binary
+automation:
+  mode_default: automated
 validation_role: Validator + server-side check + Observer
 evidence: Server-side evidence (IOL log, Inferno / validator report, or raw payload) + resource ID
 developer_guide: |

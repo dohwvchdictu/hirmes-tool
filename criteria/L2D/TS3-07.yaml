@@ -5,6 +5,8 @@ title: When the terminology server or a registry (NHFR / PSGC) is unavailable, t
 critical: 'no'
 weight: 1
 scoring: count
+automation:
+  mode_default: automated
 validation_role: Validator + server-side check + Observer
 evidence: Screenshots + server-side evidence of codes sent
 developer_guide: |
@@ -26,9 +28,13 @@ sub_items:
 - id: TS3-07.1
   text: 'Terminology server unavailable (TD-D13): cached valid codes or clear block, and no invented codes'
   critical: false
+  automation:
+    mode_default: observed
 - id: TS3-07.2
   text: 'Facility registry unavailable (TD-D14): cached NHFR list or clear block, and no free-typed facility'
   critical: false
+  automation:
+    mode_default: observed
 traces:
   fhir_traceability: []
   technical_baseline: []

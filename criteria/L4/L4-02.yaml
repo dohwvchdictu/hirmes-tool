@@ -5,6 +5,8 @@ title: 'Back-referral contains: (1) final diagnosis/outcome, (2) treatment given
 critical: 'no'
 weight: 1
 scoring: count
+automation:
+  mode_default: manual
 validation_role: Validator + server-side check + Observer
 evidence: Screenshot
 developer_guide: |

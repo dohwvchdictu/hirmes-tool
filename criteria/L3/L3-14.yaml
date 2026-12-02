@@ -5,6 +5,8 @@ title: Reports can be exported (CSV or Excel)
 critical: 'no'
 weight: 1
 scoring: binary
+automation:
+  mode_default: manual
 validation_role: Validator
 evidence: Exported file
 developer_guide: |

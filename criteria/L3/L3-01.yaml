@@ -5,6 +5,8 @@ title: Printable referral form contains all TS1 data elements (DOH referral form
 critical: 'no'
 weight: 1
 scoring: count
+automation:
+  mode_default: observed
 validation_role: Validator
 evidence: Printed form (scanned)
 developer_guide: |

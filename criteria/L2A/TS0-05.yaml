@@ -5,6 +5,8 @@ title: 'Codes from international code systems (where the PH Core / PHeReF IG bin
 critical: 'no'
 weight: 2
 scoring: count
+automation:
+  mode_default: automated
 validation_role: Validator + server-side check + Observer
 evidence: $validate-code / $validate output
 developer_guide: |

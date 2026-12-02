@@ -5,6 +5,8 @@ title: Submitting the same referral twice (double click, resend after timeout, r
 critical: 'yes'
 weight: 2
 scoring: count
+automation:
+  mode_default: automated
 validation_role: Validator (server-side check)
 evidence: SHR search result (count of ServiceRequest / Task) + server-side evidence
 developer_guide: |

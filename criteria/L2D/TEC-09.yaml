@@ -5,6 +5,8 @@ title: 'Access boundaries hold: failed log-ins are handled safely, users cannot 
 critical: 'yes'
 weight: 2
 scoring: count
+automation:
+  mode_default: manual
 validation_role: Validator + server-side check + Observer
 evidence: Screenshots / HTTP responses per step (black-box)
 developer_guide: |

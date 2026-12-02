@@ -261,14 +261,14 @@ def effective_mode(c: dict, s: dict | None = None) -> str | None:
     return ((s or {}).get("automation") or {}).get("mode_default") or (c.get("automation") or {}).get("mode_default")
 
 
-def check_automation(criteria: dict, err, warn=None) -> None:
+def check_automation(criteria: dict, err) -> None:
     """Rules A1 to A5 of the automation block (A6, no other key, is in criterion.schema.json).
-    Messages start with the ID of the criterion or sub-item. A1 goes to `warn` when one is given."""
+    Messages start with the ID of the criterion or sub-item."""
     for items in criteria.values():
         for c in active(items):
             cid, auto = c["id"], c.get("automation") or {}
             if not auto.get("mode_default"):
-                (warn or err)(f"{cid}: automation.mode_default is missing")
+                err(f"{cid}: automation.mode_default is missing")
             kv = auto.get("kit_version")
             if kv is not None:
                 m = KIT_RANGE.match(kv)
@@ -703,7 +703,7 @@ def main():
                 if tr and x not in tr:
                     err(f"{where}: trace {x} not found in registers/traceability.yaml")
 
-    check_automation(criteria, err, warn)   # A1 is a warning until every criterion has its mode
+    check_automation(criteria, err)
 
     for legacy in load_legacy_retired():
         r = legacy.get("replaced_by")

@@ -5,6 +5,8 @@ title: Backup and restore of data held only in the system (user accounts / crede
 critical: 'no'
 weight: 1
 scoring: binary
+automation:
+  mode_default: manual
 validation_role: Validator (server-side check)
 evidence: Restore demonstration, or restore-test record, or provider backup report + signed attestation
 developer_guide: |

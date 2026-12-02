@@ -5,6 +5,8 @@ title: 'PH Core coded elements: values match the official PH Core / base FHIR va
 critical: 'yes'
 weight: 2
 scoring: count
+automation:
+  mode_default: automated
 validation_role: Validator + server-side check + Observer
 evidence: Screenshot of each dropdown + server response ($expand / $validate-code)
 developer_guide: |

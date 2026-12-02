@@ -5,6 +5,8 @@ title: If one part of the referral fails, no half-saved referral is left on the 
 critical: 'yes'
 weight: 2
 scoring: count
+automation:
+  mode_default: automated
 validation_role: Validator (server-side check)
 evidence: Server-side evidence of the failed attempt + SHR search showing no orphan resources
 developer_guide: |
@@ -27,6 +29,8 @@ sub_items:
 - id: TS3-06.2
   text: EMR does not show the referral as sent, and the user can correct and resend
   critical: true
+  automation:
+    mode_default: observed
 traces:
   fhir_traceability: []
   technical_baseline: []

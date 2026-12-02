@@ -5,6 +5,8 @@ title: 'Product security and privacy design documented and stated against the Te
 critical: 'no'
 weight: 1
 scoring: count
+automation:
+  mode_default: manual
 validation_role: Validator + server-side check + Observer
 evidence: Security design document, or redacted summary + signed attestation, or independent certification, or view-only presentation
 developer_guide: |

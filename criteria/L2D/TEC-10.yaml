@@ -5,6 +5,8 @@ title: 'Sessions and accounts end when they should: log-out invalidates the sess
 critical: 'no'
 weight: 2
 scoring: count
+automation:
+  mode_default: manual
 validation_role: Validator + server-side check + Observer
 evidence: Screenshots / HTTP responses + time of each step
 developer_guide: |

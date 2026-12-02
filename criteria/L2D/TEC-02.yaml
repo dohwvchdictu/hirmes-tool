@@ -5,6 +5,8 @@ title: Each user has a unique account (no shared logins)
 critical: 'yes'
 weight: 2
 scoring: binary
+automation:
+  mode_default: manual
 validation_role: Validator + server-side check + Observer
 evidence: User account list
 developer_guide: |

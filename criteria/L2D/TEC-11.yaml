@@ -5,6 +5,8 @@ title: Error messages, client-side code and logs do not expose secrets, system i
 critical: 'no'
 weight: 1
 scoring: count
+automation:
+  mode_default: manual
 validation_role: Validator + server-side check + Observer
 evidence: Screenshots + log sample or signed attestation
 developer_guide: |

@@ -5,6 +5,8 @@ title: Duplicate and cancelled referrals are counted according to the indicator 
 critical: 'no'
 weight: 2
 scoring: count
+automation:
+  mode_default: manual
 validation_role: Validator
 evidence: Report screenshots + Test Data Section C
 developer_guide: |

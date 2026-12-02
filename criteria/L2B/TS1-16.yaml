@@ -5,6 +5,8 @@ title: 'Submitting a referral for an existing patient reuses the existing Patien
 critical: 'yes'
 weight: 2
 scoring: count
+automation:
+  mode_default: automated
 validation_role: Validator (server-side check)
 evidence: SHR Patient search result + server-side evidence
 developer_guide: |

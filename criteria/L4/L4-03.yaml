@@ -5,6 +5,8 @@ title: Referral form is pre-filled from data already in the patient's EMR record
 critical: 'no'
 weight: 2
 scoring: count
+automation:
+  mode_default: observed
 validation_role: Validator + server-side check + Observer
 evidence: Screen recording
 developer_guide: |

@@ -5,6 +5,8 @@ title: Application form LHIE-AF-L0, generated in ACHIEVE and signed by the Head 
 critical: 'yes'
 weight: 2
 scoring: binary
+automation:
+  mode_default: form
 validation_role: Validator
 evidence: Signed application form LHIE-AF-L0 (one PDF upload)
 developer_guide: |
