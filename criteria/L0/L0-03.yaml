@@ -1,17 +1,17 @@
 id: L0-03
 status: active
 section: System
-title: 'EMR system identified: product name, version/build under test, deployment model, facility types it is offered for'
+title: 'EMR system identified: product name, version and build under test, deployment model, and a short system description'
 critical: 'yes'
 weight: 2
 scoring: binary
 validation_role: Validator
 evidence: Completed System Profile
 developer_guide: |
-  Complete the System Profile Sheet: product name, exact version/build for testing, deployment model, and the facility types that the system is offered for.
+  Complete Part B of the System Profile in ACHIEVE: the product name, the exact version and build for testing, the deployment model, and a short description of the system. The description has at most 600 characters. It tells what the system does, who uses it and where it runs. ACHIEVE prints Part B on the application form.
 
-  Purpose: We know exactly which system and version we test. The results apply to that version only.
-validator_guide: Check that System Profile A.1 to A.7 and B.1 to B.2 are complete and agree with the letter.
+  Purpose: We know exactly which system and version we test. The results apply to that version and build only.
+validator_guide: Check that Part B of the signed application form is complete and agrees with the System Profile in ACHIEVE.
 traces:
   fhir_traceability: []
   technical_baseline: []
