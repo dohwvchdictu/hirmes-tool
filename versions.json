@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-02T02:57:00+00:00",
+ "generated": "2026-12-02T03:07:03+00:00",
  "repository": "https://github.com/dohwvchdictu/hirmes-tool",
  "latest": null,
  "releases": [],
@@ -10,11 +10,11 @@
    "ref_type": "branch",
    "kind": "draft",
    "path": "draft",
-   "commit": "508c54a",
-   "commit_date": "2026-11-25T17:27:41+08:00",
-   "subject": "Merge pull request #7 from dohwvchdictu/fix/suggest-change-prefill",
-   "built": "2026-11-25 17:27 PHT",
-   "built_iso": "2026-11-25T09:27:55+00:00",
+   "commit": "ba52dc4",
+   "commit_date": "2026-12-02T11:06:44+08:00",
+   "subject": "Merge pull request #8 from dohwvchdictu/feat/traceability",
+   "built": "2026-12-02 11:06 PHT",
+   "built_iso": "2026-12-02T03:06:58+00:00",
    "ok": true,
    "files": {
     "workbook": "testing-criteria-scorecard-unreleased-draft.xlsx",
@@ -22,7 +22,7 @@
     "scorecard": "index.html"
    },
    "version": "unreleased draft",
-   "label": "unreleased draft \u00b7 branch main \u00b7 commit 508c54a",
+   "label": "unreleased draft \u00b7 branch main \u00b7 commit ba52dc4",
    "counts": {
     "criteria": 103,
     "sub_items": 272
