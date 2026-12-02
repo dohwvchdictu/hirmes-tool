@@ -1,0 +1,77 @@
+# Section C: the month boundary set for Level 3. ACHIEVE seeds these six referrals with fixed times, addressed to
+# the registrant's test facility. The reporting month is the previous month. C1 to C6 are the names that the
+# criteria L3-17 to L3-20 use. The plan column period is reporting (previous month) or following (this month).
+# A row with duplicate_of is a second copy of that row and is never counted (IND-02).
+section: C
+title: Month boundary set
+used_in: [L3]
+slots:
+  F1: {gen: {registry: {name: nhfr, where: {ownership: government, capability: rhu, sandbox: true}}}}
+  F2: {gen: {registry: {name: nhfr, where: {ownership: private, capability: level2, sandbox: true}}}, distinct_from: [F1]}
+template:
+  patient.philsys: {element: "Patient.identifier:PHCorePhilSysID", trace: TR-014, gen: {identifier: {kind: philsys}}}
+  patient.gender: {element: Patient.gender, trace: TR-017, gen: {valueset: {url: "http://hl7.org/fhir/ValueSet/administrative-gender", codes: [male, female]}}}
+  patient.birth_date: {element: Patient.birthDate, trace: TR-016, gen: {age: {years: [1, 80]}}}
+  referral.performer: {element: ServiceRequest.performer, trace: TR-028, gen: {from_plan: facility}}
+  complaint.text: {element: Condition.code.text, trace: TR-030, gen: {text: {words: [3, 8], with_tag: true}}}
+rows:
+- id: TD-C01
+  alias: C1
+  plan: {direction: incoming, status: received, facility: F1, period: reporting}
+  fields:
+    referral.authored: {element: ServiceRequest.authoredOn, trace: TR-023, gen: {datetime: {anchor: month_end, month: -1, time: "23:50:00"}}}
+    task.received_at: {element: Task.lastModified, trace: TR-048, gen: {datetime: {anchor: month_start, month: 0, time: "00:20:00"}}}
+- id: TD-C02
+  alias: C2
+  plan: {direction: incoming, status: received, facility: F1, period: reporting}
+  fields:
+    referral.identifier: {element: ServiceRequest.identifier, gen: {identifier: {kind: referral}}}
+    referral.authored: {element: ServiceRequest.authoredOn, trace: TR-023, gen: {datetime: {anchor: month_start, month: -1, offset: P9D, time: "09:00:00"}}}
+    task.received_at: {element: Task.lastModified, trace: TR-048, gen: {datetime: {anchor: month_start, month: -1, offset: P9D, time: "09:30:00"}}}
+  updates:
+  - {after: first_report, set: {status: rejected}}
+- id: TD-C03
+  alias: C3
+  plan: {direction: incoming, status: received, facility: F1, period: reporting, duplicate_of: TD-C02}
+  fields:
+    referral.identifier: {element: ServiceRequest.identifier, gen: {same: "TD-C02:referral.identifier"}}
+    referral.authored: {element: ServiceRequest.authoredOn, trace: TR-023, gen: {same: "TD-C02:referral.authored"}}
+    task.received_at: {element: Task.lastModified, trace: TR-048, gen: {same: "TD-C02:task.received_at"}}
+- id: TD-C04
+  alias: C4
+  plan: {direction: incoming, status: cancelled, facility: F2, period: reporting}
+  fields:
+    referral.authored: {element: ServiceRequest.authoredOn, trace: TR-023, gen: {datetime: {anchor: month_start, month: -1, offset: P11D, time: "10:00:00"}}}
+- id: TD-C05
+  alias: C5
+  plan: {direction: incoming, status: accepted, facility: F2, period: reporting}
+  fields:
+    referral.authored: {element: ServiceRequest.authoredOn, trace: TR-023, gen: {datetime: {anchor: month_start, month: -1, offset: P14D, time: "13:00:00"}}}
+    task.received_at: {element: Task.lastModified, trace: TR-048, gen: {datetime: {anchor: month_start, month: -1, offset: P14D, time: "13:45:00"}}}
+  updates:
+  - {after: first_report, set: {status: completed}}
+- id: TD-C06
+  alias: C6
+  plan: {direction: incoming, status: received, facility: F2, period: following}
+  fields:
+    referral.authored: {element: ServiceRequest.authoredOn, trace: TR-023, gen: {datetime: {anchor: month_start, month: 0, time: "00:05:00"}}}
+    task.received_at: {element: Task.lastModified, trace: TR-048, gen: {datetime: {anchor: month_start, month: 0, time: "00:35:00"}}}
+expected:
+- {key: reporting_month_total, label: Referrals of the reporting month (C1 counts in the month referred), indicator: IND-01,
+   exercises: [L3-17.1, L3-17.2], measure: count, where: {period: reporting, status_not: [cancelled]}, phase: before, value: 3}
+- {key: following_month_total, label: Referrals of the following month, indicator: IND-01, exercises: [L3-17.3],
+   measure: count, where: {period: following, status_not: [cancelled]}, phase: before, value: 1}
+- {key: duplicate_counted_once, label: Received referrals of the reporting month (C3 is a copy of C2), indicator: IND-02, exercises: [L3-18.1],
+   measure: count, where: {period: reporting, status: received}, phase: before, value: 2}
+- {key: cancelled_shown_apart, label: Cancelled referrals (excluded from the totals), indicator: IND-03, exercises: [L3-18.2],
+   measure: count, where: {status: cancelled}, phase: before, value: 1}
+- {key: completed_after, label: Completed referrals after the late updates, indicator: IND-04, exercises: [L3-19.1, L3-19.3],
+   measure: count, where: {status: completed}, phase: after, value: 1}
+- {key: rejected_after, label: Rejected referrals after the late updates, indicator: IND-04, exercises: [L3-19.1],
+   measure: count, where: {status: rejected}, phase: after, value: 1}
+- {key: received_after, label: Received referrals of the reporting month after the late updates, indicator: IND-04, exercises: [L3-19.1],
+   measure: count, where: {period: reporting, status: received}, phase: after, value: 1}
+- {key: tat_after, label: Average turnaround time after the late updates (first received time), indicator: IND-08, exercises: [L3-19.2],
+   measure: avg_minutes, where: {status_not: [cancelled]}, phase: after}
+- {key: reporting_month_one_facility, label: Reporting month + one facility (F1), indicator: IND-01, exercises: [L3-20.3],
+   measure: count, where: {period: reporting, facility: F1, status_not: [cancelled]}, phase: before, value: 2}

@@ -267,6 +267,13 @@ def td_units(doc: dict) -> list[tuple[str, dict]]:
     return [("template", doc["template"])] + [(r["id"], {**doc["template"], **(r.get("fields") or {})}) for r in doc["rows"]]
 
 
+def td_own(doc: dict) -> list[tuple[str, dict]]:
+    """[(ID, {field key: field})] with only the fields that each scenario, the template or a row writes itself."""
+    if doc["section"] in ("A", "D"):
+        return td_units(doc)
+    return [("template", doc["template"])] + [(r["id"], r.get("fields") or {}) for r in doc["rows"]]
+
+
 def td_gens(doc: dict):
     """(unit, name, generator) of every generator in a section file: fields, slots and the `gen` of a D change."""
     for uid, fields in td_units(doc):
@@ -295,19 +302,18 @@ def check_testdata_references(td: dict, criteria: dict, ctx: dict, err) -> None:
             for i in ids:
                 if i not in active_ids:
                     err(f"{where}: {who}: exercises {i}, which is not an active criterion or sub-item")
-        for uid, fields in td_units(doc):
-            if uid == "template" or doc["section"] in ("A", "D"):
-                for key, f in fields.items():
-                    tr = f.get("trace")
-                    if tr:
-                        entry = ctx["tr"].get(tr)
-                        allowed = [e for t in ((entry or {}).get("ig_trace") or {}).get("targets") or [] for e in t["elements"]]
-                        if entry is None:
-                            err(f"{where}: {uid}: {key}: trace {tr} is not in registers/traceability.yaml")
-                        elif f["element"] not in allowed:
-                            err(f"{where}: {uid}: {key}: element {f['element']} is not an element of {tr} ({', '.join(allowed)})")
-                    elif f["element"] not in elements:
-                        err(f"{where}: {uid}: {key}: element {f['element']} is not in any profile of the pinned IGs")
+        for uid, fields in td_own(doc):
+            for key, f in fields.items():
+                tr = f.get("trace")
+                if tr:
+                    entry = ctx["tr"].get(tr)
+                    allowed = [e for t in ((entry or {}).get("ig_trace") or {}).get("targets") or [] for e in t["elements"]]
+                    if entry is None:
+                        err(f"{where}: {uid}: {key}: trace {tr} is not in registers/traceability.yaml")
+                    elif f["element"] not in allowed:
+                        err(f"{where}: {uid}: {key}: element {f['element']} is not an element of {tr} ({', '.join(allowed)})")
+                elif f["element"] not in elements:
+                    err(f"{where}: {uid}: {key}: element {f['element']} is not in any profile of the pinned IGs")
         for uid, name, gen in td_gens(doc):
             url = (gen.get("valueset") or {}).get("url")
             if url and url not in valuesets and not url.startswith("http://hl7.org/fhir/ValueSet/"):
@@ -333,9 +339,138 @@ def check_testdata_references(td: dict, criteria: dict, ctx: dict, err) -> None:
                 err(f"{where}: same references form a cycle: " + " -> ".join(f"{u}:{k}" for u, k in seen_nodes + [start]))
 
 
+SLOT_NAME = re.compile(r"^[A-Z][A-Z0-9_]*$")
+
+
+def plan_rows(section: dict, phase: str) -> list[dict]:
+    """The plan of every counted row of a B or C file: plan columns, plus ownership and capability from the facility slot.
+    A row with duplicate_of is a second copy and is left out (IND-02). Phase `after` applies the late `updates`."""
+    slots, out = section.get("slots") or {}, []
+    for r in section["rows"]:
+        if r["plan"].get("duplicate_of"):
+            continue
+        plan = dict(r["plan"])
+        where = ((slots.get(plan.get("facility")) or {}).get("gen") or {}).get("registry", {}).get("where") or {}
+        plan.update({k: v for k, v in where.items() if k in ("ownership", "capability")})
+        if phase == "after":
+            for u in r.get("updates") or []:
+                plan.update(u["set"])
+        out.append(plan)
+    return out
+
+
+def plan_match(plan: dict, where: dict | None) -> bool:
+    """`<col>: v` equals, `<col>_not: [..]` is none of, `<col>_in: [..]` is one of."""
+    for key, want in (where or {}).items():
+        if key.endswith("_not"):
+            if plan.get(key[:-4]) in want:
+                return False
+        elif key.endswith("_in"):
+            if plan.get(key[:-3]) not in want:
+                return False
+        elif plan.get(key) != want:
+            return False
+    return True
+
+
+def plan_counts(section: dict, exp: dict) -> dict:
+    """{value of the `by` column: number of matching rows}"""
+    counts: dict = {}
+    for p in plan_rows(section, exp["phase"]):
+        if plan_match(p, exp.get("where")):
+            counts[p.get(exp["by"])] = counts.get(p.get(exp["by"]), 0) + 1
+    return counts
+
+
+def plan_value(section: dict, exp: dict):
+    """The value that the rows of a B or C file give for one expected entry: an int (count), a dict (count_by)
+    or a list (rank, most first). avg_minutes depends on the run and has no value here."""
+    if exp["measure"] == "count":
+        return sum(1 for p in plan_rows(section, exp["phase"]) if plan_match(p, exp.get("where")))
+    counts = plan_counts(section, exp)
+    if exp["measure"] == "count_by":
+        return counts
+    if exp["measure"] == "rank":
+        # shortcut: a tie would need the code displays, which the files do not hold; check_testdata rejects a tie
+        return [k for k, _ in sorted(counts.items(), key=lambda kv: (-kv[1], str(kv[0])))]
+    raise ValueError(f"{exp['measure']} has no value in the rows")
+
+
+def check_testdata_sets(td: dict, ctx: dict, err) -> None:
+    """R-plan, R-slot, R-avg, R-indicator and R-alias for Sections B and C."""
+    for letter in "BC":
+        doc = td["sections"].get(letter)
+        if not doc:
+            continue
+        where, slots, rows = doc["_file"], doc.get("slots") or {}, doc["rows"]
+        ids = [r["id"] for r in rows]
+        for i in sorted({i for i in ids if ids.count(i) > 1}):
+            err(f"{where}: row {i} is defined more than once")
+        for r in rows:
+            if not r["id"].startswith(f"TD-{letter}"):
+                err(f"{where}: {r['id']}: the ID of a row in this file MUST start with TD-{letter}")
+        for name, slot in slots.items():
+            for d in slot.get("distinct_from") or []:
+                if d not in slots:
+                    err(f"{where}: slot {name}: distinct_from {d} is not a slot")
+        columns = {c for r in rows for c in r["plan"]} | {"ownership", "capability"}
+        reads = set()
+        for f in doc["template"].values():
+            g = f["gen"]
+            if "from_plan" in g:
+                reads.add(g["from_plan"])
+            elif "from_plan" in g.get("age", {}):
+                reads.add(g["age"]["from_plan"])
+        for r in rows:
+            for col in sorted(reads):
+                if col not in r["plan"]:
+                    err(f"{where}: {r['id']}: no plan column {col}, which the template reads (from_plan)")
+            for col, cell in r["plan"].items():
+                if isinstance(cell, str) and SLOT_NAME.match(cell) and cell not in slots:
+                    err(f"{where}: {r['id']}: plan {col} {cell} is not a slot")
+            period, month = r["plan"].get("period"), None
+            for f in (r.get("fields") or {}).values():
+                if f["element"] == "ServiceRequest.authoredOn":
+                    month = (f["gen"].get("datetime") or {}).get("month")
+            if period and month is not None and (period, month) not in (("reporting", -1), ("following", 0)):
+                err(f"{where}: {r['id']}: plan period {period} does not agree with the month {month} of referral.authored")
+        keys = [e["key"] for e in doc["expected"]]
+        for k in sorted({k for k in keys if keys.count(k) > 1}):
+            err(f"{where}: expected key {k} is used more than once")
+        for e in doc["expected"]:
+            who = f"{where}: expected {e['key']}"
+            if ctx["indicators"] and e["indicator"] not in ctx["indicators"]:
+                err(f"{who}: indicator {e['indicator']} is not in registers/indicators.yaml")
+            used = [e.get("by")] + [k.removesuffix("_not").removesuffix("_in") if k.endswith(("_not", "_in")) else k for k in e.get("where") or {}]
+            for col in used:
+                if col and col not in columns:
+                    err(f"{who}: {col} is not a plan column")
+            if e["measure"] == "avg_minutes":
+                if "value" in e:
+                    err(f"{who}: avg_minutes depends on the run, so it MUST NOT have a value")
+                continue
+            got = plan_value(doc, e)
+            if e["measure"] == "rank" and len(set(plan_counts(doc, e).values())) != len(got):
+                err(f"{who}: two values tie, and the files do not hold the code displays that break a tie")
+            if e.get("value") != got:
+                err(f"{who}: value {e.get('value')}, rows give {got}")
+        if letter == "C":
+            aliases = {}
+            for r in rows:
+                aliases.setdefault(r.get("alias"), []).append(r["id"])
+            for a, owners in sorted((a, w) for a, w in aliases.items() if a and len(w) > 1):
+                err(f"{where}: alias {a} is used by {' and '.join(owners)}")
+            for n in range(1, 7):
+                if f"C{n}" not in aliases:
+                    err(f"{where}: alias C{n} has no row")
+        elif any(r.get("alias") for r in rows):
+            err(f"{where}: only the rows of Section C have an alias")
+
+
 def check_testdata(td: dict, criteria: dict, ctx: dict, err, warn) -> None:
     """Rules of testdata/*.yaml that the JSON Schema cannot express."""
     check_testdata_references(td, criteria, ctx, err)
+    check_testdata_sets(td, ctx, err)
     where = "testdata/identifiers.yaml"
     release = ctx.get("ref_type") == "tag" and "-rc" not in ctx.get("ref", "")
     for kind, k in td["identifiers"].items():

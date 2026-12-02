@@ -170,6 +170,62 @@ def test_ig_index_has_valuesets_and_identifier_systems():
     assert igs["ph_core"]["valuesets"] and igs["pheref"]["valuesets"]
 
 
+# ---- Task 3: Sections B and C with expected results
+def section(letter):
+    td = load_testdata()
+    return td, td["sections"][letter]
+
+
+def errors_of_check(td):
+    return run_check(td)[0]
+
+
+def test_literal_value_matches_rows():
+    td, b = section("B")
+    b["rows"][0]["plan"]["status"] = "cancelled"
+    assert any("expected total_linelist: value 10, rows give 9" in m for m in errors_of_check(td))
+
+
+def test_avg_minutes_has_no_literal():
+    td, b = section("B")
+    next(e for e in b["expected"] if e["measure"] == "avg_minutes")["value"] = 42
+    assert any("expected tat_minutes: avg_minutes depends on the run, so it MUST NOT have a value" in m for m in errors_of_check(td))
+
+
+def test_after_phase_applies_updates():
+    c = load_testdata()["sections"]["C"]
+    done = {"measure": "count", "where": {"status": "completed"}}
+    assert check.plan_value(c, {**done, "phase": "before"}) == 0
+    assert check.plan_value(c, {**done, "phase": "after"}) == 1       # C5 accepted -> completed
+
+
+def test_slot_distinct_from_and_from_plan_columns_resolve():
+    td, b = section("B")
+    b["slots"]["F2"]["distinct_from"] = ["F9"]
+    assert any("slot F2: distinct_from F9 is not a slot" in m for m in errors_of_check(td))
+    td, b = section("B")
+    b["rows"][2]["plan"]["facility"] = "F9"
+    assert any("TD-B03: plan facility F9 is not a slot" in m for m in errors_of_check(td))
+    td, b = section("B")
+    del b["rows"][3]["plan"]["sex"]
+    assert any("TD-B04: no plan column sex, which the template reads (from_plan)" in m for m in errors_of_check(td))
+
+
+def test_indicator_ids_exist():
+    td, b = section("B")
+    b["expected"][0]["indicator"] = "IND-99"
+    assert any("expected total_linelist: indicator IND-99 is not in registers/indicators.yaml" in m for m in errors_of_check(td))
+
+
+def test_c_aliases_are_C1_to_C6_and_unique():
+    td, c = section("C")
+    assert [r["alias"] for r in c["rows"]] == ["C1", "C2", "C3", "C4", "C5", "C6"]
+    c["rows"][5]["alias"] = "C5"
+    msgs = errors_of_check(td)
+    assert any("alias C5 is used by TD-C05 and TD-C06" in m for m in msgs)
+    assert any("alias C6 has no row" in m for m in msgs)
+
+
 if __name__ == "__main__":
     tests = [f for n, f in sorted(globals().items()) if n.startswith("test_")]
     for t in tests:
