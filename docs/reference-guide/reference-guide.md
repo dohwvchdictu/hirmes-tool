@@ -53,7 +53,7 @@ comes from evidence, not from the opinion of the evaluator.
 
 | **Step** | **What happens** | **Level** |
 |---|---|---|
-| **1.0 Registration** | The vendor or developer submits the letter of application and the System Profile (sections A and B). The Administrator records the application. | 0 |
+| **1.0 Registration** | The vendor or developer fills in the System Profile in ACHIEVE and uploads the signed application form LHIE-AF-L0. The Administrator records the application. | 0 |
 | **2.0 Assessment of submitted documents** | Validators review the product documentation. | 1 |
 | **3.0 Validation** | Validators do scheduled tests on the sandbox. Observers witness the tests. Validators record the results and the evidence references, and recommend the results to the Technical Lead. | 2 to 4 |
 | **4.0 Issuance of certificate** | The Technical Lead approves the certificate when Level 3 is PASSED and no critical item is Not Met. Level 4 is the maturity target. System Profile section D records the certificate details. See Chapter 7. | (none) |

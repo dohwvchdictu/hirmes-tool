@@ -25,12 +25,12 @@ sections:
     meaning: The DOH office or region that conducts the validation (System Profile C.14); printed in the report's system profile and on the certificate, above the certificate number (not on the letterhead).
   - term: Application No.
     meaning: The reference number the Administrator assigns when the application is registered (System Profile A.0).
-  - term: Letter of application
-    meaning: The signed letter by which the vendor formally applies for validation (L0-01).
-  - term: Authorized signatory / proof of authority
-    meaning: The officer allowed to sign for the company, shown by a document such as a secretary's certificate, board resolution or office order.
+  - term: Application form (LHIE-AF-L0)
+    meaning: The form that ACHIEVE generates from the System Profile. The Head of the Office of the vendor or developer signs Part D. It is the evidence for L0-01 and L0-04.
+  - term: Head of the Office
+    meaning: The person who signs the application form for the vendor or developer and may bind it (Part D (k)). No other document about the signatory's authority is necessary.
   - term: Undertaking
-    meaning: A signed promise by the vendor — here, to follow the IGs, to be re-tested after changes, and to use only test data (L0-04).
+    meaning: 'Part D of the application form: the vendor''s signed promise to follow the IGs, to apply for re-testing before a major release, and to use only synthetic test data (L0-04).'
   - term: Attestation (signed)
     meaning: A signed statement by an authorized officer that something is true (e.g., that backups are encrypted), accepted as evidence when the full document is confidential.
   - term: Confidentiality undertaking
