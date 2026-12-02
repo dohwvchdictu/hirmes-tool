@@ -1,10 +1,18 @@
 # Section B: the reconciliation set for Level 3. Ten referrals whose counts the system under test MUST reproduce.
-# Plan columns: direction, status, reason, category, facility, sex, age_group. A cell that names a slot (F1, CONSULT)
+# Plan columns: direction, status, reason, category, facility, sex, age_group, morbidity. A cell that names a slot (F1, CONSULT)
 # gives the value of that slot. The columns ownership and capability come from the facility slot (registry where).
 # The facility cell names the counterpart facility: ACHIEVE puts it in ServiceRequest.performer for an outgoing row,
 # and in the initiating facility of an incoming row (then the performer is the registrant's own test facility).
 # Rows marked outgoing are entered by the registrant (awaits send). Rows marked incoming are sent by the counterpart
 # facility (awaits receive).
+# Section B counts only the referrals that the registrant sends (outgoing, awaits send) or gets (incoming, awaits receive).
+# The rows follow the clinical scenarios of Section A. TD-B01 to TD-B06 are the referrals of the registrant in the three arcs:
+# TD-B01 (TD-A03) and TD-B02 (TD-A06) are arc 1, TD-B03 (TD-A13) and TD-B04 (TD-A15) are arc 2, TD-B05 (TD-A18) and TD-B06 (TD-A20)
+# are arc 3. Each arc has its own patient. The hops between two counterpart facilities (TD-A04, TD-A05, TD-A16, TD-A17) are not
+# in Section B, because the registrant is not a party. TD-B07 follows TD-A08 (declined by the registrant), TD-B08 follows TD-A09
+# (redirected), TD-B09 follows TD-A11 (the patient of arc 1 comes back) and TD-B10 follows TD-A12 (identity check). The cancelled
+# referral of TD-A10 is not in Section B. A cancelled referral is not counted, and 10 counted rows give four different counts of reasons.
+# TAT (IND-08): the incoming rows have different send times, so the average turnaround depends on when the registrant receives each one.
 section: B
 title: Reconciliation set
 used_in: [L3]
@@ -15,11 +23,17 @@ slots:
   OTHER: {gen: {valueset: {url: "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", codes: ["3457005"]}}}
   EMERGENCY: {gen: {valueset: {url: "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", codes: ["73770003"]}}}
   OUTPATIENT: {gen: {valueset: {url: "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", codes: ["440655000"]}}}
+  PNEUMONIA: {gen: {const: {system: "http://hl7.org/fhir/sid/icd-10", code: "J18.9", display: "Pneumonia, unspecified"}}}
+  DM2_CIRC: {gen: {const: {system: "http://hl7.org/fhir/sid/icd-10", code: "E11.5", display: "Type 2 diabetes mellitus with peripheral circulatory complications"}}}
+  PAD: {gen: {const: {system: "http://hl7.org/fhir/sid/icd-10", code: "I73.9", display: "Peripheral vascular disease, unspecified"}}}
+  ATHERO: {gen: {const: {system: "http://hl7.org/fhir/sid/icd-10", code: "I70.2", display: "Atherosclerosis of arteries of the extremities"}}}
   F1: {gen: {registry: {name: nhfr, where: {ownership: government, capability: rhu, sandbox: true}}}}
   F2: {gen: {registry: {name: nhfr, where: {ownership: government, capability: infirmary, sandbox: true}}}, distinct_from: [F1]}
   F3: {gen: {registry: {name: nhfr, where: {ownership: private, capability: level1, sandbox: true}}}, distinct_from: [F1, F2]}
   F4: {gen: {registry: {name: nhfr, where: {ownership: private, capability: level2, sandbox: true}}}, distinct_from: [F1, F2, F3]}
   F5: {gen: {registry: {name: nhfr, where: {ownership: government, capability: level3, sandbox: true}}}, distinct_from: [F1, F2, F3, F4]}
+  F6: {gen: {registry: {name: nhfr, where: {ownership: government, capability: level1, sandbox: true}}}, distinct_from: [F1, F2, F3, F4, F5]}
+  F7: {gen: {registry: {name: nhfr, where: {ownership: government, capability: level2, sandbox: true}}}, distinct_from: [F1, F2, F3, F4, F5, F6]}
 template:
   patient.philsys: {element: "Patient.identifier:PHCorePhilSysID", trace: TR-014, gen: {identifier: {kind: philsys}}}
   patient.gender: {element: Patient.gender, trace: TR-017, gen: {from_plan: sex}}
@@ -28,18 +42,33 @@ template:
   referral.category: {element: ServiceRequest.category, trace: TR-024, gen: {from_plan: category}}
   referral.performer: {element: ServiceRequest.performer, trace: TR-028, gen: {from_plan: facility}}
   referral.authored: {element: ServiceRequest.authoredOn, trace: TR-023, gen: {datetime: {anchor: reveal, offset: ["-PT3H", "-PT10M"]}}}
+  referral.impression: {element: Condition.code, trace: TR-031, gen: {from_plan: morbidity}}
   complaint.text: {element: Condition.code.text, trace: TR-030, gen: {text: {words: [3, 8], with_tag: true}}}
 rows:
-- {id: TD-B01, plan: {direction: outgoing, status: completed, reason: CONSULT, category: EMERGENCY, facility: F1, sex: female, age_group: "20-59"}}
-- {id: TD-B02, plan: {direction: outgoing, status: rejected, reason: CONSULT, category: OUTPATIENT, facility: F4, sex: male, age_group: "60+"}}
-- {id: TD-B03, plan: {direction: outgoing, status: accepted, reason: DIAG, category: EMERGENCY, facility: F2, sex: female, age_group: "5-19"}}
-- {id: TD-B04, plan: {direction: outgoing, status: completed, reason: CONSULT, category: OUTPATIENT, facility: F4, sex: male, age_group: "20-59"}}
-- {id: TD-B05, plan: {direction: outgoing, status: redirected, reason: PROC, category: EMERGENCY, facility: F5, sex: female, age_group: "60+"}}
-- {id: TD-B06, plan: {direction: outgoing, status: requested, reason: DIAG, category: OUTPATIENT, facility: F3, sex: male, age_group: "0-4"}}
-- {id: TD-B07, plan: {direction: incoming, status: received, reason: CONSULT, category: EMERGENCY, facility: F3, sex: female, age_group: "0-4"}}
-- {id: TD-B08, plan: {direction: incoming, status: accepted, reason: DIAG, category: OUTPATIENT, facility: F1, sex: male, age_group: "5-19"}}
-- {id: TD-B09, plan: {direction: incoming, status: completed, reason: PROC, category: EMERGENCY, facility: F4, sex: female, age_group: "20-59"}}
-- {id: TD-B10, plan: {direction: incoming, status: rejected, reason: OTHER, category: EMERGENCY, facility: F2, sex: male, age_group: "60+"}}
+- {id: TD-B01, plan: {direction: outgoing, status: completed, reason: CONSULT, category: OUTPATIENT, facility: F6, sex: male, age_group: "20-59", morbidity: DM2_CIRC}}
+- {id: TD-B02, plan: {direction: incoming, status: completed, reason: OTHER, category: OUTPATIENT, facility: F5, sex: male, age_group: "20-59", morbidity: ATHERO},
+   fields: {patient.philsys: {element: "Patient.identifier:PHCorePhilSysID", trace: TR-045, gen: {same: "TD-B01:patient.philsys"}},
+            patient.birth_date: {element: Patient.birthDate, trace: TR-016, gen: {same: "TD-B01:patient.birth_date"}},
+            referral.authored: {element: ServiceRequest.authoredOn, trace: TR-023, gen: {datetime: {anchor: reveal, offset: -PT3H}}}}}
+- {id: TD-B03, plan: {direction: incoming, status: accepted, reason: CONSULT, category: OUTPATIENT, facility: F1, sex: male, age_group: "60+", morbidity: DM2_CIRC},
+   fields: {referral.authored: {element: ServiceRequest.authoredOn, trace: TR-023, gen: {datetime: {anchor: reveal, offset: -PT150M}}}}}
+- {id: TD-B04, plan: {direction: outgoing, status: requested, reason: DIAG, category: OUTPATIENT, facility: F7, sex: male, age_group: "60+", morbidity: PAD},
+   fields: {patient.philsys: {element: "Patient.identifier:PHCorePhilSysID", trace: TR-045, gen: {same: "TD-B03:patient.philsys"}},
+            patient.birth_date: {element: Patient.birthDate, trace: TR-016, gen: {same: "TD-B03:patient.birth_date"}}}}
+- {id: TD-B05, plan: {direction: incoming, status: completed, reason: DIAG, category: OUTPATIENT, facility: F7, sex: female, age_group: "20-59", morbidity: PAD},
+   fields: {referral.authored: {element: ServiceRequest.authoredOn, trace: TR-023, gen: {datetime: {anchor: reveal, offset: -PT90M}}}}}
+- {id: TD-B06, plan: {direction: outgoing, status: accepted, reason: OTHER, category: OUTPATIENT, facility: F1, sex: female, age_group: "20-59", morbidity: PAD},
+   fields: {patient.philsys: {element: "Patient.identifier:PHCorePhilSysID", trace: TR-045, gen: {same: "TD-B05:patient.philsys"}},
+            patient.birth_date: {element: Patient.birthDate, trace: TR-016, gen: {same: "TD-B05:patient.birth_date"}}}}
+- {id: TD-B07, plan: {direction: incoming, status: rejected, reason: PROC, category: EMERGENCY, facility: F3, sex: female, age_group: "5-19", morbidity: PNEUMONIA},
+   fields: {referral.authored: {element: ServiceRequest.authoredOn, trace: TR-023, gen: {datetime: {anchor: reveal, offset: -PT50M}}}}}
+- {id: TD-B08, plan: {direction: outgoing, status: redirected, reason: DIAG, category: EMERGENCY, facility: F2, sex: female, age_group: "60+", morbidity: PNEUMONIA}}
+- {id: TD-B09, plan: {direction: outgoing, status: completed, reason: CONSULT, category: OUTPATIENT, facility: F5, sex: male, age_group: "20-59", morbidity: DM2_CIRC},
+   fields: {patient.philsys: {element: "Patient.identifier:PHCorePhilSysID", trace: TR-045, gen: {same: "TD-B01:patient.philsys"}},
+            patient.birth_date: {element: Patient.birthDate, trace: TR-016, gen: {same: "TD-B01:patient.birth_date"}}}}
+- {id: TD-B10, plan: {direction: outgoing, status: accepted, reason: CONSULT, category: EMERGENCY, facility: F4, sex: male, age_group: "20-59", morbidity: DM2_CIRC},
+   fields: {patient.philsys: {element: "Patient.identifier:PHCorePhilSysID", trace: TR-045, gen: {same: "TD-B01:patient.philsys"}},
+            patient.birth_date: {element: Patient.birthDate, trace: TR-016, gen: {same: "TD-B01:patient.birth_date"}}}}
 expected:
 - {key: total_linelist, label: Total referrals in linelist, indicator: IND-01, exercises: [L3-03],
    measure: count, where: {status_not: [cancelled]}, phase: before, value: 10}
@@ -49,19 +78,21 @@ expected:
    exercises: [L3-04.3], measure: count, where: {direction: incoming, status_in: [received, accepted, in-progress, completed]},
    phase: before, value: 3}
 - {key: deferred_denied, label: Deferred or denied referrals, indicator: IND-05, exercises: [L3-05.1],
-   measure: count, where: {status: rejected}, phase: before, value: 2}
+   measure: count, where: {status: rejected}, phase: before, value: 1}
 - {key: redirected, label: Redirected referrals, indicator: IND-05, exercises: [L3-05.2],
    measure: count, where: {status: redirected}, phase: before, value: 1}
 - {key: top_reasons, label: Top reasons for referral, indicator: IND-06, exercises: [L3-06.1, L3-06.2, L3-06.3, L3-06.4],
-   measure: rank, by: reason, phase: before, value: [CONSULT, DIAG, PROC, OTHER]}   # the counts differ, so no tie
+   measure: rank, by: reason, phase: before, value: [CONSULT, DIAG, OTHER, PROC]}   # the counts differ (4, 3, 2, 1), so no tie
+- {key: top_morbidity, label: Top morbidity (working impression), indicator: IND-10, exercises: [L3-16.1, L3-16.2, L3-16.3, L3-16.4],
+   measure: rank, by: morbidity, phase: before, value: [DM2_CIRC, PAD, PNEUMONIA, ATHERO]}   # the counts differ (4, 3, 2, 1), so no tie
 - {key: incoming_government, label: Incoming from government facilities, indicator: IND-07, exercises: [L3-07.1],
-   measure: count, where: {direction: incoming, ownership: government}, phase: before, value: 2}
+   measure: count, where: {direction: incoming, ownership: government}, phase: before, value: 3}
 - {key: incoming_private, label: Incoming from private facilities, indicator: IND-07, exercises: [L3-07.2],
-   measure: count, where: {direction: incoming, ownership: private}, phase: before, value: 2}
+   measure: count, where: {direction: incoming, ownership: private}, phase: before, value: 1}
 - {key: outgoing_government, label: Outgoing to government facilities, indicator: IND-07, exercises: [L3-07.3],
-   measure: count, where: {direction: outgoing, ownership: government}, phase: before, value: 3}
+   measure: count, where: {direction: outgoing, ownership: government}, phase: before, value: 5}
 - {key: outgoing_private, label: Outgoing to private facilities, indicator: IND-07, exercises: [L3-07.4],
-   measure: count, where: {direction: outgoing, ownership: private}, phase: before, value: 3}
+   measure: count, where: {direction: outgoing, ownership: private}, phase: before, value: 1}
 - {key: receiving_capability, label: Outgoing referrals by receiving capability, indicator: IND-07,
    exercises: [L3-08.1, L3-08.2, L3-08.3, L3-08.4, L3-08.5],
    measure: count_by, by: capability, where: {direction: outgoing}, phase: before,
@@ -69,6 +100,6 @@ expected:
 - {key: tat_minutes, label: Average turnaround time, indicator: IND-08, exercises: [L3-09],
    measure: avg_minutes, phase: before}   # depends on when the registrant receives: read it back from the SHR
 - {key: incoming_private_emergency, label: Incoming + Private + Emergency, indicator: IND-07, exercises: [L3-20.1],
-   measure: count, where: {direction: incoming, ownership: private, category: EMERGENCY}, phase: before, value: 2}
+   measure: count, where: {direction: incoming, ownership: private, category: EMERGENCY}, phase: before, value: 1}
 - {key: outgoing_level2_consultation, label: Outgoing + Level 2 receiving capability + Consultation, indicator: IND-07, exercises: [L3-20.2],
-   measure: count, where: {direction: outgoing, capability: level2, reason: CONSULT}, phase: before, value: 2}
+   measure: count, where: {direction: outgoing, capability: level2, reason: CONSULT}, phase: before, value: 1}

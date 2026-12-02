@@ -17,7 +17,7 @@ developer_guide: |
 
   Purpose: This prevents a patient from appearing as referred to two places at the same time.
 validator_guide: |
-  Do one onward referral. Met if the server-side evidence shows these three items:
+  Do one onward referral. Use arc 2 of the vascular chain. The referral TD-A13 arrives at the registrant, the district hospital. The registrant accepts it (TD-A14) and sends hop 2 (TD-A15) to the provincial hospital. TD-A15 links to TD-A13. Use TD-A09 for a referral that the receiving facility redirects. Met if the server-side evidence shows these three items:
   (1) Task = referred-onward.
   (2) The new ServiceRequest references the earlier one.
   (3) The status of the earlier ServiceRequest changed.

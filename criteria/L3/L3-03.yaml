@@ -14,7 +14,7 @@ developer_guide: |
 
   Purpose: The system does not lose or duplicate referrals.
 validator_guide: |
-  Compare the linelist count with the Expected value "Total referrals in linelist" in Test Data. Scoring is all-or-nothing.
+  Compare the linelist count with the Expected value "Total referrals in linelist" in Test Data Section B. The 10 referrals are TD-B01 to TD-B10. They are the referrals that the registrant sends or gets. Six of them (TD-B01 to TD-B06) are the referrals of the three arcs of the vascular chain (TD-A03, TD-A06, TD-A13, TD-A15, TD-A18 and TD-A20). The other four come from the variants (TD-A08, TD-A09, TD-A11 and TD-A12). Scoring is all-or-nothing.
   Calculation rule: IND-01 (Reference Guide, Ch. 6), IND-02.
 traces:
   fhir_traceability: []

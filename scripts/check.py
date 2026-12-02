@@ -524,11 +524,119 @@ def check_testdata_scenarios(td: dict, criteria: dict, ctx: dict, err, warn) -> 
         warn(f"testdata/D.yaml: {i} is not cited by any criterion (name it in the guide that exercises it)")
 
 
+DURATION = re.compile(r"(-?)P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$")
+ITEM_GROUPS = ("referral", "task", "complaint")     # the fields of an item. A patient, a practitioner or the vital signs are not items.
+
+
+def duration_seconds(text: str) -> int:
+    """Seconds of an ISO 8601 duration (a year is 365 days and a month is 30 days)."""
+    sign, y, mo, d, h, mi, s = DURATION.match(text).groups()
+    total = ((int(y or 0) * 365 + int(mo or 0) * 30 + int(d or 0)) * 24 + int(h or 0)) * 3600 + int(mi or 0) * 60 + int(s or 0)
+    return -total if sign else total
+
+
+def td_times(fields: dict) -> dict:
+    """{field key: (anchor, low, high)} in seconds, for the datetime generators with the anchor reveal or action."""
+    out = {}
+    for key, f in fields.items():
+        g = f["gen"].get("datetime")
+        if g and g["anchor"] in ("reveal", "action"):
+            off = g.get("offset", "PT0S")
+            lo, hi = (duration_seconds(off[0]), duration_seconds(off[1])) if isinstance(off, list) else (duration_seconds(off),) * 2
+            out[key] = (g["anchor"], lo, hi)
+    return out
+
+
+def check_testdata_chronology(td: dict, err) -> None:
+    """The `after` key, the action anchor and the chronology of Section A.
+
+    `after` names an earlier scenario. The scenario is due only when the step of that scenario is done: a matched registrant
+    transaction (send, update), or a successful write of ACHIEVE to the SHR (none, receive). A scenario that links to a scenario with
+    `after`, to a scenario that the registrant sends, or to one that the registrant updates, has `after` too: the order runs through
+    the whole arc.
+
+    An action time is the time at which a step runs. It is later than the reveal time and later than every time of an earlier
+    step of the same arc. A registrant never gets an identifier for an item that it sends: the registrant's EMR assigns it."""
+    doc = td["sections"].get("A")
+    if not doc:
+        return
+    where = doc["_file"]
+    scen = {s["id"]: s for s in doc["scenarios"] if s["status"] == "active"}
+    times = {sid: td_times(s.get("fields") or {}) for sid, s in scen.items()}
+    preds: dict[str, set] = {}
+    for sid, s in scen.items():
+        fields = s.get("fields") or {}
+        before = set()
+        after = s.get("after")
+        if after is not None:
+            if after not in scen:
+                err(f"{where}: {sid}: after {after} is not a scenario of Section A")
+            elif list(scen).index(after) >= list(scen).index(sid):
+                err(f"{where}: {sid}: after {after} is not an earlier scenario of Section A")
+            else:
+                before.add(after)
+        pointed = set()      # the scenarios whose items this scenario links to
+        for key, f in fields.items():
+            ref = f["gen"].get("same")
+            if ref and ":" in ref:
+                target, tkey = ref.split(":")
+                if target in scen and target != sid and tkey.split(".")[0] in ITEM_GROUPS:
+                    before.add(target)
+                    pointed.add(target)
+        for target in sorted(pointed):
+            if scen[target]["awaits"] == "send":
+                if after != target:
+                    err(f"{where}: {sid}: a same value points to {target}, which the registrant sends, so the scenario MUST have after: {target}")
+            elif after is None and "after" in scen[target]:
+                err(f"{where}: {sid}: a same value points to {target}, which has an after key, so the scenario MUST have after")
+            elif after is None and scen[target]["awaits"] == "update":
+                err(f"{where}: {sid}: a same value points to {target}, which the registrant updates, so the scenario MUST have after")
+        preds[sid] = before
+        if s["awaits"] == "send":
+            for key in ("referral.identifier", "task.identifier"):
+                if key in fields:
+                    err(f"{where}: {sid}: {key}: the registrant's EMR assigns this identifier, so it MUST NOT have a generator")
+        for key, (anchor, lo, hi) in times[sid].items():
+            if anchor == "action" and min(lo, hi) < 0:
+                err(f"{where}: {sid}: {key}: an action offset MUST NOT be negative")
+        order = list(fields)
+        for inv in s.get("invariants") or []:
+            if "before" not in inv:
+                continue
+            a, b = inv["before"]
+            if a not in times[sid] or b not in times[sid]:
+                continue
+            (ka, la, ha), (kb, lb, hb) = times[sid][a], times[sid][b]
+            if ka == "action" and kb == "reveal":
+                err(f"{where}: {sid}: before [{a}, {b}]: an action time is later than a reveal time")
+            elif ka == kb and la >= hb and not (ka == "action" and order.index(a) < order.index(b)):
+                err(f"{where}: {sid}: before [{a}, {b}]: {a} can never be before {b}")
+    def ancestors(sid, seen=()):
+        out = set()
+        for p in preds.get(sid, ()):
+            if p not in seen:
+                out |= {p} | ancestors(p, seen + (sid,))
+        return out
+    for sid in scen:
+        for anc in sorted(ancestors(sid)):
+            if any(v[0] == "action" for v in times[anc].values()):
+                for key, (anchor, lo, hi) in times[sid].items():
+                    if anchor == "reveal":
+                        err(f"{where}: {sid}: {key}: this scenario comes after {anc}, so every time MUST use the action anchor")
+                break
+        for p in sorted(preds[sid]):    # history that comes before a step is in order with it
+            mine = [v for v in times[sid].values() if v[0] == "reveal"]
+            theirs = [v for v in times[p].values() if v[0] == "reveal"]
+            if mine and theirs and min(v[1] for v in mine) < max(v[2] for v in theirs):
+                err(f"{where}: {sid}: this scenario has a time that is earlier than a time of {p}, which it follows")
+
+
 def check_testdata(td: dict, criteria: dict, ctx: dict, err, warn) -> None:
     """Rules of testdata/*.yaml that the JSON Schema cannot express."""
     check_testdata_references(td, criteria, ctx, err)
     check_testdata_sets(td, ctx, err)
     check_testdata_scenarios(td, criteria, ctx, err, warn)
+    check_testdata_chronology(td, err)
     where = "testdata/identifiers.yaml"
     release = ctx.get("ref_type") == "tag" and "-rc" not in ctx.get("ref", "")
     for kind, k in td["identifiers"].items():

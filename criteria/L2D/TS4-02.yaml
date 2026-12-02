@@ -14,7 +14,7 @@ developer_guide: |
 
   Purpose: The home facility has what it needs to continue care.
 validator_guide: |
-  Count the 3 elements that are present and correct at the referring EMR.
+  Count the 3 elements that are present and correct. Check the back-referral TD-A20 on the SHR (the registrant sends it) and the back-referral TD-A06 at the EMR of the registrant (the registrant gets it). The elements are the final diagnosis, the treatment given (treatment.procedure and treatment.note) and the follow-up instructions (backref.follow_up).
   Mark each sub-item (↳) below. The tool counts Achieved automatically.
 sub_items:
 - id: TS4-02.1
