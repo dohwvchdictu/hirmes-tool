@@ -459,8 +459,8 @@ KIND_KEYS = {"missing_element": ("base", "change"), "malformed_value": ("base", 
              "fault": ("fault",), "credential": ("token_lifespan_s",), "manual": ()}
 
 
-def check_testdata_scenarios(td: dict, criteria: dict, err, warn) -> None:
-    """IDs that are never reused, the keys that each kind of Section D scenario needs, and the citations in the criteria (R-cite, R-base)."""
+def check_testdata_scenarios(td: dict, criteria: dict, ctx: dict, err, warn) -> None:
+    """IDs that are never reused, the keys that each kind of Section D scenario needs, and the citations in the criteria and in registers/traceability.yaml (R-cite, R-base)."""
     used: dict[str, str] = {}
     for letter, doc in td["sections"].items():
         where = doc["_file"]
@@ -508,6 +508,18 @@ def check_testdata_scenarios(td: dict, criteria: dict, err, warn) -> None:
             for x in sorted(set(re.findall(r"\bC[1-6]\b", text))):
                 if x not in defined["C"]:
                     err(f"{path} cites {x}, which testdata/C.yaml does not define")
+    # the register of FHIR traceability cites test data too (every text value of an entry)
+    def strings(v):
+        return [v] if isinstance(v, str) else [x for i in (v.values() if isinstance(v, dict) else v if isinstance(v, list) else []) for x in strings(i)]
+    for tid, entry in sorted(ctx["tr"].items()):
+        text = " ".join(strings(entry))
+        for x in sorted(set(re.findall(r"\bTD-D[0-9]{2}\b", text))):
+            cited.add(x)
+            if x not in defined["TD-D"]:
+                err(f"registers/traceability.yaml: {tid} cites {x}, which testdata/D.yaml does not define")
+        for x in sorted(set(re.findall(r"\bC[1-6]\b", text))):
+            if x not in defined["C"]:
+                err(f"registers/traceability.yaml: {tid} cites {x}, which testdata/C.yaml does not define")
     for i in sorted(defined["TD-D"] - cited):
         warn(f"testdata/D.yaml: {i} is not cited by any criterion (name it in the guide that exercises it)")
 
@@ -516,7 +528,7 @@ def check_testdata(td: dict, criteria: dict, ctx: dict, err, warn) -> None:
     """Rules of testdata/*.yaml that the JSON Schema cannot express."""
     check_testdata_references(td, criteria, ctx, err)
     check_testdata_sets(td, ctx, err)
-    check_testdata_scenarios(td, criteria, err, warn)
+    check_testdata_scenarios(td, criteria, ctx, err, warn)
     where = "testdata/identifiers.yaml"
     release = ctx.get("ref_type") == "tag" and "-rc" not in ctx.get("ref", "")
     for kind, k in td["identifiers"].items():

@@ -300,6 +300,19 @@ def test_export_has_testdata():
     assert data["dependencies"]["igs"]["ph_core"]["package_sha256"]
 
 
+def test_register_citing_missing_td_is_error():       # registers/traceability.yaml is read too
+    td = load_testdata()
+    errs, warns = [], []
+    ctx = check.testdata_context()
+    ctx["tr"]["TR-013"] = {**ctx["tr"]["TR-013"], "criteria": "TS1 TS1-04.1 · TS3-01, TD-D24"}
+    check.check_testdata(td, check.load_criteria(), ctx, errs.append, warns.append)
+    assert any("registers/traceability.yaml: TR-013 cites TD-D24, which testdata/D.yaml does not define" in m for m in errs), errs
+    ctx["tr"]["TR-013"]["criteria"] = "TS1 TS1-04.1 · TS3-01"
+    errs.clear()
+    check.check_testdata(td, check.load_criteria(), ctx, errs.append, warns.append)
+    assert not errs, errs
+
+
 if __name__ == "__main__":
     tests = [f for n, f in sorted(globals().items()) if n.startswith("test_")]
     for t in tests:
