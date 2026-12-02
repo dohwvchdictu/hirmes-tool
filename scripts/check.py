@@ -542,6 +542,9 @@ def check_testdata(td: dict, criteria: dict, ctx: dict, err, warn) -> None:
             size = len(layout["prefix"]) + layout.get("org_digits", 0) + layout.get("serial_digits", 0) + (layout.get("check") == "luhn")
             if len(example) != size:
                 err(f"{where}: {kind}: example {example} has {len(example)} characters, the layout gives {size}")
+        systems = {s for ig in ctx["index"].values() for s in ig.get("identifier_systems", {})}
+        if k.get("slice") and ctx["index"] and k["slice"] not in systems:
+            err(f"{where}: {kind}: slice {k['slice']} has no fixed system in ig/index.json (run python scripts/ig_index.py)")
         if k.get("placeholder"):
             (err if release else warn)(f"{where}: {kind}: placeholder range, the DOH has not issued the test range yet"
                                        + ("; a release tag MUST NOT carry a placeholder (an -rc tag MAY)" if release else ""))

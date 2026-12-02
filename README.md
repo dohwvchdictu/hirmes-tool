@@ -188,11 +188,12 @@ scoring.yaml         pass thresholds, level gating and the Project Workstreams a
 registers/           Technical Baseline (TB-), sources (SRC-), FHIR traceability (TR-), indicators (IND-),
                      glossary, abbreviations, ID prefixes, and form-help.yaml (the ⓘ help in the web scorecard)
 schema/              rules for each YAML file
+testdata/            rules that ACHIEVE uses to make the test data of each run (identifier ranges, Sections A to D)
 templates/           workbook layout for the scorecard
 scripts/             check, build, publish and change-summary scripts (import_rev9.py: the one-time Rev 9 import)
 tool/                web scorecard (static page), certificate code (cert.js), letterhead images (img/)
                      and landing page template
-tests/               round-trip, scoring and certificate tests
+tests/               round-trip, scoring, certificate, test-data and content-rule tests
 docs/                Technical Reference Guide (text, with tables from registers/, see docs/README.md)
                      and the one-time GitHub setup (maintainer-setup.md)
 .github/             workflows (check, publish, release) and issue templates (change request, certificate record)

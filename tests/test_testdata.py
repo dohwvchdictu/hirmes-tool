@@ -7,9 +7,11 @@
 import copy
 import json
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+from build_web import export  # noqa: E402
 from common import ROOT, load_testdata  # noqa: E402
 import check  # noqa: E402
 
@@ -283,6 +285,19 @@ def test_td_ids_join_never_reused_set():
     next(x for x in d["scenarios"] if x["id"] == "TD-D05").update(status="retired", retired_in="1.2.0", reason="Replaced by TD-D03")
     d["scenarios"].append(old)                       # an active TD-D05 again
     assert any("TD-D05 is already used in testdata/D.yaml (IDs are never reused)" in m for m in errors_of_check(td))
+
+
+# ---- Task 5: published in data.json
+def test_export_has_testdata():
+    with tempfile.TemporaryDirectory() as tmp:
+        out = export(Path(tmp) / "site")
+        data = json.loads((out / "data.json").read_text(encoding="utf-8"))
+    assert data["testdata"]["schema"] == 1
+    assert set(data["testdata"]["sections"]) == {"A", "B", "C", "D"}
+    assert data["testdata"]["identifiers"]["philsys"]["system"].startswith("http")
+    assert all(s["status"] == "active" for s in data["testdata"]["sections"]["D"]["scenarios"])
+    assert "_file" not in json.dumps(data["testdata"])
+    assert data["dependencies"]["igs"]["ph_core"]["package_sha256"]
 
 
 if __name__ == "__main__":

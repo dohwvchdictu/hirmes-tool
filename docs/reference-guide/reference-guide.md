@@ -173,9 +173,10 @@ result shows the range of levels passed, for example "YES (Levels 0–4 passed)"
 | **C: Level 3 edge cases** | 6 referrals that the DOH loads on the SHR before the test. They have fixed time stamps in a separate reporting month (month boundary, late update, duplicate, cancelled, status change, filter case). | L3-17 to L3-21 |
 | **D: Error inputs** | Error, duplicate, outage and security inputs (TD-D01 to TD-D22), with expected results fixed before the test. | Level 2D: TS3-, TEC-09, TEC-13 |
 
-All data are synthetic. The evaluation uses the same values for each vendor in a test cycle.
-Before the tests, replace the \[bracketed\] placeholders with the official dummy facilities and
-identifiers from the DOH.
+All data are synthetic. ACHIEVE makes the values for each run from the rules in `testdata/`.
+The evaluation no longer uses the same values for each vendor. The rules do not hold values that a run
+sends. The expected results of Sections B and C are fixed in the rules and checked against the plan rows.
+The identifier ranges are placeholders until the DOH issues the test ranges.
 
 ## 1.9 Who does what: Regional Validation Team
 

@@ -19,7 +19,7 @@ from pathlib import Path
 from build_reference import build_reference
 from build_xlsx import retired_list
 from common import (CERTIFICATE_FILE, ISSUED_FILE, SHOW_LICENSE_NOTICE, CODE_LICENSE, CONTENT_LICENSE, CREDIT, OWNER, ROOT, SHEETS_FILE, TEMPLATE_XLSX, TITLE, _git, active,
-                    active_subs, load_criteria, load_scoring, load_sheets, load_yaml, version_info, workbook_name, yaml_lines)
+                    active_subs, load_criteria, load_scoring, load_sheets, load_testdata, load_yaml, version_info, workbook_name, yaml_lines)
 
 
 def report_text() -> dict:
@@ -105,6 +105,22 @@ def issued_register() -> list[dict]:
             for i, e in enumerate(doc.get("certificates") or [])]
 
 
+def testdata_export() -> dict:
+    """The test-data rules as ACHIEVE reads them: each identifier kind with the system URI of its IG slice,
+    and every section file without its retired scenarios and without the `_file` key."""
+    td = load_testdata()
+    index = json.loads((ROOT / "ig" / "index.json").read_text(encoding="utf-8"))["igs"]
+    systems = {k: v for ig in index.values() for k, v in ig.get("identifier_systems", {}).items()}
+    identifiers = {kind: {**k, **({"system": systems[k["slice"]]} if k.get("slice") else {})} for kind, k in td["identifiers"].items()}
+    sections = {}
+    for letter, doc in td["sections"].items():
+        doc = {k: v for k, v in doc.items() if k != "_file"}
+        if "scenarios" in doc:
+            doc["scenarios"] = [s for s in doc["scenarios"] if s["status"] == "active"]
+        sections[letter] = doc
+    return {"schema": 1, "identifiers": identifiers, "sections": sections}
+
+
 def stamp_assets(out: Path, meta: dict) -> None:
     """Make every build fetch its own scripts and styles.
 
@@ -157,6 +173,8 @@ def export(out: Path) -> Path:
             for i, s in enumerate(sheets)
         ],
         "retired": retired_list(criteria),
+        "testdata": testdata_export(),
+        "dependencies": load_yaml(ROOT / "dependencies.yaml"),
     }
     if out.exists():
         shutil.rmtree(out)

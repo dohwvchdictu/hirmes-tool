@@ -29,6 +29,7 @@ type(scope): what changed (reason or Project Workstreams reference)
 | `docs` | Guide or introduction text only, no scoring effect | `docs(L3): clarify reconciliation steps` |
 | `policy` | Thresholds, weights, critical flags, approval record | `policy!: raise Level 2 threshold to 0.90 (Project Workstreams res. 2026-14)` |
 | `retire` | A criterion retired, moved or merged | `retire(L4)!: retire L4-12 (Project Workstreams decision 2026-09)` |
+| `feat(testdata)` / `fix(testdata)` | Test-data rules in `testdata/` (see *Test data*) | `feat(testdata): add Section A (TD-A01, TD-A02)` |
 | `chore` / `ci` / `build` | Repository housekeeping, workflows, scripts | `ci: cache pip downloads` |
 
 Add `!` after the type when the change affects scoring (weights, critical flags, thresholds, items
@@ -161,6 +162,29 @@ Never edit the details of a recorded entry: `check.py` recomputes every fingerpr
 details no longer match, and also checks unique numbers, expiry after issuance, `supersedes`
 pointing to a recorded certificate, and a reason for every revocation.
 
+## Test data
+
+ACHIEVE generates the values of each test run from the rules in `testdata/`. A file holds rules, not
+values. Edit a rule in one commit: `feat(testdata): <what changed>`.
+
+| File | Content | Schema |
+| --- | --- | --- |
+| `testdata/identifiers.yaml` | The identifier ranges (PhilSys, PhilHealth, item tag, referral). `placeholder: true` marks a range that the DOH has not issued. | `schema/testdata.schema.json` |
+| `testdata/A.yaml` | Section A. The test referral (TD-A01) and the three referrals for one patient (TD-A02). | the same |
+| `testdata/B.yaml`, `testdata/C.yaml` | Sections B and C. Slots, a template, one row for each referral and the expected report values. | the same |
+| `testdata/D.yaml` | Section D. One exception for each scenario (TD-D01 to TD-D22). | the same |
+
+- An element path is an element ID in `ig/index.json`, as in `registers/traceability.yaml`. A field with `trace`
+  MUST use an element of that TR- entry. The rules contain no FHIRPath.
+- A `valueset` generator MUST name a ValueSet of the pinned IGs or of FHIR core.
+- A literal `value` in `expected` MUST be the value that the plan rows give. `check.py` calculates it.
+  An `avg_minutes` entry has no value.
+- A guide that cites `TD-D<nn>` or `C1` to `C6` MUST cite an item that exists. A `TD-` ID is never reused.
+- `check.py` gives a warning for a placeholder range. It gives an error for a placeholder range on a release
+  tag. A tag with `-rc` is not a release tag.
+- `python tests/test_testdata.py` tests these rules. After you change a pin in `dependencies.yaml`, run
+  `python scripts/ig_index.py` again: the index holds the ValueSets and the identifier systems.
+
 ## Help, terms and documents in the web scorecard
 
 The web scorecard links every criterion to its terms, registers and guides. Nothing is written by
@@ -216,6 +240,7 @@ the published site (they need the repository address that GitHub Actions provide
   PH Core and PHeReF versions pinned in `dependencies.yaml` (read from `ig/index.json`; after changing a
   pin, run `python scripts/ig_index.py`); every criterion a TR- entry cites exists and is active; every
   critical criterion of sheets L2B and L2C has a TR- entry or is listed under `coverage_exempt` with a reason
+- the test-data files in `testdata/` match `schema/testdata.schema.json`; every element, trace, ValueSet and `same` reference resolves; every literal expected value equals the value that the plan rows give; every `TD-D` and `C1` to `C6` that a criterion cites exists; a placeholder identifier range is an error on a release tag
 - every file carries a license: content CC BY 4.0, code GPL-3.0-or-later (`reuse lint`; new folders need an entry in `REUSE.toml`)
 - every sheet has a threshold; an Approved policy has its approval details
 - every entry in `criteria/certificates-issued.yaml` matches its fingerprint, and the certificate checks above hold; `tool/cert.js` and `scripts/common.py` compute the same fingerprints, and the QR codes match the `qrcode` package (`tests/test_certificate.py`)

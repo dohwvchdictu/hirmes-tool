@@ -183,15 +183,15 @@ sections:
   - term: Design-neutral (outcome-based)
     meaning: A criterion states WHAT must be achieved, not HOW; the vendor's technology choices are never scored.
   - term: Test Data
-    meaning: 'The fictional values and expected results in the Test Data sheet: Section A test referral, Section B 10 known referrals, Section C Level 3 edge cases, Section D error inputs.'
+    meaning: 'The rules in testdata/ that ACHIEVE uses to make the fictional values of each run, and the expected results: Section A test referral, Section B 10 known referrals, Section C Level 3 edge cases, Section D error inputs.'
   - term: Reconciliation set / reconciliation
     meaning: Known test referrals whose expected report values are calculated in advance; reconciliation means checking that the system's reports equal those values.
   - term: Edge case / boundary case
     meaning: An unusual but valid situation (e.g., a referral at 23:50 on the last day of a month) used to check that rules hold at the limits.
   - term: Pre-loaded fixtures
     meaning: Test records the DOH places on the SHR in advance with fixed timestamps (Test Data Section C).
-  - term: Placeholder [bracketed value]
-    meaning: A value in brackets in the Test Data that must be replaced with the official dummy value issued by the DOH.
+  - term: Placeholder
+    meaning: An identifier range in testdata/identifiers.yaml that the DOH has not issued yet (placeholder true). The check gives a warning for it. It gives an error on a release tag.
   - term: Dummy / fictional / synthetic data
     meaning: Made-up test values that do not belong to any real person or facility.
   - term: Printed Evaluation Report
