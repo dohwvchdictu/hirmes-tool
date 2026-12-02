@@ -240,6 +240,7 @@ the published site (they need the repository address that GitHub Actions provide
   PH Core and PHeReF versions pinned in `dependencies.yaml` (read from `ig/index.json`; after changing a
   pin, run `python scripts/ig_index.py`); every criterion a TR- entry cites exists and is active; every
   critical criterion of sheets L2B and L2C has a TR- entry or is listed under `coverage_exempt` with a reason
+- every active criterion has `automation.mode_default` (`form`, `manual`, `automated` or `observed`); a sub-item without one inherits it; `kit_version` is a range such as `>=0.3,<0.4` with the lower bound below the upper bound; when a criterion pins `kit_version`, every automated sub-item (or the criterion, if it has none) lists `kit_tests`; `kit_tests` appear only on automated items of a criterion that pins `kit_version` (`tests/test_automation.py`)
 - the test-data files in `testdata/` match `schema/testdata.schema.json`; every element, trace, ValueSet and `same` reference resolves; every literal expected value equals the value that the plan rows give; every `TD-D` and `C1` to `C6` that a criterion cites exists; a placeholder identifier range is an error on a release tag
 - every file carries a license: content CC BY 4.0, code GPL-3.0-or-later (`reuse lint`; new folders need an entry in `REUSE.toml`)
 - every sheet has a threshold; an Approved policy has its approval details

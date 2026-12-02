@@ -19,7 +19,33 @@
     "traces"
   ],
   "additionalProperties": false,
+  "$defs": {
+    "automation": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Evidence-mode default and PH Test Kit mapping. No FHIRPath and no expected values.",
+      "properties": {
+        "mode_default": {
+          "enum": ["form", "manual", "automated", "observed"],
+          "description": "A sub-item without mode_default inherits the mode of its criterion."
+        },
+        "kit_version": {
+          "type": "string",
+          "description": "PH Test Kit versions whose test IDs are listed, for example >=0.3,<0.4."
+        },
+        "kit_tests": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string"},
+          "description": "PH Test Kit test IDs. Only on an automated item (a criterion without sub-items, or a sub-item)."
+        }
+      }
+    }
+  },
   "properties": {
+    "automation": {
+      "$ref": "#/$defs/automation"
+    },
     "id": {
       "type": "string",
       "pattern": "^[A-Z][A-Z0-9]*-[A-Z0-9]+(\\.[0-9]{2})?$",
@@ -97,6 +123,9 @@
           "critical": {
             "type": "boolean",
             "description": "true = ★ critical sub-item; Not Met or N/A makes the criterion a critical failure."
+          },
+          "automation": {
+            "$ref": "#/$defs/automation"
           },
           "status": {
             "enum": [

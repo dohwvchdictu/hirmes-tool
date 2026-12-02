@@ -252,6 +252,51 @@ def check_certificates(profile_doc, err):
             err(f"criteria/certificates-issued.yaml: certificate {n} is revoked without a reason")
 
 
+KIT_RANGE = re.compile(r"^>=([0-9]+(?:\.[0-9]+){0,2}),<([0-9]+(?:\.[0-9]+){0,2})$")
+KIT_TEST_ID = r"^[a-z0-9][a-z0-9_.-]*$"
+
+
+def effective_mode(c: dict, s: dict | None = None) -> str | None:
+    """The evidence mode of a sub-item: its own mode_default, else the mode of its criterion."""
+    return ((s or {}).get("automation") or {}).get("mode_default") or (c.get("automation") or {}).get("mode_default")
+
+
+def check_automation(criteria: dict, err, warn=None) -> None:
+    """Rules A1 to A5 of the automation block (A6, no other key, is in criterion.schema.json).
+    Messages start with the ID of the criterion or sub-item. A1 goes to `warn` when one is given."""
+    for items in criteria.values():
+        for c in active(items):
+            cid, auto = c["id"], c.get("automation") or {}
+            if not auto.get("mode_default"):
+                (warn or err)(f"{cid}: automation.mode_default is missing")
+            kv = auto.get("kit_version")
+            if kv is not None:
+                m = KIT_RANGE.match(kv)
+                if not m:
+                    err(f"{cid}: kit_version {kv} is not a range like >=0.3,<0.4")
+                elif [int(x) for x in m[1].split(".")] >= [int(x) for x in m[2].split(".")]:
+                    err(f"{cid}: kit_version {kv} has a lower bound that is not below the upper bound")
+            subs = active_subs(c)
+            if subs and auto.get("kit_tests"):
+                err(f"{cid}: kit_tests belongs on a sub-item, because the criterion has sub-items")
+            names = []
+            for u in subs or [c]:
+                uid, mode = u["id"], effective_mode(c, u if subs else None)
+                tests = (u.get("automation") or {}).get("kit_tests") or []
+                names += tests
+                if tests and kv is None:
+                    err(f"{uid}: kit_tests needs kit_version on {cid}")
+                if tests and mode != "automated":
+                    err(f"{uid}: kit_tests is not allowed because the mode is {mode}")
+                for t in tests:
+                    if not re.match(KIT_TEST_ID, t):
+                        err(f"{uid}: kit test ID {t} does not match {KIT_TEST_ID}")
+                if kv is not None and mode == "automated" and not tests:
+                    err(f"{uid}: automated {'sub-item' if subs else 'criterion'} needs kit_tests because {cid} pins kit_version {kv}")
+            for t in sorted({t for t in names if names.count(t) > 1}):
+                err(f"{cid}: kit test ID {t} is used more than once")
+
+
 def testdata_context(ref_type: str = "", ref: str = "") -> dict:
     """What check_testdata needs besides the test-data files: the TR- entries, the IG index, the IND- IDs and the git ref."""
     index_path = ROOT / "ig" / "index.json"
@@ -657,6 +702,8 @@ def main():
             for x in t.get("fhir_traceability", []):
                 if tr and x not in tr:
                     err(f"{where}: trace {x} not found in registers/traceability.yaml")
+
+    check_automation(criteria, err, warn)   # A1 is a warning until every criterion has its mode
 
     for legacy in load_legacy_retired():
         r = legacy.get("replaced_by")
