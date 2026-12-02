@@ -1,8 +1,27 @@
 /* SPDX-FileCopyrightText: 2026 Department of Health – Western Visayas Center for Health Development
  * SPDX-License-Identifier: GPL-3.0-or-later */
 /* Web scorecard: renders the criteria from data.json and scores answers with scoring.js. */
+
+/** The Verify page. The proof-of-concept certificate and its register are retired: ACHIEVE issues and verifies
+ *  certificates. A printed proof-of-concept certificate has a QR code that opens #verify/<number>/<fingerprint>,
+ *  so this page says where to verify now. It is a pure function (no page needed): tests/test_web.py calls it. */
+function verifyNotice(meta, hash) {
+  var x = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
+  };
+  var raw = String(hash || "").replace(/^#/, ""), path;
+  try { path = decodeURIComponent(raw); } catch (e) { path = raw; }
+  var parts = path.split("/"), number = parts[0] === "verify" ? (parts[1] || "").trim() : "";
+  var url = String((meta || {}).verify_url || "");
+  var where = url ? '<a href="' + x(url + (number ? "/" + encodeURIComponent(number) : "")) + '">' + x(url) + "</a>" : "ACHIEVE";
+  return '<article class="verify-notice"><h2>Verify a certificate</h2><p>Verify ' +
+    (number ? "certificate <b>" + x(number) + "</b>" : "the certificate") + (url ? " at " : " in ") + where + ".</p></article>";
+}
+if (typeof module !== "undefined") module.exports = { verifyNotice: verifyNotice };
+
 (function () {
   "use strict";
+  if (typeof document === "undefined") return;   // loaded by Node.js to test verifyNotice
 
   var STORE_KEY = "testing-criteria-evaluation";
   var data = null;
@@ -98,10 +117,10 @@
         '<span class="sd-small">' + done + " of " + all + " criteria evaluated</span></div>" +
       '<div class="tg"><span class="tg-l">Overview</span>' + link("summary", "Summary") + link("profile", "System profile") + "</div>" +
       '<div class="tg tg-levels"><span class="tg-l">Levels</span>' + levels + "</div>" +
-      '<div class="tg"><span class="tg-l">Output</span>' + link("report", "Printed report") + link("certificate", "Certificate") + link("verify", "Verify a certificate") + "</div>" +
+      '<div class="tg"><span class="tg-l">Output</span>' + link("report", "Printed report") + link("verify", "Verify a certificate") + "</div>" +
       (Ref.ready() ? '<div class="tg tg-ref"><span class="tg-l">Reference</span>' + Ref.navTree(onRef ? current.slice(4) : null) + "</div>" : "");
     var cur = head === "summary" ? "Summary" : head === "profile" ? "System profile" : head === "report" ? "Printed report" : head === "ref" ? "Reference" :
-      head === "certificate" ? "Certificate" : head === "verify" ? "Verify a certificate" :
+      head === "verify" ? "Verify a certificate" :
       (sheetByKey(head) ? sheetByKey(head).tab : "");
     $("#nav-cur").textContent = cur;
   }
@@ -134,14 +153,7 @@
     if (head === "summary") main.innerHTML = viewSummary();
     else if (head === "profile") main.innerHTML = viewProfile();
     else if (head === "report") { Ref.closeDrawer(); main.innerHTML = viewReport(); }
-    else if (head === "certificate") {
-      Ref.closeDrawer(); main.innerHTML = Cert.view(certCtx()); loadCertFonts(); Cert.fit();
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(Cert.fit);   // the brand fonts change the line breaks
-    }
-    else if (head === "verify") {
-      Ref.closeDrawer(); main.innerHTML = Cert.viewVerify(rest); loadCertFonts(); Cert.fit();
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(Cert.fit);
-    }
+    else if (head === "verify") { Ref.closeDrawer(); main.innerHTML = verifyNotice(data.meta, location.hash); }
     else if (head === "ref" && Ref.ready()) { main.innerHTML = Ref.viewReference(rest); if (moved) window.scrollTo(0, 0); Ref.afterReference(); measureHeader(); return; }
     else if (sheetByKey(head)) {
       if (rest && moved) { filter.text = ""; filter.show = "all"; }
@@ -618,7 +630,7 @@
     // Letterhead in the layout of the DOH-HIRMES forms (Application Form L0): seal | agency and title | document
     // control, with the kind of document under the title. The conducting office is not printed here (section A
     // and the certificate carry it).
-    var seal = (data.certificate || {}).seal_url;
+    var seal = (data.meta || {}).seal_url;
     var head = '<table class="rp-head"><colgroup><col class="w-logo"><col><col class="w-side"></colgroup><tbody><tr>' +
       '<td class="rp-logo" rowspan="2">' + (seal ? '<img src="' + esc(seal) + '" alt="Seal of the Department of Health">' : "") + "</td>" +
       '<td class="rp-agency">Department of Health<b>' + esc(title).replace(/\s+(for EMR Systems)$/i, "<br>$1") + "</b></td>" +
@@ -657,7 +669,7 @@
       '<h2 class="rp-h">E. Certificate details</h2>' + kv([["Certificate no.", p.certificate_no], ["Certificate date", p.certificate_date], ["Product · version", (p.system_name || "—") + " · " + (p.version || "—")],
         ["Versions tested", "FHIR " + (p.fhir_release || "—") + " · PH Core IG " + (p.ph_core || "—") + " · PHeReF IG " + (p.pheref || "—")], ["Terminology release", p.terminology], ["Level achieved", r.highest],
         ["Date(s) of testing", p.test_dates], ["Valid until", p.valid_until || (validDefault() ? validDefault() + " — 2 years from approval or until a major change / IG major version (PROPOSED)" : "2 years from approval or until a major change / IG major version (PROPOSED)")], ["Scope", "Electronic referral — sender (TS1) and receiver (TS2); deployment: " + (p.deployment || "—")], ["Conditions", p.conditions || "None recorded"],
-        ["Signatory", [p.signatory_name, p.signatory].filter(Boolean).join(" — ")], ["Certificate fingerprint", certFingerprint() || "— (details incomplete; see Output › Certificate)"]]) +
+        ["Signatory", [p.signatory_name, p.signatory].filter(Boolean).join(" — ")]]) +
       '<h2 class="rp-h">F. Sign-off</h2>' + signOff(p) +
       '<h2 class="rp-h rp-break">G. Testing criteria breakdown</h2>' + legend +
       '<table class="rp-table rp-crits"><colgroup><col class="w-ref"><col><col class="w-type"><col class="w-res"><col class="w-score"><col class="w-out"></colgroup>' +
@@ -684,45 +696,10 @@
       "<thead><tr><th>Role</th><th>Name · Designation · Agency</th><th>Signature</th><th>Date</th></tr></thead><tbody>" + rows.join("") + "</tbody></table>";
   }
 
-  // ------------------------------------------------------------------ certificate
-  /** What the certificate is printed from: the profile, the result and the default expiry. */
-  function certCtx() {
-    var sec = data.profile.sections.filter(function (g) { return g.fields.some(function (f) { return f.key === "certificate_no"; }); })[0];
-    return { profile: state.profile, result: result, validUntil: state.profile.valid_until || validDefault(), certSection: data.profile.sections.indexOf(sec) + 1 };
-  }
-  function certFingerprint() { var fp = Cert.fingerprint(Cert.record(certCtx())); return fp ? fp.match(/.{4}/g).join(" ") : ""; }
-  /** Montserrat and Lora, the DOH Brand Book typefaces, loaded only for the certificate pages; Arial and Georgia stand in offline. */
-  function loadCertFonts() {
-    if (document.getElementById("cert-fonts")) return;
-    var l = document.createElement("link");
-    l.id = "cert-fonts"; l.rel = "stylesheet";
-    l.href = "https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Montserrat:wght@400;500;600;700&display=swap";
-    document.head.appendChild(l);
-  }
-  function printCert() {
-    pageStyle("certificate");
-    var go = function () { (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { Cert.fit(); window.print(); }); };
-    if (location.hash !== "#certificate") { location.hash = "#certificate"; setTimeout(go, 400); } else go();
-  }
-  function copyText(text, btn) {
-    var done = function () { var t = btn.textContent; btn.textContent = "Copied"; setTimeout(function () { btn.textContent = t; }, 1500); };
-    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
-    else { fallbackCopy(text); done(); }
-  }
-  function fallbackCopy(text) {
-    var ta = document.createElement("textarea");
-    ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
-    document.body.appendChild(ta); ta.select();
-    try { document.execCommand("copy"); } catch (e) { /* the text stays selectable on the page */ }
-    ta.remove();
-  }
-
-  /** @page for the output being printed: the report on A4 portrait with footers, the certificate edge to edge in its own orientation. */
-  function pageStyle(kind, orient) {
+  /** @page for the printed report: A4 portrait with footers. */
+  function pageStyle() {
     var m = data.meta, el = document.getElementById("page-style");
     if (!el) { el = document.createElement("style"); el.id = "page-style"; document.head.appendChild(el); }
-    document.body.classList.toggle("print-cert", kind === "certificate");
-    if (kind === "certificate") { el.textContent = "@page { size: A4 " + (orient || Cert.orientation(state.profile)) + "; margin: 0; }"; return; }
     var q = function (s) { return '"' + String(s).replace(/["\\]/g, "") + '"'; };
     el.textContent = "@page { size: A4; margin: 11mm 9mm 13mm; " +
       "@bottom-left { content: " + q((m.title || "") + " — Evaluation Report · " + m.label) + "; font: 7pt Arial, sans-serif; color: #555; } " +
@@ -741,8 +718,6 @@
       var li = t.closest("li"); if (li) li.className = valClass(t.value);
       var s = sheetByKey(current.split("/")[0]);
       if (s) refreshSheet(s, id); else { recompute(); route(); }
-    } else if (t.hasAttribute && t.hasAttribute("data-copy-orient")) {
-      Cert.setCopyOrientation(t.value); route();
     } else if (t.dataset.ropt) {
       reportOpts[t.dataset.ropt] = t.checked; route();
     } else if (t.id === "flt-show") {
@@ -778,7 +753,6 @@
     else if (t.dataset.profile) {
       if (t.value) state.profile[t.dataset.profile] = t.value; else delete state.profile[t.dataset.profile];
       save(); refreshProfile();
-      if (t.dataset.profile === "certificate_orientation" && current.split("/")[0] === "certificate") route();
     }
     else if (t.id === "flt-text") {
       filter.text = t.value;
@@ -814,18 +788,8 @@
       var name = (state.profile.system_name || "evaluation").replace(/[^A-Za-z0-9_-]+/g, "-");
       a.href = URL.createObjectURL(blob); a.download = name + "-" + new Date().toISOString().slice(0, 10) + ".json";
       document.body.appendChild(a); a.click(); a.remove();
-    } else if (t.id === "btn-print-cert" || t.id === "btn-print-cert-menu") {
-      printCert();
-    } else if (t.id === "btn-print-copy") {
-      printingCopy = true;
-      pageStyle("certificate", Cert.copyOrientation());
-      (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { Cert.fit(); window.print(); });
-    } else if (t.dataset && t.dataset.copy) {
-      var src = document.getElementById(t.dataset.copy); if (src) copyText(src.textContent, t);
-    } else if (t.dataset && t.dataset.copyText) {
-      copyText(t.dataset.copyText, t);
     } else if (t.id === "btn-print" || t.id === "btn-print-report") {
-      pageStyle("report");
+      pageStyle();
       if (location.hash !== "#report") { location.hash = "#report"; setTimeout(function () { window.print(); }, 400); }
       else window.print();
     } else if (t.id === "btn-reset") {
@@ -841,23 +805,11 @@
     }
   });
 
-  document.addEventListener("submit", function (e) {
-    if (e.target.id !== "verify-form") return;
-    e.preventDefault();
-    var no = $("#v-no").value.trim(), fp = $("#v-fp").value.replace(/[\s-]/g, "").toUpperCase();
-    if (no) location.hash = "#verify/" + encodeURIComponent(no) + "/" + fp;
-  });
-  // Ctrl+P on the certificate page prints the certificate layout, elsewhere the report layout;
-  // the Verify page's print button prints its register copy.
-  var printingCopy = false;
-  window.addEventListener("beforeprint", function () {
-    if (printingCopy) return;
-    pageStyle(current.split("/")[0] === "certificate" ? "certificate" : "report");
-  });
-  window.addEventListener("afterprint", function () { printingCopy = false; });
+  // Ctrl+P prints the report layout
+  window.addEventListener("beforeprint", function () { pageStyle(); });
 
   window.addEventListener("hashchange", route);
-  window.addEventListener("resize", function () { measureHeader(); Cert.fit(); if (window.innerWidth > PHONE) setNav(false); });
+  window.addEventListener("resize", function () { measureHeader(); if (window.innerWidth > PHONE) setNav(false); });
   // phones: tuck the search row and banner away while scrolling down; bring them back on the way up
   var lastY = 0, quietUntil = 0;
   function setMin(on) {
@@ -915,7 +867,6 @@
   Promise.all([getJSON("data.json"), getJSON("reference.json").catch(function () { return null; })]).then(function (res) {
     data = res[0];
     Ref.base(data);
-    Cert.init(data);
     if (res[1]) Ref.init(data, res[1]);
     restore();
     recompute();

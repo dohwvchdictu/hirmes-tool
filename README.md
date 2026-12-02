@@ -114,7 +114,6 @@ answers:
 | Save evaluation | Downloads the answers, notes and profile as a `.json` file. Save frequently. Save before you clear the browser or change to a different computer. |
 | Load evaluation… | Opens a saved `.json` file on any computer, so that you can continue. |
 | Print report | Prints the evaluation report. To make a PDF, use the print dialog of the browser. |
-| Print certificate | Prints the Certificate of Validation (proof of concept, see [step 6](#6-certificate-proof-of-concept)). |
 | Clear answers | Removes all data that this browser keeps for the evaluation. |
 
 The workbook is retired. ACHIEVE is the system of record for an evaluation. The pages of a release from
@@ -154,19 +153,12 @@ register entry shows the criteria that use it. Each section and each entry has i
 4. After the merge, the change is in *Draft · main*.
 5. The change summary of the next release candidate for the Project Workstreams shows the change.
 
-### 6. Certificate (proof of concept)
+### 6. Certificate
 
-*Output › Certificate* prints a Certificate of Validation from the System Profile and the results.
-The page shows a list of the missing items. Until all items are complete, the certificate prints
-as a SPECIMEN.
-
-The QR code of the certificate opens *Verify a certificate*. This page compares the number and the
-fingerprint with the register of issued certificates.
-
-This function is a proof of concept for discussion. It is not an official DOH certificate. See
+The certificate proof of concept is retired. ACHIEVE issues and verifies certificates. *Output › Verify a
+certificate* says where to verify a certificate number. The QR code of a printed proof-of-concept certificate
+opens this page. A version from before the retirement keeps its certificate pages. See
 [CONTRIBUTING.md](CONTRIBUTING.md#certificates).
-
-![Certificate page listing the open items](docs/images/site-certificate.png)
 
 ## About this repository
 
@@ -180,8 +172,6 @@ README is for maintainers and editors.
 criteria/            one YAML file for each criterion, in a folder for each sheet (L0, L1, L2A to L2D, L3, L4)
 criteria/sheets.yaml sheet titles, introductions and the display order of the criteria
 criteria/profile.yaml              sections, fields and choices of the System Profile form
-criteria/certificate.yaml          wording, signatories and logos of the Certificate of Validation (proof of concept)
-criteria/certificates-issued.yaml  register of issued certificates (the QR code verification uses it)
 criteria/retired-legacy.yaml  IDs retired before this repository existed (reserved)
 scoring.yaml         pass thresholds, level gating and the Project Workstreams approval record
 registers/           Technical Baseline (TB-), sources (SRC-), FHIR traceability (TR-), indicators (IND-),
@@ -189,9 +179,8 @@ registers/           Technical Baseline (TB-), sources (SRC-), FHIR traceability
 schema/              rules for each YAML file
 testdata/            rules that ACHIEVE uses to make the test data of each run (identifier ranges, Sections A to D)
 scripts/             check, build, publish and change-summary scripts (import_rev9.py: the one-time Rev 9 import, needs openpyxl)
-tool/                web scorecard (static page), certificate code (cert.js), letterhead images (img/)
-                     and landing page template
-tests/               scoring, publishing, certificate, test-data, automation and content-rule tests
+tool/                web scorecard (static page), letterhead images (img/) and landing page template
+tests/               scoring, publishing, web, test-data, automation and content-rule tests
 docs/                Technical Reference Guide (text, with tables from registers/, see docs/README.md)
                      and the one-time GitHub setup (maintainer-setup.md)
 .github/             workflows (check, publish, release) and issue templates (change request, certificate record)
@@ -239,7 +228,7 @@ python scripts/check.py --counts        # validate all files and print the Count
 python scripts/build_web.py             # writes site/
 python -m http.server -d site 8000      # open http://localhost:8000
 python tests/test_publish.py            # the publishing steps follow the ref
-python tests/test_certificate.py        # certificate fingerprints and QR codes (needs Node.js; pip install qrcode for the full QR check)
+python tests/test_web.py                # the Verify page points to ACHIEVE (needs Node.js)
 python tests/test_scoring.py            # scoring.js gives the recorded results of tests/scenarios.yaml (needs Node.js)
 python scripts/change_summary.py        # changes in the criteria since the previous tag
 ```

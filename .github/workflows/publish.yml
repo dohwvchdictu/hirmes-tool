@@ -52,6 +52,7 @@ jobs:
       - name: Build and publish
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          ACHIEVE_VERIFY_URL: ${{ vars.ACHIEVE_VERIFY_URL }}
           EVENT: ${{ github.event_name }}
           INPUT_REF: ${{ github.event.inputs.ref }}
           DELETED_REF: ${{ github.event.ref }}

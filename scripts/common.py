@@ -22,8 +22,6 @@ LEGACY_RETIRED_FILE = CRITERIA_DIR / "retired-legacy.yaml"
 SCORING_FILE = ROOT / "scoring.yaml"
 REGISTERS_DIR = ROOT / "registers"
 TESTDATA_DIR = ROOT / "testdata"
-CERTIFICATE_FILE = CRITERIA_DIR / "certificate.yaml"
-ISSUED_FILE = CRITERIA_DIR / "certificates-issued.yaml"
 
 TITLE = "Healthcare Interoperability Readiness Matrix for EMR Systems"
 OWNER = "Department of Health – Western Visayas Center for Health Development"
@@ -42,6 +40,12 @@ def now_stamp() -> dict:
     now = _dt.datetime.now(_dt.timezone.utc).replace(microsecond=0)
     return {"built": now.astimezone(PHT).strftime("%Y-%m-%d %H:%M PHT"), "built_iso": now.isoformat()}
 
+
+# Address of the ACHIEVE page that verifies a certificate, without the certificate number (for example
+# https://<host>/verify). The Verify page of the web scorecard points to it, because the QR code of a printed
+# proof-of-concept certificate opens that page. Empty until ACHIEVE has its public address: set it here, or in
+# the environment (the publishing workflow passes the repository variable of the same name).
+ACHIEVE_VERIFY_URL = os.environ.get("ACHIEVE_VERIFY_URL", "")
 
 CREDIT = f"Healthcare Interoperability Readiness Matrix for EMR Systems, {OWNER}, licensed under {CONTENT_LICENSE}"
 
@@ -70,35 +74,6 @@ def dump_yaml(data, path: Path | None = None) -> str:
 def load_yaml(path: Path):
     with open(path, encoding="utf-8") as fh:
         return yaml.safe_load(fh)
-
-
-# --------------------------------------------------------------------------- certificates
-# Details covered by a certificate's fingerprint, in order. Keep in step with FIELDS in tool/cert.js:
-# changing the list or the order changes every fingerprint.
-CERT_FIELDS = ("number", "issued", "expires", "vendor", "category", "product", "version", "ph_core", "pheref",
-               "level", "criteria", "signatory", "signatory_name")
-# Sheets of Levels 2-4 whose results are printed and recorded. A register entry with `results` has a
-# version-2 fingerprint that covers them and `fhir_release` too. Keep in step with RESULT_KEYS in tool/cert.js.
-RESULT_KEYS = ("L2A", "L2B", "L2C", "L2D", "L3", "L4")
-
-
-def certificate_fingerprint(entry: dict) -> str:
-    """First 16 hex digits (uppercase) of SHA-256 over the certificate's details (and its Level 2-4
-    results, when recorded), as tool/cert.js computes it."""
-    import hashlib
-    import unicodedata
-
-    def norm(v) -> str:
-        return " ".join(unicodedata.normalize("NFC", "" if v is None else str(v)).split())
-
-    lines = [f"{k}={norm(entry.get(k))}" for k in CERT_FIELDS]
-    results = entry.get("results")
-    if results:
-        text = "HIE-CERT-2\n" + "\n".join(lines + [f"fhir_release={norm(entry.get('fhir_release'))}"]
-                                            + [f"results.{k}={norm(results.get(k))}" for k in RESULT_KEYS])
-    else:
-        text = "HIE-CERT-1\n" + "\n".join(lines)
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16].upper()
 
 
 # --------------------------------------------------------------------------- data
