@@ -314,10 +314,16 @@ def test_register_citing_missing_td_is_error():       # registers/traceability.y
     assert not errs, errs
 
 
-# ---- Clinical scenarios: the vascular chain and its variants
-CHAIN = ["TD-A03", "TD-A04", "TD-A05", "TD-A06"]    # primary care -> district -> provincial -> apex -> back-referral
-FOLLOW_UP = "TD-A07"
+# ---- Clinical scenarios: three arcs of one story, and the variants
+# The registrant acts only as its own facility. Its facility data come from its own system (the header of testdata/A.yaml).
+ARCS = {                               # the referrals of each arc, in order. The registrant is the first facility in arc 1.
+    1: ["TD-A03", "TD-A04", "TD-A05", "TD-A06"],   # home facility: send hop 1, hops 2 and 3 seeded, receive the back-referral
+    2: ["TD-A13", "TD-A15"],                       # middle hospital: receive hop 1, send hop 2 onward
+    3: ["TD-A16", "TD-A17", "TD-A18", "TD-A20"],   # apex hospital: hops 1 and 2 seeded, receive hop 3, send the back-referral
+}
+UPDATES = {"TD-A07": "TD-A06", "TD-A14": "TD-A13", "TD-A19": "TD-A18", "TD-A21": "TD-A08", "TD-A22": "TD-A10"}   # update -> the referral whose Task it changes
 VARIANTS = {"TD-A08": "TS2-11", "TD-A09": "L3-05", "TD-A10": "L4-11", "TD-A11": "TS1-16", "TD-A12": "TS0-07"}
+STORY = [s for arc in ARCS.values() for s in arc] + list(UPDATES) + list(VARIANTS)
 WORKFLOW_CS = "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow"
 # Code systems of FHIR 4.0.1 (hl7.fhir.r4.core, hl7.terminology.r4 7.1.0) and the PHeReF workflow code system (ERefWorkflowCS at
 # da85c90). ig/index.json lists value sets by URL only, so the codes of these systems are written here.
@@ -354,55 +360,118 @@ def all_fields():
     return out
 
 
-def test_each_hop_links_to_the_previous_one():
+def test_the_registrant_sends_only_as_its_own_facility():
+    for sid, s in a_scenarios().items():
+        if s["awaits"] == "send":
+            referring = s["fields"].get("facility.referring")
+            assert referring is None, f"{sid}: the registrant sends as its own facility, so it has no facility.referring"
+            assert not any(f["element"] == "Task.requester" for f in s["fields"].values()), sid
+            assert not any("registry" in f["gen"] and f["element"] in ("Task.requester", "Encounter.serviceProvider")
+                           for f in s["fields"].values()), sid
+
+
+def test_a_hop_between_two_counterparts_is_seeded():
+    td = load_testdata()
+    assert td["identifiers"]["referral"]["sender_assigned"] is True
+    seeded = {sid: s for sid, s in a_scenarios().items() if s["awaits"] == "none"}
+    assert set(seeded) == {"TD-A04", "TD-A05", "TD-A16", "TD-A17"}, sorted(seeded)
+    for sid, s in seeded.items():
+        f = s["fields"]
+        assert f["referral.identifier"]["gen"] == {"identifier": {"kind": "referral"}}, sid
+        assert f["task.identifier"]["gen"] == {"identifier": {"kind": "referral"}}, sid
+        assert f["facility.referring"]["gen"].get("same") or "registry" in f["facility.referring"]["gen"], sid
+        assert "referral.performer" in f, sid       # both facilities are counterparts
+    for sid, s in a_scenarios().items():            # a referral that the registrant gets comes from a counterpart
+        if s["awaits"] == "receive":
+            assert "registry" in s["fields"]["facility.referring"]["gen"] or "same" in s["fields"]["facility.referring"]["gen"], sid
+            assert "referral.performer" not in s["fields"], f"{sid}: the receiver is the registrant, whose facility comes from its own system"
+
+
+def test_in_each_arc_the_links_form_one_chain():
     a = a_scenarios()
-    assert "referral.based_on" not in a[CHAIN[0]]["fields"]
-    for prev, cur in zip(CHAIN, CHAIN[1:]):
-        f = a[cur]["fields"]
-        assert f["referral.based_on"]["element"] == "ServiceRequest.basedOn", cur
-        assert f["referral.based_on"]["gen"] == {"same": f"{prev}:referral.identifier"}, cur
-        assert f["task.part_of"]["element"] == "Task.partOf", cur
-        assert f["task.part_of"]["gen"] == {"same": f"{prev}:task.identifier"}, cur
-        assert f["facility.referring"]["gen"] == {"same": f"{prev}:referral.performer"}, cur   # it leaves from the facility that the previous hop addressed
-    assert a[FOLLOW_UP]["fields"]["encounter.based_on"]["gen"] == {"same": f"{CHAIN[-1]}:referral.identifier"}
+    for n, arc in ARCS.items():
+        assert "referral.based_on" not in a[arc[0]]["fields"], arc[0]
+        for prev, cur in zip(arc, arc[1:]):
+            f = a[cur]["fields"]
+            assert f["referral.based_on"]["element"] == "ServiceRequest.basedOn", (n, cur)
+            assert f["referral.based_on"]["gen"] == {"same": f"{prev}:referral.identifier"}, (n, cur)
+            assert f["task.part_of"]["element"] == "Task.partOf", (n, cur)
+            assert f["task.part_of"]["gen"] == {"same": f"{prev}:task.identifier"}, (n, cur)
+            if "facility.referring" in f:           # a hop leaves from the facility that the previous hop addressed
+                assert f["facility.referring"]["gen"] == {"same": f"{prev}:referral.performer"}, (n, cur)
+    for upd, target in UPDATES.items():             # an update, and the follow-up visit, point to the referral they belong to
+        key = "encounter.based_on" if upd == "TD-A07" else "task.identifier"
+        want = f"{target}:referral.identifier" if upd == "TD-A07" else f"{target}:task.identifier"
+        assert a[upd]["fields"][key]["gen"] == {"same": want}, upd
 
 
-def test_back_referral_addresses_the_first_facility():
+def test_the_back_referral_addresses_the_first_facility_of_the_arc():
     a = a_scenarios()
-    assert a[CHAIN[0]]["fields"]["facility.referring"]["element"] == "Task.requester"
-    back = a[CHAIN[-1]]["fields"]
-    assert back["referral.performer"]["gen"] == {"same": f"{CHAIN[0]}:facility.referring"}
-    for key in ("backref.final_diagnosis", "treatment.procedure", "backref.follow_up"):   # TS4-02
-        assert key in back, key
-    assert a[FOLLOW_UP]["fields"]["facility.visit"]["gen"] == {"same": f"{CHAIN[0]}:facility.referring"}   # the visit is at the first facility
+    for n in (1, 3):                                # arcs with a back-referral
+        back = a[ARCS[n][-1]]["fields"]
+        for key in ("backref.final_diagnosis", "treatment.procedure", "treatment.note", "backref.follow_up"):   # TS4-02
+            assert key in back, (n, key)
+        first = a[ARCS[n][0]]["fields"]
+        if n == 1:                                  # the registrant is the first facility: it gets the back-referral
+            assert "facility.referring" not in first and "referral.performer" not in back
+            assert a[ARCS[n][-1]]["awaits"] == "receive"
+        else:                                       # the first facility is a counterpart: the registrant addresses it
+            assert back["referral.performer"]["gen"] == {"same": f"{ARCS[n][0]}:facility.referring"}
+            assert first["facility.referring"]["gen"].get("registry"), "the first facility is an NHFR test facility"
+            assert a[ARCS[n][-1]]["awaits"] == "send"
+    assert "backref.final_diagnosis" not in a[ARCS[2][-1]]["fields"]      # arc 2 has no back-referral
 
 
-def test_every_hop_tells_the_clinical_story():
+def test_every_registrant_action_is_covered():
     a = a_scenarios()
-    need = ["referral.identifier", "task.identifier", "referral.authored", "referral.reason", "complaint.text", "impression.code",
-            "encounter.start", "encounter.end", "vitals.bp_systolic", "vitals.heart_rate", "treatment.procedure", "signature.recorded"]
-    for sid in CHAIN:
-        f = a[sid]["fields"]
-        assert all(k in f for k in need), (sid, [k for k in need if k not in f])
-        steps = ("task.status_requested", "task.status_received", "task.status_accepted", "task.status_completed")
-        assert [f[k]["gen"]["const"]["code"] for k in steps] == ["requested", "received", "accepted", "completed"], sid
-        assert "task.output_type" in f and "task.output_text" in f, sid
-        assert {"before": ["task.received_at", "task.accepted_at"]} in a[sid]["invariants"], sid
-    assert "lab.report_form" in a[CHAIN[0]]["fields"] and "lab.report_form" not in a[CHAIN[1]]["fields"]   # only hop 1 has the lab PDF
+    def has(awaits, key=None, absent=None):
+        return [sid for sid, s in a.items() if s["awaits"] == awaits and (key is None or key in s["fields"]) and (absent is None or absent not in s["fields"])]
+    assert has("send", absent="referral.based_on"), "send the first referral"
+    assert has("receive", absent="referral.based_on"), "receive a referral"
+    assert has("send", key="referral.based_on", absent="backref.final_diagnosis"), "send an onward referral that links to the previous one"
+    assert has("send", key="backref.final_diagnosis"), "send the back-referral"
+    assert has("receive", key="backref.final_diagnosis"), "receive the back-referral"
+    assert has("update"), "change the status of a Task"
+    assert set(UPDATES) <= set(has("update")), "an update scenario awaits update"
+
+
+def test_every_arc_tells_the_clinical_story():
+    a = a_scenarios()
+    for n, arc in ARCS.items():
+        fields = {}
+        for sid in arc:
+            fields.update(a[sid]["fields"])
+        for sid in arc:
+            f = a[sid]["fields"]
+            need = ["referral.authored", "referral.reason", "complaint.text", "impression.code", "encounter.start", "encounter.end",
+                    "vitals.bp_systolic", "vitals.heart_rate", "treatment.procedure", "signature.recorded"]
+            assert all(k in f for k in need), (sid, [k for k in need if k not in f])
+        statuses = {k: v["gen"]["const"]["code"] for sid in list(arc) + [u for u, t in UPDATES.items() if t in arc]
+                    for k, v in a[sid]["fields"].items() if k.startswith("task.status_")}
+        assert {"requested", "received", "accepted", "completed"} <= set(statuses.values()), (n, statuses)
+        outputs = [sid for sid in list(arc) + [u for u, t in UPDATES.items() if t in arc] if "task.output_text" in a[sid]["fields"]]
+        assert outputs, n
+    assert "lab.report_form" in a["TD-A03"]["fields"] and sum("lab.report_form" in s["fields"] for s in a.values()) == 1   # one lab PDF, in hop 1 of arc 1
+    patients = [a[arc[0]]["fields"]["patient.philsys"]["gen"] for arc in ARCS.values()]
+    assert all("identifier" in g for g in patients) and len(patients) == 3      # each arc has its own patient
 
 
 def test_variants_are_tied_to_their_criteria():
     a = a_scenarios()
     for sid, crit in VARIANTS.items():
         assert any(x == crit or x.startswith(crit + ".") for x in a[sid]["exercises"]), (sid, crit)
+    assert a["TD-A08"]["awaits"] == "receive" and a["TD-A21"]["awaits"] == "update"     # the registrant gets it, then rejects it
+    assert a["TD-A09"]["awaits"] == "send" and a["TD-A10"]["awaits"] == "send" and a["TD-A22"]["awaits"] == "update"
     assert a["TD-A11"]["fields"]["patient.philsys"]["gen"] == {"same": "TD-A03:patient.philsys"}      # a returning patient is the same Patient
     assert a["TD-A12"]["fields"]["identity.event"]["gen"]["const"]["code"] == "verify"                # a recorded event, no live service
+    for sid in VARIANTS:
+        assert "facility.referring" not in a[sid]["fields"] or a[sid]["awaits"] != "send", sid
 
 
 def test_every_resource_declares_its_profile():
     index = check.testdata_context()["index"]
     profiles = {u: p["type"] for ig in index.values() for u, p in ig["profiles"].items()}
-    for sid in list(CHAIN) + [FOLLOW_UP] + list(VARIANTS):
+    for sid in STORY:
         fields = a_scenarios()[sid]["fields"]
         metas = {k: f for k, f in fields.items() if f["element"].endswith(".meta")}
         assert metas, sid
@@ -462,18 +531,27 @@ def test_no_identifier_outside_its_range():
 
 def test_the_patient_and_the_clock_are_rules_not_values():
     for unit, key, f in all_fields():
-        if unit in CHAIN or unit == FOLLOW_UP or unit in VARIANTS:
+        if unit in STORY:
             varies = key.split(".")[0] in ("patient", "vitals") and not key.endswith(("_code", ".category"))
             if varies or key.endswith(("_at", ".authored", ".start", ".end")):
                 assert "const" not in f["gen"], (unit, key)
 
 
-def test_section_b_takes_four_rows_from_the_chain_and_has_no_trivial_count():
-    b = load_testdata()["sections"]["B"]
-    assert len(b["rows"]) == 10
-    chain_rows = [r for r in b["rows"] if r["id"] in ("TD-B01", "TD-B02", "TD-B03", "TD-B04")]
-    assert [r["plan"]["morbidity"] for r in chain_rows] == ["DM2_CIRC", "PAD", "PAD", "ATHERO"]
-    assert all(r["plan"]["sex"] == "male" and r["plan"]["age_group"] == "20-59" for r in chain_rows)
+ROW_FROM = {"TD-B01": "TD-A03", "TD-B02": "TD-A06", "TD-B03": "TD-A13", "TD-B04": "TD-A15", "TD-B05": "TD-A18", "TD-B06": "TD-A20",
+            "TD-B07": "TD-A08", "TD-B08": "TD-A09", "TD-B09": "TD-A11", "TD-B10": "TD-A12"}
+
+
+def test_section_b_counts_only_what_the_registrant_sends_or_gets():
+    b, a = load_testdata()["sections"]["B"], a_scenarios()
+    assert len(b["rows"]) == 10 and {r["id"] for r in b["rows"]} == set(ROW_FROM)
+    for row in b["rows"]:
+        awaits = a[ROW_FROM[row["id"]]]["awaits"]
+        assert {"send": "outgoing", "receive": "incoming"}[awaits] == row["plan"]["direction"], row["id"]   # outgoing = send, incoming = receive
+    chain = [r for r in b["rows"] if r["id"] in ("TD-B01", "TD-B02", "TD-B03", "TD-B04", "TD-B05", "TD-B06")]
+    assert [r["plan"]["direction"] for r in chain] == ["outgoing", "incoming", "incoming", "outgoing", "incoming", "outgoing"]
+    assert [r["plan"]["morbidity"] for r in b["rows"][:6]] == ["DM2_CIRC", "ATHERO", "DM2_CIRC", "PAD", "PAD", "PAD"]
+    counts = next(e for e in b["expected"] if e["key"] == "by_direction")["value"]
+    assert counts == {"outgoing": 6, "incoming": 4}
     for e in b["expected"]:
         if e["measure"] == "count" and e["key"] != "total_linelist":   # the total is the number of rows (L3-03)
             assert e["value"] not in (0, 10), e["key"]   # every count tells a right system from a wrong one

@@ -3,15 +3,28 @@
 # The registrant's own facility data (TR-001 to TR-005), the care navigator (TR-011) and the mode of transport
 # (TR-044) have no field yet: they come from the registrant's own system.
 #
-# TD-A03 to TD-A12 follow a clinical story, so that the validator judges real use. The arc is fixed. The patient, the
+# The registrant acts only as its own facility. Its facility data come from its own system, so a scenario that the registrant
+# sends has no facility.referring field, and a scenario that the registrant receives has no referral.performer field. A hop
+# between two counterpart facilities is seeded by ACHIEVE (awaits: none) and has referral and Task identifiers of the kind
+# `referral` (sender_assigned in identifiers.yaml). A hop that the registrant sends has the item tag as its identifier: the
+# registrant types the tag in the chief complaint (TR-030), and a link to that hop resolves by the tag.
+# awaits: send is what the registrant sends. receive is what it gets. update is a Task status change that the registrant makes.
+#
+# TD-A03 to TD-A22 follow a clinical story, so that the validator judges real use. The arc is fixed. The patient, the
 # municipality (PSGC), the facilities (NHFR test set), the vital values, the dates and the times change with the run seed.
-# The vascular chain (TD-A03 to TD-A07): an adult with type 2 diabetes and a foot ulcer. Primary care sends the patient to the
-# district hospital, then to the provincial hospital (ankle-brachial index), then to the apex hospital (arterial duplex). The
-# apex hospital sends a back-referral to the first facility, and the patient has a follow-up visit there. The registrant's test
-# facility sends each hop in turn, because a registrant has one test facility. The facility fields name the facilities of the story.
-# Each hop links to the previous one with ServiceRequest.basedOn and Task.partOf (the elements of the Level 2D introduction).
-# A `same` value of a referral or Task identifier is the business identifier of that referral or Task.
-# TD-A08 to TD-A12 are variants: declined, redirected, cancelled, a returning patient, a recorded identity check.
+# The story: an adult with type 2 diabetes and a foot ulcer. Primary care sends the patient to the district hospital, then to
+# the provincial hospital (ankle-brachial index), then to the apex hospital (arterial duplex). The apex hospital sends a
+# back-referral to the first facility, and the patient has a follow-up visit there. Each arc puts the registrant at one place
+# of the chain, and each arc has its own patient. Each hop links to the previous one with ServiceRequest.basedOn and Task.partOf
+# (the elements of the Level 2D introduction). A `same` value of a referral or Task identifier is that business identifier.
+#   Arc 1, home facility (the registrant is the primary care facility): TD-A03 send hop 1, TD-A04 and TD-A05 seeded hops 2 and 3,
+#     TD-A06 receive the back-referral, TD-A07 update: the follow-up visit completes the Task of the back-referral.
+#   Arc 2, middle hospital (the registrant is the district hospital): TD-A13 receive hop 1, TD-A14 update: accept it, TD-A15 send
+#     hop 2 onward.
+#   Arc 3, apex hospital (the registrant is the apex hospital): TD-A16 and TD-A17 seeded hops 1 and 2, TD-A18 receive hop 3,
+#     TD-A19 update: complete it, TD-A20 send the back-referral to the first facility of the arc.
+# TD-A08 to TD-A12 are variants (declined, redirected, cancelled, a returning patient, a recorded identity check). TD-A21 and
+# TD-A22 are the updates of TD-A08 (reject) and TD-A10 (cancel).
 # A resource declares its profile in a profile.<resource> field (the meta element). The text of a chief complaint (TR-030) has
 # random words and the item tag; the story is in the history note, the working impression, the vital signs and the treatment.
 section: A
@@ -182,8 +195,8 @@ scenarios:
   - {distinct: [complaint.text]}
 - id: TD-A03
   status: active
-  purpose: Vascular chain, hop 1. The primary care facility sends an adult with type 2 diabetes and a foot ulcer to the district hospital for further assessment. This hop also carries the lab-result PDF.
-  exercises: ["TS0-07", "TS1-02", "TS1-03", "TS1-04", "TS1-06", "TS1-07", "TS1-08", "TS1-09", "TS1-12", "TS1-T.04", "TS2-11"]
+  purpose: Arc 1 (the registrant is the primary care facility), hop 1. The registrant sends an adult with type 2 diabetes and a foot ulcer to the district hospital for further assessment. This hop has the lab-result PDF. A counterpart facility is the receiving side.
+  exercises: ["TS0-07", "TS1-02", "TS1-03", "TS1-04", "TS1-06", "TS1-07", "TS1-08", "TS1-09", "TS1-12"]
   repeat: 1
   awaits: send
   fields:
@@ -212,13 +225,12 @@ scenarios:
     practitioner.family: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "family"}}}
     practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
     referral.requester: {"element": "ServiceRequest.requester", "trace": "TR-012", "gen": {"registry": {"name": "nhwr"}}}
-    facility.referring: {"element": "Task.requester", "trace": "TR-040", "gen": {"registry": {"name": "nhfr", "where": {"ownership": "government", "capability": "rhu", "sandbox": true}}}}
     referral.performer: {"element": "ServiceRequest.performer", "trace": "TR-028", "gen": {"registry": {"name": "nhfr", "where": {"ownership": "government", "capability": "level1", "sandbox": true}}}}
-    referral.identifier: {"element": "ServiceRequest.identifier", "gen": {"identifier": {"kind": "referral"}}}
-    referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P22D", "-P21D"]}}}
+    referral.identifier: {"element": "ServiceRequest.identifier", "gen": {"identifier": {"kind": "tag"}}}
     referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
     referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
     referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["11429006"]}}}
+    referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P22D", "-P21D"]}}}
     encounter.status: {"element": "Encounter.status", "trace": "TR-042", "gen": {"const": {"system": "http://hl7.org/fhir/encounter-status", "code": "finished"}}}
     encounter.class: {"element": "Encounter.class", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "AMB", "display": "ambulatory"}}}
     encounter.start: {"element": "Encounter.period", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P23D", "-P22D"]}}}
@@ -246,7 +258,7 @@ scenarios:
     treatment.procedure: {"element": "Procedure.code", "gen": {"const": {"system": "http://snomed.info/sct", "code": "225358003", "display": "Wound care"}}}
     treatment.note: {"element": "Procedure.note", "gen": {"const": "The wound was cleaned and dressed. The patient was told to keep weight off the foot and to check both feet each day."}}
     treatment.performed: {"element": "Procedure.performed[x]", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P23D", "-P22D"]}}}
-    task.identifier: {"element": "Task.identifier", "gen": {"identifier": {"kind": "referral"}}}
+    task.identifier: {"element": "Task.identifier", "gen": {"same": "referral.identifier"}}
     task.status_requested: {"element": "Task.status", "trace": "TR-038", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "requested"}}}
     task.authored: {"element": "Task.authoredOn", "trace": "TR-041", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P22D", "-P21D"]}}}
     task.status_received: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "received"}}}
@@ -270,10 +282,10 @@ scenarios:
   - {"before": ["task.accepted_at", "task.completed_at"]}
 - id: TD-A04
   status: active
-  purpose: Vascular chain, hop 2. The district hospital sends the same patient to the provincial hospital for an ankle-brachial index. The referral links to hop 1.
-  exercises: ["TS1-T.04", "TS4-03", "TS2-11", "TS2-13"]
+  purpose: Arc 1, hop 2. ACHIEVE seeds the referral of the district hospital to the provincial hospital (ankle-brachial index). The registrant is not a party. The referral links to hop 1.
+  exercises: ["TS4-03"]
   repeat: 1
-  awaits: send
+  awaits: none
   fields:
     profile.service_request: {"element": "ServiceRequest.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-service-request"}}
     profile.task: {"element": "Task.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task"}}
@@ -294,10 +306,10 @@ scenarios:
     facility.referring: {"element": "Task.requester", "trace": "TR-040", "gen": {"same": "TD-A03:referral.performer"}}
     referral.performer: {"element": "ServiceRequest.performer", "trace": "TR-028", "gen": {"registry": {"name": "nhfr", "where": {"ownership": "government", "capability": "level2", "sandbox": true}}}}
     referral.identifier: {"element": "ServiceRequest.identifier", "gen": {"identifier": {"kind": "referral"}}}
-    referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P17D", "-P16D"]}}}
     referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
     referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
     referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["165197003"]}}}
+    referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P17D", "-P16D"]}}}
     referral.based_on: {"element": "ServiceRequest.basedOn", "trace": "TR-049", "gen": {"same": "TD-A03:referral.identifier"}}
     task.part_of: {"element": "Task.partOf", "gen": {"same": "TD-A03:task.identifier"}}
     encounter.status: {"element": "Encounter.status", "trace": "TR-042", "gen": {"const": {"system": "http://hl7.org/fhir/encounter-status", "code": "finished"}}}
@@ -349,10 +361,10 @@ scenarios:
   - {"before": ["task.accepted_at", "task.completed_at"]}
 - id: TD-A05
   status: active
-  purpose: Vascular chain, hop 3. The provincial hospital sends the same patient to the apex hospital for an arterial duplex study. The referral links to hop 2.
-  exercises: ["TS1-T.04", "TS4-03", "TS2-11", "TS2-13"]
+  purpose: Arc 1, hop 3. ACHIEVE seeds the referral of the provincial hospital to the apex hospital (arterial duplex). The registrant is not a party. The referral links to hop 2.
+  exercises: ["TS4-03"]
   repeat: 1
-  awaits: send
+  awaits: none
   fields:
     profile.service_request: {"element": "ServiceRequest.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-service-request"}}
     profile.task: {"element": "Task.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task"}}
@@ -373,10 +385,10 @@ scenarios:
     facility.referring: {"element": "Task.requester", "trace": "TR-040", "gen": {"same": "TD-A04:referral.performer"}}
     referral.performer: {"element": "ServiceRequest.performer", "trace": "TR-028", "gen": {"registry": {"name": "nhfr", "where": {"ownership": "government", "capability": "level3", "sandbox": true}}}}
     referral.identifier: {"element": "ServiceRequest.identifier", "gen": {"identifier": {"kind": "referral"}}}
-    referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P12D", "-P11D"]}}}
     referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
     referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
     referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["165197003"]}}}
+    referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P12D", "-P11D"]}}}
     referral.based_on: {"element": "ServiceRequest.basedOn", "trace": "TR-049", "gen": {"same": "TD-A04:referral.identifier"}}
     task.part_of: {"element": "Task.partOf", "gen": {"same": "TD-A04:task.identifier"}}
     encounter.status: {"element": "Encounter.status", "trace": "TR-042", "gen": {"const": {"system": "http://hl7.org/fhir/encounter-status", "code": "finished"}}}
@@ -428,10 +440,10 @@ scenarios:
   - {"before": ["task.accepted_at", "task.completed_at"]}
 - id: TD-A06
   status: active
-  purpose: Vascular chain, hop 4. The apex hospital sends a back-referral to the first facility (the primary care facility of hop 1). It states the final diagnosis, the treatment given and the follow-up instructions. It links to the referral it answers, hop 3.
-  exercises: ["TS4-01", "TS4-02", "TS4-03", "TS2-11"]
+  purpose: Arc 1, hop 4. The back-referral of the apex hospital arrives at the registrant, the first facility of the arc. It states the final diagnosis, the treatment given and the follow-up instructions. It links to hop 3, the referral that it answers.
+  exercises: ["TS4-01", "TS4-02", "TS4-03", "TS2-02", "TS2-04"]
   repeat: 1
-  awaits: send
+  awaits: receive
   fields:
     profile.service_request: {"element": "ServiceRequest.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-service-request"}}
     profile.task: {"element": "Task.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task"}}
@@ -450,12 +462,11 @@ scenarios:
     practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
     referral.requester: {"element": "ServiceRequest.requester", "trace": "TR-012", "gen": {"registry": {"name": "nhwr"}}}
     facility.referring: {"element": "Task.requester", "trace": "TR-040", "gen": {"same": "TD-A05:referral.performer"}}
-    referral.performer: {"element": "ServiceRequest.performer", "trace": "TR-028", "gen": {"same": "TD-A03:facility.referring"}}
     referral.identifier: {"element": "ServiceRequest.identifier", "gen": {"identifier": {"kind": "referral"}}}
-    referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P7D", "-P6D"]}}}
     referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
     referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
     referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["3457005"]}}}
+    referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P7D", "-P6D"]}}}
     referral.based_on: {"element": "ServiceRequest.basedOn", "trace": "TR-049", "gen": {"same": "TD-A05:referral.identifier"}}
     task.part_of: {"element": "Task.partOf", "gen": {"same": "TD-A05:task.identifier"}}
     encounter.status: {"element": "Encounter.status", "trace": "TR-042", "gen": {"const": {"system": "http://hl7.org/fhir/encounter-status", "code": "finished"}}}
@@ -488,14 +499,6 @@ scenarios:
     task.identifier: {"element": "Task.identifier", "gen": {"identifier": {"kind": "referral"}}}
     task.status_requested: {"element": "Task.status", "trace": "TR-038", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "requested"}}}
     task.authored: {"element": "Task.authoredOn", "trace": "TR-041", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P7D", "-P6D"]}}}
-    task.status_received: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "received"}}}
-    task.received_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P6D", "-P5D"]}}}
-    task.status_accepted: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "accepted"}}}
-    task.accepted_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P5D", "-P4D"]}}}
-    task.status_completed: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "completed"}}}
-    task.completed_at: {"element": "Task.executionPeriod", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P4D", "-P3D"]}}}
-    task.output_type: {"element": "Task.output.type", "gen": {"const": {"system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow", "code": "consultation-summary", "display": "Consultation summary"}}}
-    task.output_text: {"element": "Task.output.value[x]", "gen": {"const": "Duplex study done. Diagnosis and care plan are in this referral. Primary care continues the care."}}
     signature.recorded: {"element": "Provenance.recorded", "trace": "TR-037", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P7D", "-P6D"]}}}
     backref.final_diagnosis: {"element": "Condition.code", "trace": "TR-031", "gen": {"const": {"system": "http://hl7.org/fhir/sid/icd-10", "code": "E11.5", "display": "Type 2 diabetes mellitus with peripheral circulatory complications"}}}
     backref.follow_up: {"element": "ServiceRequest.note", "gen": {"const": "Dress the wound twice a week. Check both feet at each visit. Keep weight off the left foot. Return to the primary care facility in one week. Send the patient back to the apex hospital if the wound gets worse."}}
@@ -503,16 +506,14 @@ scenarios:
   - {"before": ["encounter.start", "encounter.end"]}
   - {"before": ["encounter.end", "referral.authored"]}
   - {"before": ["referral.authored", "signature.recorded"]}
-  - {"before": ["referral.authored", "task.received_at"]}
-  - {"before": ["task.received_at", "task.accepted_at"]}
-  - {"before": ["task.accepted_at", "task.completed_at"]}
 - id: TD-A07
   status: active
-  purpose: Vascular chain, follow-up visit. The patient returns to the first facility after the back-referral. The visit links to the back-referral (TD-A06).
-  exercises: ["TS4-01", "TS4-02", "TS1-16"]
+  purpose: Arc 1, follow-up visit. The registrant sees the patient again, and the visit completes the Task of the back-referral (TD-A06). The registrant changes the Task from received to accepted to completed.
+  exercises: ["TS2-11.1", "TS2-11.2", "TS2-11.4", "TS2-13"]
   repeat: 1
-  awaits: send
+  awaits: update
   fields:
+    profile.task: {"element": "Task.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task"}}
     profile.encounter: {"element": "Encounter.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-encounter"}}
     profile.observation: {"element": "Observation.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-observation"}}
     profile.condition: {"element": "Condition.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-condition"}}
@@ -526,7 +527,6 @@ scenarios:
     practitioner.given: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "given"}}}
     practitioner.family: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "family"}}}
     practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
-    facility.visit: {"element": "Encounter.serviceProvider", "gen": {"same": "TD-A03:facility.referring"}}
     encounter.based_on: {"element": "Encounter.basedOn", "gen": {"same": "TD-A06:referral.identifier"}}
     encounter.status: {"element": "Encounter.status", "trace": "TR-042", "gen": {"const": {"system": "http://hl7.org/fhir/encounter-status", "code": "finished"}}}
     encounter.class: {"element": "Encounter.class", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "AMB", "display": "ambulatory"}}}
@@ -556,13 +556,24 @@ scenarios:
     treatment.note: {"element": "Procedure.note", "gen": {"const": "The wound was cleaned and dressed. The foot care plan was repeated to the patient."}}
     treatment.performed: {"element": "Procedure.performed[x]", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P3D", "-P2D"]}}}
     signature.recorded: {"element": "Provenance.recorded", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P3D", "-P2D"]}}}
+    task.identifier: {"element": "Task.identifier", "gen": {"same": "TD-A06:task.identifier"}}
+    task.status_received: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "received"}}}
+    task.received_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P6D", "-P5D"]}}}
+    task.status_accepted: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "accepted"}}}
+    task.accepted_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P5D", "-P4D"]}}}
+    task.status_completed: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "completed"}}}
+    task.completed_at: {"element": "Task.executionPeriod", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P3D", "-P2D"]}}}
+    task.output_type: {"element": "Task.output.type", "gen": {"const": {"system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow", "code": "consultation-summary", "display": "Consultation summary"}}}
+    task.output_text: {"element": "Task.output.value[x]", "gen": {"const": "The follow-up visit is done. The wound is smaller. Primary care continues the foot care plan."}}
   invariants:
   - {"before": ["encounter.start", "encounter.end"]}
   - {"before": ["encounter.end", "signature.recorded"]}
+  - {"before": ["task.received_at", "task.accepted_at"]}
+  - {"before": ["task.accepted_at", "task.completed_at"]}
 - id: TD-A08
   status: active
-  purpose: Declined. The counterpart facility sends a referral. The registrant receives it and then rejects it with a reason (capacity is full). Section B row TD-B06 follows this scenario.
-  exercises: ["TS2-11.1", "TS2-11.3", "TS2-13.3", "L3-05.1"]
+  purpose: Declined, the referral. A counterpart facility sends a referral to the registrant. The registrant rejects it in TD-A21. Section B row TD-B07 follows this scenario.
+  exercises: ["TS2-02", "TS2-11.1", "L3-04.3"]
   repeat: 1
   awaits: receive
   fields:
@@ -588,12 +599,12 @@ scenarios:
     practitioner.family: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "family"}}}
     practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
     referral.requester: {"element": "ServiceRequest.requester", "trace": "TR-012", "gen": {"registry": {"name": "nhwr"}}}
+    facility.referring: {"element": "Task.requester", "trace": "TR-040", "gen": {"registry": {"name": "nhfr", "where": {"sandbox": true}}}}
     referral.identifier: {"element": "ServiceRequest.identifier", "gen": {"identifier": {"kind": "referral"}}}
-    referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT3H", "-PT1H"]}}}
     referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["73770003"]}}}
     referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
     referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["71388002"]}}}
-    referral.performer: {"element": "ServiceRequest.performer", "trace": "TR-028", "gen": {"registry": {"name": "nhfr", "where": {"sandbox": true}}}}
+    referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT3H", "-PT1H"]}}}
     vitals.category: {"element": "Observation.category", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/observation-category", "code": "vital-signs"}}}
     vitals.bp_panel_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "85354-9", "display": "Blood pressure panel"}}}
     vitals.bp_systolic_code: {"element": "Observation.component", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "8480-6", "display": "Systolic blood pressure"}}}
@@ -617,19 +628,12 @@ scenarios:
     task.identifier: {"element": "Task.identifier", "gen": {"identifier": {"kind": "referral"}}}
     task.status_requested: {"element": "Task.status", "trace": "TR-038", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "requested"}}}
     task.authored: {"element": "Task.authoredOn", "trace": "TR-041", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT3H", "-PT1H"]}}}
-    task.status_received: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "received"}}}
-    task.received_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT1H", "-PT40M"]}}}
-    task.status_rejected: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "rejected"}}}
-    task.status_reason: {"element": "Task.statusReason", "trace": "TR-047", "gen": {"const": {"system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow", "code": "capacity-full", "display": "Capacity full"}}}
-    task.decided_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT40M", "-PT10M"]}}}
     signature.recorded: {"element": "Provenance.recorded", "trace": "TR-037", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT2H", "-PT1H"]}}}
   invariants:
   - {"before": ["referral.authored", "signature.recorded"]}
-  - {"before": ["task.authored", "task.received_at"]}
-  - {"before": ["task.authored", "task.decided_at"]}
 - id: TD-A09
   status: active
-  purpose: Redirected. The registrant sends a referral. The receiving facility cannot take the case and refers the patient onward. Section B row TD-B05 follows this scenario.
+  purpose: Redirected. The registrant sends a referral. The receiving facility cannot take the case and refers the patient onward. Section B row TD-B08 follows this scenario.
   exercises: ["TS1-T.04", "TS2-11.3", "L3-05.2"]
   repeat: 1
   awaits: send
@@ -646,7 +650,7 @@ scenarios:
     patient.family: {"element": "Patient.name", "trace": "TR-013", "gen": {"name": {"part": "family"}}}
     patient.philsys: {"element": "Patient.identifier:PHCorePhilSysID", "trace": "TR-014", "gen": {"identifier": {"kind": "philsys"}}}
     patient.philhealth: {"element": "Patient.identifier:PHCorePhilHealthID", "trace": "TR-015", "gen": {"identifier": {"kind": "philhealth"}}}
-    patient.birth_date: {"element": "Patient.birthDate", "trace": "TR-016", "gen": {"age": {"years": [45, 70]}}}
+    patient.birth_date: {"element": "Patient.birthDate", "trace": "TR-016", "gen": {"age": {"years": [60, 85]}}}
     patient.gender: {"element": "Patient.gender", "trace": "TR-017", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/administrative-gender", "codes": ["male", "female"]}}}
     patient.civil_status: {"element": "Patient.maritalStatus", "trace": "TR-018", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/marital-status", "codes": ["M", "W"]}}}
     patient.address: {"element": "Patient.address", "trace": "TR-019", "gen": {"registry": {"name": "psgc", "level": "barangay"}}}
@@ -656,12 +660,12 @@ scenarios:
     practitioner.family: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "family"}}}
     practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
     referral.requester: {"element": "ServiceRequest.requester", "trace": "TR-012", "gen": {"registry": {"name": "nhwr"}}}
-    referral.identifier: {"element": "ServiceRequest.identifier", "gen": {"identifier": {"kind": "referral"}}}
-    referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT3H", "-PT1H"]}}}
+    referral.performer: {"element": "ServiceRequest.performer", "trace": "TR-028", "gen": {"registry": {"name": "nhfr", "where": {"sandbox": true}}}}
+    referral.identifier: {"element": "ServiceRequest.identifier", "gen": {"identifier": {"kind": "tag"}}}
     referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["73770003"]}}}
     referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
-    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["71388002"]}}}
-    referral.performer: {"element": "ServiceRequest.performer", "trace": "TR-028", "gen": {"registry": {"name": "nhfr", "where": {"sandbox": true}}}}
+    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["165197003"]}}}
+    referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT3H", "-PT1H"]}}}
     vitals.category: {"element": "Observation.category", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/observation-category", "code": "vital-signs"}}}
     vitals.bp_panel_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "85354-9", "display": "Blood pressure panel"}}}
     vitals.bp_systolic_code: {"element": "Observation.component", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "8480-6", "display": "Systolic blood pressure"}}}
@@ -682,24 +686,22 @@ scenarios:
     complaint.history: {"element": "Condition.note", "trace": "TR-032", "gen": {"const": "A woman over sixty with cough, fever and difficulty breathing. A chest infection is suspected."}}
     impression.code: {"element": "Condition.code", "trace": "TR-031", "gen": {"const": {"system": "http://hl7.org/fhir/sid/icd-10", "code": "J18.9", "display": "Pneumonia, unspecified"}}}
     impression.category: {"element": "Condition.category", "trace": "TR-031", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}}}
-    task.identifier: {"element": "Task.identifier", "gen": {"identifier": {"kind": "referral"}}}
+    task.identifier: {"element": "Task.identifier", "gen": {"same": "referral.identifier"}}
     task.status_requested: {"element": "Task.status", "trace": "TR-038", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "requested"}}}
     task.authored: {"element": "Task.authoredOn", "trace": "TR-041", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT3H", "-PT1H"]}}}
     task.status_received: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "received"}}}
     task.received_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT1H", "-PT40M"]}}}
     task.status_rejected: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "rejected"}}}
+    task.rejected_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT40M", "-PT30M"]}}}
     task.business_status: {"element": "Task.businessStatus", "trace": "TR-047", "gen": {"const": {"system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow", "code": "referred-onward", "display": "Referred onward"}}}
     task.status_reason: {"element": "Task.statusReason", "trace": "TR-047", "gen": {"const": {"system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow", "code": "capacity-full", "display": "Capacity full"}}}
-    task.decided_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT40M", "-PT10M"]}}}
     signature.recorded: {"element": "Provenance.recorded", "trace": "TR-037", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT2H", "-PT1H"]}}}
   invariants:
   - {"before": ["referral.authored", "signature.recorded"]}
-  - {"before": ["task.authored", "task.received_at"]}
-  - {"before": ["task.authored", "task.decided_at"]}
 - id: TD-A10
   status: active
-  purpose: Cancelled. The registrant sends a referral and then cancels it before the receiving facility acts. The receiving EMR shows it as cancelled.
-  exercises: ["L4-11"]
+  purpose: Cancelled, the referral. The registrant sends a referral. The registrant cancels it in TD-A22.
+  exercises: ["TS1-02", "L4-11"]
   repeat: 1
   awaits: send
   fields:
@@ -715,7 +717,7 @@ scenarios:
     patient.family: {"element": "Patient.name", "trace": "TR-013", "gen": {"name": {"part": "family"}}}
     patient.philsys: {"element": "Patient.identifier:PHCorePhilSysID", "trace": "TR-014", "gen": {"identifier": {"kind": "philsys"}}}
     patient.philhealth: {"element": "Patient.identifier:PHCorePhilHealthID", "trace": "TR-015", "gen": {"identifier": {"kind": "philhealth"}}}
-    patient.birth_date: {"element": "Patient.birthDate", "trace": "TR-016", "gen": {"age": {"years": [45, 70]}}}
+    patient.birth_date: {"element": "Patient.birthDate", "trace": "TR-016", "gen": {"age": {"years": [1, 4]}}}
     patient.gender: {"element": "Patient.gender", "trace": "TR-017", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/administrative-gender", "codes": ["male", "female"]}}}
     patient.civil_status: {"element": "Patient.maritalStatus", "trace": "TR-018", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/marital-status", "codes": ["M", "W"]}}}
     patient.address: {"element": "Patient.address", "trace": "TR-019", "gen": {"registry": {"name": "psgc", "level": "barangay"}}}
@@ -725,12 +727,12 @@ scenarios:
     practitioner.family: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "family"}}}
     practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
     referral.requester: {"element": "ServiceRequest.requester", "trace": "TR-012", "gen": {"registry": {"name": "nhwr"}}}
-    referral.identifier: {"element": "ServiceRequest.identifier", "gen": {"identifier": {"kind": "referral"}}}
-    referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT3H", "-PT1H"]}}}
+    referral.performer: {"element": "ServiceRequest.performer", "trace": "TR-028", "gen": {"registry": {"name": "nhfr", "where": {"sandbox": true}}}}
+    referral.identifier: {"element": "ServiceRequest.identifier", "gen": {"identifier": {"kind": "tag"}}}
     referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
     referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
     referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["11429006"]}}}
-    referral.performer: {"element": "ServiceRequest.performer", "trace": "TR-028", "gen": {"registry": {"name": "nhfr", "where": {"sandbox": true}}}}
+    referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT3H", "-PT1H"]}}}
     vitals.category: {"element": "Observation.category", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/observation-category", "code": "vital-signs"}}}
     vitals.bp_panel_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "85354-9", "display": "Blood pressure panel"}}}
     vitals.bp_systolic_code: {"element": "Observation.component", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "8480-6", "display": "Systolic blood pressure"}}}
@@ -751,19 +753,15 @@ scenarios:
     complaint.history: {"element": "Condition.note", "trace": "TR-032", "gen": {"const": "A small child with loose stools for one day, drinking well. The family changed the plan and will come to the clinic instead."}}
     impression.code: {"element": "Condition.code", "trace": "TR-031", "gen": {"const": {"system": "http://hl7.org/fhir/sid/icd-10", "code": "A09", "display": "Infectious gastroenteritis and colitis, unspecified"}}}
     impression.category: {"element": "Condition.category", "trace": "TR-031", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}}}
-    task.identifier: {"element": "Task.identifier", "gen": {"identifier": {"kind": "referral"}}}
+    task.identifier: {"element": "Task.identifier", "gen": {"same": "referral.identifier"}}
     task.status_requested: {"element": "Task.status", "trace": "TR-038", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "requested"}}}
     task.authored: {"element": "Task.authoredOn", "trace": "TR-041", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT3H", "-PT1H"]}}}
-    task.status_cancelled: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "cancelled"}}}
-    task.cancelled_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT50M", "-PT10M"]}}}
-    referral.status_after: {"element": "ServiceRequest.status", "trace": "TR-029", "gen": {"const": {"system": "http://hl7.org/fhir/request-status", "code": "revoked"}}}
     signature.recorded: {"element": "Provenance.recorded", "trace": "TR-037", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT2H", "-PT1H"]}}}
   invariants:
   - {"before": ["referral.authored", "signature.recorded"]}
-  - {"before": ["task.authored", "task.cancelled_at"]}
 - id: TD-A11
   status: active
-  purpose: Returning patient. The patient of the vascular chain comes back with a new referral. The SHR keeps one Patient. Section B rows TD-B07 and TD-B09 follow this scenario.
+  purpose: Returning patient. The patient of arc 1 comes back with a new referral that the registrant sends. The SHR keeps one Patient. Section B row TD-B09 follows this scenario.
   exercises: ["TS1-16.1", "TS1-16.2", "TS1-16.3"]
   repeat: 1
   awaits: send
@@ -782,12 +780,12 @@ scenarios:
     practitioner.family: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "family"}}}
     practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
     referral.requester: {"element": "ServiceRequest.requester", "trace": "TR-012", "gen": {"registry": {"name": "nhwr"}}}
-    referral.identifier: {"element": "ServiceRequest.identifier", "gen": {"identifier": {"kind": "referral"}}}
-    referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT3H", "-PT1H"]}}}
+    referral.performer: {"element": "ServiceRequest.performer", "trace": "TR-028", "gen": {"registry": {"name": "nhfr", "where": {"sandbox": true}}}}
+    referral.identifier: {"element": "ServiceRequest.identifier", "gen": {"identifier": {"kind": "tag"}}}
     referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
     referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
     referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["11429006"]}}}
-    referral.performer: {"element": "ServiceRequest.performer", "trace": "TR-028", "gen": {"registry": {"name": "nhfr", "where": {"sandbox": true}}}}
+    referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT3H", "-PT1H"]}}}
     vitals.category: {"element": "Observation.category", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/observation-category", "code": "vital-signs"}}}
     vitals.bp_panel_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "85354-9", "display": "Blood pressure panel"}}}
     vitals.bp_systolic_code: {"element": "Observation.component", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "8480-6", "display": "Systolic blood pressure"}}}
@@ -808,18 +806,17 @@ scenarios:
     complaint.history: {"element": "Condition.note", "trace": "TR-032", "gen": {"const": "The patient is back for a review of the foot ulcer after the first treatment. The wound is slowly closing."}}
     impression.code: {"element": "Condition.code", "trace": "TR-031", "gen": {"const": {"system": "http://hl7.org/fhir/sid/icd-10", "code": "E11.5", "display": "Type 2 diabetes mellitus with peripheral circulatory complications"}}}
     impression.category: {"element": "Condition.category", "trace": "TR-031", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}}}
-    task.identifier: {"element": "Task.identifier", "gen": {"identifier": {"kind": "referral"}}}
+    task.identifier: {"element": "Task.identifier", "gen": {"same": "referral.identifier"}}
     task.status_requested: {"element": "Task.status", "trace": "TR-038", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "requested"}}}
     task.authored: {"element": "Task.authoredOn", "trace": "TR-041", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT3H", "-PT1H"]}}}
-    signature.recorded: {"element": "Provenance.recorded", "trace": "TR-037", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT2H", "-PT1H"]}}}
     task.status_received: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "received"}}}
     task.received_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT1H", "-PT40M"]}}}
+    signature.recorded: {"element": "Provenance.recorded", "trace": "TR-037", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT2H", "-PT1H"]}}}
   invariants:
   - {"before": ["referral.authored", "signature.recorded"]}
-  - {"before": ["task.authored", "task.received_at"]}
 - id: TD-A12
   status: active
-  purpose: Identity check. The EMR records a synthetic identity-check event for the patient. It never calls a live PhilSys service. The event is a Provenance resource that the EMR sends with the referral. Section B row TD-B08 follows this scenario.
+  purpose: Identity check. The EMR records a synthetic identity-check event for the patient of arc 1. It never calls a live PhilSys service. The event is a Provenance resource that the EMR sends with the referral. Section B row TD-B10 follows this scenario.
   exercises: ["TS0-07.1", "TS0-07.2"]
   repeat: 1
   awaits: send
@@ -838,12 +835,12 @@ scenarios:
     practitioner.family: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "family"}}}
     practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
     referral.requester: {"element": "ServiceRequest.requester", "trace": "TR-012", "gen": {"registry": {"name": "nhwr"}}}
-    referral.identifier: {"element": "ServiceRequest.identifier", "gen": {"identifier": {"kind": "referral"}}}
-    referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT3H", "-PT1H"]}}}
+    referral.performer: {"element": "ServiceRequest.performer", "trace": "TR-028", "gen": {"registry": {"name": "nhfr", "where": {"sandbox": true}}}}
+    referral.identifier: {"element": "ServiceRequest.identifier", "gen": {"identifier": {"kind": "tag"}}}
     referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["73770003"]}}}
     referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
-    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["165197003"]}}}
-    referral.performer: {"element": "ServiceRequest.performer", "trace": "TR-028", "gen": {"registry": {"name": "nhfr", "where": {"sandbox": true}}}}
+    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["11429006"]}}}
+    referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT3H", "-PT1H"]}}}
     vitals.category: {"element": "Observation.category", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/observation-category", "code": "vital-signs"}}}
     vitals.bp_panel_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "85354-9", "display": "Blood pressure panel"}}}
     vitals.bp_systolic_code: {"element": "Observation.component", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "8480-6", "display": "Systolic blood pressure"}}}
@@ -861,17 +858,539 @@ scenarios:
     vitals.weight_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "29463-7", "display": "Body weight"}}}
     vitals.weight: {"element": "Observation.value[x]", "trace": "TR-033", "gen": {"decimal": {"min": 60.0, "max": 95.0, "places": 1, "unit": {"ucum": "kg", "display": "kilogram"}}}}
     complaint.text: {"element": "Condition.code.text", "trace": "TR-030", "gen": {"text": {"words": [1, 2], "with_tag": true}}}
-    complaint.history: {"element": "Condition.note", "trace": "TR-032", "gen": {"const": "An adult with cough and fever for four days. The identity numbers were checked at the front desk."}}
-    impression.code: {"element": "Condition.code", "trace": "TR-031", "gen": {"const": {"system": "http://hl7.org/fhir/sid/icd-10", "code": "J18.9", "display": "Pneumonia, unspecified"}}}
+    complaint.history: {"element": "Condition.note", "trace": "TR-032", "gen": {"const": "The patient came for another review of the same foot ulcer. The identity numbers were checked at the front desk."}}
+    impression.code: {"element": "Condition.code", "trace": "TR-031", "gen": {"const": {"system": "http://hl7.org/fhir/sid/icd-10", "code": "E11.5", "display": "Type 2 diabetes mellitus with peripheral circulatory complications"}}}
     impression.category: {"element": "Condition.category", "trace": "TR-031", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}}}
-    task.identifier: {"element": "Task.identifier", "gen": {"identifier": {"kind": "referral"}}}
+    task.identifier: {"element": "Task.identifier", "gen": {"same": "referral.identifier"}}
     task.status_requested: {"element": "Task.status", "trace": "TR-038", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "requested"}}}
     task.authored: {"element": "Task.authoredOn", "trace": "TR-041", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT3H", "-PT1H"]}}}
-    signature.recorded: {"element": "Provenance.recorded", "trace": "TR-037", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT2H", "-PT1H"]}}}
-    identity.event: {"element": "Provenance.activity", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/iso-21089-lifecycle", "code": "verify", "display": "Verify Record Lifecycle Event"}}}
-    identity.recorded: {"element": "Provenance.recorded", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT3H", "-PT2H"]}}}
     task.status_received: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "received"}}}
     task.received_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT1H", "-PT40M"]}}}
+    identity.event: {"element": "Provenance.activity", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/iso-21089-lifecycle", "code": "verify", "display": "Verify Record Lifecycle Event"}}}
+    identity.recorded: {"element": "Provenance.recorded", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT3H", "-PT2H"]}}}
+    signature.recorded: {"element": "Provenance.recorded", "trace": "TR-037", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT2H", "-PT1H"]}}}
   invariants:
   - {"before": ["referral.authored", "signature.recorded"]}
-  - {"before": ["task.authored", "task.received_at"]}
+- id: TD-A13
+  status: active
+  purpose: Arc 2 (the registrant is the district hospital), hop 1. A referral from a counterpart primary care facility arrives at the registrant. The patient is an adult with type 2 diabetes and a foot ulcer.
+  exercises: ["TS2-02", "TS2-04", "TS2-05", "TS2-07"]
+  repeat: 1
+  awaits: receive
+  fields:
+    profile.service_request: {"element": "ServiceRequest.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-service-request"}}
+    profile.task: {"element": "Task.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task"}}
+    profile.encounter: {"element": "Encounter.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-encounter"}}
+    profile.observation: {"element": "Observation.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-observation"}}
+    profile.condition: {"element": "Condition.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-condition"}}
+    profile.procedure: {"element": "Procedure.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-procedure"}}
+    profile.provenance: {"element": "Provenance.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-provenance"}}
+    profile.patient: {"element": "Patient.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-patient"}}
+    profile.practitioner: {"element": "Practitioner.meta", "gen": {"const": "https://fhir.doh.gov.ph/phcore/StructureDefinition/ph-core-practitioner"}}
+    profile.practitioner_role: {"element": "PractitionerRole.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-practitioner-role"}}
+    patient.given: {"element": "Patient.name", "trace": "TR-013", "gen": {"name": {"part": "given", "sex_from": "patient.gender"}}}
+    patient.family: {"element": "Patient.name", "trace": "TR-013", "gen": {"name": {"part": "family"}}}
+    patient.philsys: {"element": "Patient.identifier:PHCorePhilSysID", "trace": "TR-014", "gen": {"identifier": {"kind": "philsys"}}}
+    patient.philhealth: {"element": "Patient.identifier:PHCorePhilHealthID", "trace": "TR-015", "gen": {"identifier": {"kind": "philhealth"}}}
+    patient.birth_date: {"element": "Patient.birthDate", "trace": "TR-016", "gen": {"age": {"years": [45, 70]}}}
+    patient.gender: {"element": "Patient.gender", "trace": "TR-017", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/administrative-gender", "codes": ["male", "female"]}}}
+    patient.civil_status: {"element": "Patient.maritalStatus", "trace": "TR-018", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/marital-status", "codes": ["M", "W"]}}}
+    patient.address: {"element": "Patient.address", "trace": "TR-019", "gen": {"registry": {"name": "psgc", "level": "barangay"}}}
+    patient.contact_relationship: {"element": "Patient.contact.relationship", "trace": "TR-022", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/ereferral-relationship-type", "codes": ["SPS", "CHILD"]}}}
+    patient.contact_name: {"element": "Patient.contact.name", "trace": "TR-022", "gen": {"name": {"part": "given"}}}
+    practitioner.given: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "given"}}}
+    practitioner.family: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "family"}}}
+    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
+    referral.requester: {"element": "ServiceRequest.requester", "trace": "TR-012", "gen": {"registry": {"name": "nhwr"}}}
+    facility.referring: {"element": "Task.requester", "trace": "TR-040", "gen": {"registry": {"name": "nhfr", "where": {"ownership": "government", "capability": "rhu", "sandbox": true}}}}
+    referral.identifier: {"element": "ServiceRequest.identifier", "gen": {"identifier": {"kind": "referral"}}}
+    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
+    referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
+    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["11429006"]}}}
+    referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P22D", "-P21D"]}}}
+    encounter.status: {"element": "Encounter.status", "trace": "TR-042", "gen": {"const": {"system": "http://hl7.org/fhir/encounter-status", "code": "finished"}}}
+    encounter.class: {"element": "Encounter.class", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "AMB", "display": "ambulatory"}}}
+    encounter.start: {"element": "Encounter.period", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P23D", "-P22D"]}}}
+    encounter.end: {"element": "Encounter.period", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P23D", "-P22D"]}}}
+    vitals.category: {"element": "Observation.category", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/observation-category", "code": "vital-signs"}}}
+    vitals.bp_panel_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "85354-9", "display": "Blood pressure panel"}}}
+    vitals.bp_systolic_code: {"element": "Observation.component", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "8480-6", "display": "Systolic blood pressure"}}}
+    vitals.bp_diastolic_code: {"element": "Observation.component", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "8462-4", "display": "Diastolic blood pressure"}}}
+    vitals.bp_systolic: {"element": "Observation.component", "trace": "TR-033", "gen": {"int": {"min": 125, "max": 165, "unit": {"ucum": "mm[Hg]", "display": "millimeter of mercury"}}}}
+    vitals.bp_diastolic: {"element": "Observation.component", "trace": "TR-033", "gen": {"int": {"min": 70, "max": 95, "unit": {"ucum": "mm[Hg]", "display": "millimeter of mercury"}}}}
+    vitals.heart_rate_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "8867-4", "display": "Heart rate"}}}
+    vitals.heart_rate: {"element": "Observation.value[x]", "trace": "TR-033", "gen": {"int": {"min": 68, "max": 95, "unit": {"ucum": "/min", "display": "beats/minute"}}}}
+    vitals.respiratory_rate_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "9279-1", "display": "Respiratory rate"}}}
+    vitals.respiratory_rate: {"element": "Observation.value[x]", "trace": "TR-033", "gen": {"int": {"min": 14, "max": 20, "unit": {"ucum": "/min", "display": "breaths/minute"}}}}
+    vitals.oxygen_saturation_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "2708-6", "display": "Oxygen saturation in arterial blood"}}}
+    vitals.oxygen_saturation: {"element": "Observation.value[x]", "trace": "TR-033", "gen": {"int": {"min": 95, "max": 99, "unit": {"ucum": "%", "display": "percent"}}}}
+    vitals.temperature_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "8310-5", "display": "Body temperature"}}}
+    vitals.temperature: {"element": "Observation.value[x]", "trace": "TR-033", "gen": {"decimal": {"min": 36.4, "max": 37.4, "places": 1, "unit": {"ucum": "Cel", "display": "degree Celsius"}}}}
+    vitals.weight_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "29463-7", "display": "Body weight"}}}
+    vitals.weight: {"element": "Observation.value[x]", "trace": "TR-033", "gen": {"decimal": {"min": 60.0, "max": 95.0, "places": 1, "unit": {"ucum": "kg", "display": "kilogram"}}}}
+    complaint.text: {"element": "Condition.code.text", "trace": "TR-030", "gen": {"text": {"words": [1, 2], "with_tag": true}}}
+    complaint.history: {"element": "Condition.note", "trace": "TR-032", "gen": {"const": "A sore on the left foot for a month that heals slowly. Known type 2 diabetes. Numb toes on both feet."}}
+    impression.code: {"element": "Condition.code", "trace": "TR-031", "gen": {"const": {"system": "http://hl7.org/fhir/sid/icd-10", "code": "E11.5", "display": "Type 2 diabetes mellitus with peripheral circulatory complications"}}}
+    impression.category: {"element": "Condition.category", "trace": "TR-031", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}}}
+    treatment.procedure: {"element": "Procedure.code", "gen": {"const": {"system": "http://snomed.info/sct", "code": "225358003", "display": "Wound care"}}}
+    treatment.note: {"element": "Procedure.note", "gen": {"const": "The wound was cleaned and dressed. The patient was told to check both feet each day."}}
+    treatment.performed: {"element": "Procedure.performed[x]", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P23D", "-P22D"]}}}
+    task.identifier: {"element": "Task.identifier", "gen": {"identifier": {"kind": "referral"}}}
+    task.status_requested: {"element": "Task.status", "trace": "TR-038", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "requested"}}}
+    task.authored: {"element": "Task.authoredOn", "trace": "TR-041", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P22D", "-P21D"]}}}
+    signature.recorded: {"element": "Provenance.recorded", "trace": "TR-037", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P22D", "-P21D"]}}}
+  invariants:
+  - {"before": ["encounter.start", "encounter.end"]}
+  - {"before": ["encounter.end", "referral.authored"]}
+  - {"before": ["referral.authored", "signature.recorded"]}
+- id: TD-A14
+  status: active
+  purpose: Arc 2, hop 1 response. The registrant receives the referral of TD-A13 and accepts it. It changes the Task from received to accepted.
+  exercises: ["TS2-11.1", "TS2-11.2", "TS2-13"]
+  repeat: 1
+  awaits: update
+  fields:
+    profile.task: {"element": "Task.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task"}}
+    task.identifier: {"element": "Task.identifier", "gen": {"same": "TD-A13:task.identifier"}}
+    task.status_received: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "received"}}}
+    task.received_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P21D", "-P20D"]}}}
+    task.status_accepted: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "accepted"}}}
+    task.accepted_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P20D", "-P19D"]}}}
+  invariants:
+  - {"before": ["task.received_at", "task.accepted_at"]}
+- id: TD-A15
+  status: active
+  purpose: Arc 2, hop 2. After the assessment the registrant sends the patient onward to the provincial hospital (ankle-brachial index). The referral links to hop 1.
+  exercises: ["TS1-T.04", "TS4-03", "TS1-02", "TS1-06", "TS1-12"]
+  repeat: 1
+  awaits: send
+  fields:
+    profile.service_request: {"element": "ServiceRequest.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-service-request"}}
+    profile.task: {"element": "Task.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task"}}
+    profile.encounter: {"element": "Encounter.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-encounter"}}
+    profile.observation: {"element": "Observation.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-observation"}}
+    profile.condition: {"element": "Condition.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-condition"}}
+    profile.procedure: {"element": "Procedure.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-procedure"}}
+    profile.provenance: {"element": "Provenance.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-provenance"}}
+    profile.patient: {"element": "Patient.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-patient"}}
+    profile.practitioner: {"element": "Practitioner.meta", "gen": {"const": "https://fhir.doh.gov.ph/phcore/StructureDefinition/ph-core-practitioner"}}
+    profile.practitioner_role: {"element": "PractitionerRole.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-practitioner-role"}}
+    patient.philsys: {"element": "Patient.identifier:PHCorePhilSysID", "trace": "TR-045", "gen": {"same": "TD-A13:patient.philsys"}}
+    patient.philhealth: {"element": "Patient.identifier:PHCorePhilHealthID", "trace": "TR-045", "gen": {"same": "TD-A13:patient.philhealth"}}
+    practitioner.given: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "given"}}}
+    practitioner.family: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "family"}}}
+    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
+    referral.requester: {"element": "ServiceRequest.requester", "trace": "TR-012", "gen": {"registry": {"name": "nhwr"}}}
+    referral.performer: {"element": "ServiceRequest.performer", "trace": "TR-028", "gen": {"registry": {"name": "nhfr", "where": {"ownership": "government", "capability": "level2", "sandbox": true}}}}
+    referral.identifier: {"element": "ServiceRequest.identifier", "gen": {"identifier": {"kind": "tag"}}}
+    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
+    referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
+    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["165197003"]}}}
+    referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P19D", "-P18D"]}}}
+    referral.based_on: {"element": "ServiceRequest.basedOn", "trace": "TR-049", "gen": {"same": "TD-A13:referral.identifier"}}
+    task.part_of: {"element": "Task.partOf", "gen": {"same": "TD-A13:task.identifier"}}
+    encounter.status: {"element": "Encounter.status", "trace": "TR-042", "gen": {"const": {"system": "http://hl7.org/fhir/encounter-status", "code": "finished"}}}
+    encounter.class: {"element": "Encounter.class", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "AMB", "display": "ambulatory"}}}
+    encounter.start: {"element": "Encounter.period", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P20D", "-P19D"]}}}
+    encounter.end: {"element": "Encounter.period", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P20D", "-P19D"]}}}
+    vitals.category: {"element": "Observation.category", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/observation-category", "code": "vital-signs"}}}
+    vitals.bp_panel_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "85354-9", "display": "Blood pressure panel"}}}
+    vitals.bp_systolic_code: {"element": "Observation.component", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "8480-6", "display": "Systolic blood pressure"}}}
+    vitals.bp_diastolic_code: {"element": "Observation.component", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "8462-4", "display": "Diastolic blood pressure"}}}
+    vitals.bp_systolic: {"element": "Observation.component", "trace": "TR-033", "gen": {"int": {"min": 125, "max": 165, "unit": {"ucum": "mm[Hg]", "display": "millimeter of mercury"}}}}
+    vitals.bp_diastolic: {"element": "Observation.component", "trace": "TR-033", "gen": {"int": {"min": 70, "max": 95, "unit": {"ucum": "mm[Hg]", "display": "millimeter of mercury"}}}}
+    vitals.heart_rate_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "8867-4", "display": "Heart rate"}}}
+    vitals.heart_rate: {"element": "Observation.value[x]", "trace": "TR-033", "gen": {"int": {"min": 68, "max": 95, "unit": {"ucum": "/min", "display": "beats/minute"}}}}
+    vitals.respiratory_rate_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "9279-1", "display": "Respiratory rate"}}}
+    vitals.respiratory_rate: {"element": "Observation.value[x]", "trace": "TR-033", "gen": {"int": {"min": 14, "max": 20, "unit": {"ucum": "/min", "display": "breaths/minute"}}}}
+    vitals.oxygen_saturation_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "2708-6", "display": "Oxygen saturation in arterial blood"}}}
+    vitals.oxygen_saturation: {"element": "Observation.value[x]", "trace": "TR-033", "gen": {"int": {"min": 95, "max": 99, "unit": {"ucum": "%", "display": "percent"}}}}
+    vitals.temperature_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "8310-5", "display": "Body temperature"}}}
+    vitals.temperature: {"element": "Observation.value[x]", "trace": "TR-033", "gen": {"decimal": {"min": 36.4, "max": 37.4, "places": 1, "unit": {"ucum": "Cel", "display": "degree Celsius"}}}}
+    vitals.weight_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "29463-7", "display": "Body weight"}}}
+    vitals.weight: {"element": "Observation.value[x]", "trace": "TR-033", "gen": {"decimal": {"min": 60.0, "max": 95.0, "places": 1, "unit": {"ucum": "kg", "display": "kilogram"}}}}
+    complaint.text: {"element": "Condition.code.text", "trace": "TR-030", "gen": {"text": {"words": [1, 2], "with_tag": true}}}
+    complaint.history: {"element": "Condition.note", "trace": "TR-032", "gen": {"const": "The ulcer is not healing. Pulses in the left foot are weak. Peripheral arterial disease is suspected."}}
+    impression.code: {"element": "Condition.code", "trace": "TR-031", "gen": {"const": {"system": "http://hl7.org/fhir/sid/icd-10", "code": "I73.9", "display": "Peripheral vascular disease, unspecified"}}}
+    impression.category: {"element": "Condition.category", "trace": "TR-031", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}}}
+    treatment.procedure: {"element": "Procedure.code", "gen": {"const": {"system": "http://snomed.info/sct", "code": "225358003", "display": "Wound care"}}}
+    treatment.note: {"element": "Procedure.note", "gen": {"const": "The wound was cleaned and dressed. Pressure was taken off the foot."}}
+    treatment.performed: {"element": "Procedure.performed[x]", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P20D", "-P19D"]}}}
+    task.identifier: {"element": "Task.identifier", "gen": {"same": "referral.identifier"}}
+    task.status_requested: {"element": "Task.status", "trace": "TR-038", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "requested"}}}
+    task.authored: {"element": "Task.authoredOn", "trace": "TR-041", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P19D", "-P18D"]}}}
+    task.status_received: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "received"}}}
+    task.received_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P18D", "-P17D"]}}}
+    task.status_accepted: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "accepted"}}}
+    task.accepted_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P17D", "-P16D"]}}}
+    task.status_completed: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "completed"}}}
+    task.completed_at: {"element": "Task.executionPeriod", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P16D", "-P15D"]}}}
+    task.output_type: {"element": "Task.output.type", "gen": {"const": {"system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow", "code": "consultation-summary", "display": "Consultation summary"}}}
+    task.output_text: {"element": "Task.output.value[x]", "gen": {"const": "The provincial hospital measured the ankle-brachial index. The result is low in the left leg."}}
+    signature.recorded: {"element": "Provenance.recorded", "trace": "TR-037", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P19D", "-P18D"]}}}
+  invariants:
+  - {"before": ["encounter.start", "encounter.end"]}
+  - {"before": ["encounter.end", "referral.authored"]}
+  - {"before": ["referral.authored", "signature.recorded"]}
+  - {"before": ["referral.authored", "task.received_at"]}
+  - {"before": ["task.received_at", "task.accepted_at"]}
+  - {"before": ["task.accepted_at", "task.completed_at"]}
+- id: TD-A16
+  status: active
+  purpose: Arc 3 (the registrant is the apex hospital), hop 1. ACHIEVE seeds the referral of a primary care facility to the district hospital. This facility is the first facility of the arc.
+  exercises: ["TS4-03"]
+  repeat: 1
+  awaits: none
+  fields:
+    profile.service_request: {"element": "ServiceRequest.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-service-request"}}
+    profile.task: {"element": "Task.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task"}}
+    profile.encounter: {"element": "Encounter.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-encounter"}}
+    profile.observation: {"element": "Observation.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-observation"}}
+    profile.condition: {"element": "Condition.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-condition"}}
+    profile.procedure: {"element": "Procedure.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-procedure"}}
+    profile.provenance: {"element": "Provenance.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-provenance"}}
+    profile.patient: {"element": "Patient.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-patient"}}
+    profile.practitioner: {"element": "Practitioner.meta", "gen": {"const": "https://fhir.doh.gov.ph/phcore/StructureDefinition/ph-core-practitioner"}}
+    profile.practitioner_role: {"element": "PractitionerRole.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-practitioner-role"}}
+    patient.given: {"element": "Patient.name", "trace": "TR-013", "gen": {"name": {"part": "given", "sex_from": "patient.gender"}}}
+    patient.family: {"element": "Patient.name", "trace": "TR-013", "gen": {"name": {"part": "family"}}}
+    patient.philsys: {"element": "Patient.identifier:PHCorePhilSysID", "trace": "TR-014", "gen": {"identifier": {"kind": "philsys"}}}
+    patient.philhealth: {"element": "Patient.identifier:PHCorePhilHealthID", "trace": "TR-015", "gen": {"identifier": {"kind": "philhealth"}}}
+    patient.birth_date: {"element": "Patient.birthDate", "trace": "TR-016", "gen": {"age": {"years": [45, 70]}}}
+    patient.gender: {"element": "Patient.gender", "trace": "TR-017", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/administrative-gender", "codes": ["male", "female"]}}}
+    patient.civil_status: {"element": "Patient.maritalStatus", "trace": "TR-018", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/marital-status", "codes": ["M", "W"]}}}
+    patient.address: {"element": "Patient.address", "trace": "TR-019", "gen": {"registry": {"name": "psgc", "level": "barangay"}}}
+    patient.contact_relationship: {"element": "Patient.contact.relationship", "trace": "TR-022", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/ereferral-relationship-type", "codes": ["SPS", "CHILD"]}}}
+    patient.contact_name: {"element": "Patient.contact.name", "trace": "TR-022", "gen": {"name": {"part": "given"}}}
+    practitioner.given: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "given"}}}
+    practitioner.family: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "family"}}}
+    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
+    referral.requester: {"element": "ServiceRequest.requester", "trace": "TR-012", "gen": {"registry": {"name": "nhwr"}}}
+    facility.referring: {"element": "Task.requester", "trace": "TR-040", "gen": {"registry": {"name": "nhfr", "where": {"ownership": "government", "capability": "rhu", "sandbox": true}}}}
+    referral.performer: {"element": "ServiceRequest.performer", "trace": "TR-028", "gen": {"registry": {"name": "nhfr", "where": {"ownership": "government", "capability": "level1", "sandbox": true}}}}
+    referral.identifier: {"element": "ServiceRequest.identifier", "gen": {"identifier": {"kind": "referral"}}}
+    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
+    referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
+    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["11429006"]}}}
+    referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P22D", "-P21D"]}}}
+    encounter.status: {"element": "Encounter.status", "trace": "TR-042", "gen": {"const": {"system": "http://hl7.org/fhir/encounter-status", "code": "finished"}}}
+    encounter.class: {"element": "Encounter.class", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "AMB", "display": "ambulatory"}}}
+    encounter.start: {"element": "Encounter.period", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P23D", "-P22D"]}}}
+    encounter.end: {"element": "Encounter.period", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P23D", "-P22D"]}}}
+    vitals.category: {"element": "Observation.category", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/observation-category", "code": "vital-signs"}}}
+    vitals.bp_panel_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "85354-9", "display": "Blood pressure panel"}}}
+    vitals.bp_systolic_code: {"element": "Observation.component", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "8480-6", "display": "Systolic blood pressure"}}}
+    vitals.bp_diastolic_code: {"element": "Observation.component", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "8462-4", "display": "Diastolic blood pressure"}}}
+    vitals.bp_systolic: {"element": "Observation.component", "trace": "TR-033", "gen": {"int": {"min": 125, "max": 165, "unit": {"ucum": "mm[Hg]", "display": "millimeter of mercury"}}}}
+    vitals.bp_diastolic: {"element": "Observation.component", "trace": "TR-033", "gen": {"int": {"min": 70, "max": 95, "unit": {"ucum": "mm[Hg]", "display": "millimeter of mercury"}}}}
+    vitals.heart_rate_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "8867-4", "display": "Heart rate"}}}
+    vitals.heart_rate: {"element": "Observation.value[x]", "trace": "TR-033", "gen": {"int": {"min": 68, "max": 95, "unit": {"ucum": "/min", "display": "beats/minute"}}}}
+    vitals.respiratory_rate_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "9279-1", "display": "Respiratory rate"}}}
+    vitals.respiratory_rate: {"element": "Observation.value[x]", "trace": "TR-033", "gen": {"int": {"min": 14, "max": 20, "unit": {"ucum": "/min", "display": "breaths/minute"}}}}
+    vitals.oxygen_saturation_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "2708-6", "display": "Oxygen saturation in arterial blood"}}}
+    vitals.oxygen_saturation: {"element": "Observation.value[x]", "trace": "TR-033", "gen": {"int": {"min": 95, "max": 99, "unit": {"ucum": "%", "display": "percent"}}}}
+    vitals.temperature_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "8310-5", "display": "Body temperature"}}}
+    vitals.temperature: {"element": "Observation.value[x]", "trace": "TR-033", "gen": {"decimal": {"min": 36.4, "max": 37.4, "places": 1, "unit": {"ucum": "Cel", "display": "degree Celsius"}}}}
+    vitals.weight_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "29463-7", "display": "Body weight"}}}
+    vitals.weight: {"element": "Observation.value[x]", "trace": "TR-033", "gen": {"decimal": {"min": 60.0, "max": 95.0, "places": 1, "unit": {"ucum": "kg", "display": "kilogram"}}}}
+    complaint.text: {"element": "Condition.code.text", "trace": "TR-030", "gen": {"text": {"words": [1, 2], "with_tag": true}}}
+    complaint.history: {"element": "Condition.note", "trace": "TR-032", "gen": {"const": "A sore on the right foot for two weeks. Known type 2 diabetes. Pain in the calf at night."}}
+    impression.code: {"element": "Condition.code", "trace": "TR-031", "gen": {"const": {"system": "http://hl7.org/fhir/sid/icd-10", "code": "E11.5", "display": "Type 2 diabetes mellitus with peripheral circulatory complications"}}}
+    impression.category: {"element": "Condition.category", "trace": "TR-031", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}}}
+    treatment.procedure: {"element": "Procedure.code", "gen": {"const": {"system": "http://snomed.info/sct", "code": "225358003", "display": "Wound care"}}}
+    treatment.note: {"element": "Procedure.note", "gen": {"const": "The wound was cleaned and dressed. The patient was told to keep weight off the foot."}}
+    treatment.performed: {"element": "Procedure.performed[x]", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P23D", "-P22D"]}}}
+    task.identifier: {"element": "Task.identifier", "gen": {"identifier": {"kind": "referral"}}}
+    task.status_requested: {"element": "Task.status", "trace": "TR-038", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "requested"}}}
+    task.authored: {"element": "Task.authoredOn", "trace": "TR-041", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P22D", "-P21D"]}}}
+    task.status_received: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "received"}}}
+    task.received_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P21D", "-P20D"]}}}
+    task.status_accepted: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "accepted"}}}
+    task.accepted_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P20D", "-P19D"]}}}
+    task.status_completed: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "completed"}}}
+    task.completed_at: {"element": "Task.executionPeriod", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P19D", "-P18D"]}}}
+    task.output_type: {"element": "Task.output.type", "gen": {"const": {"system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow", "code": "consultation-summary", "display": "Consultation summary"}}}
+    task.output_text: {"element": "Task.output.value[x]", "gen": {"const": "The district hospital assessed the foot. The pulses are weak. The patient goes on to the provincial hospital."}}
+    task.business_status: {"element": "Task.businessStatus", "trace": "TR-047", "gen": {"const": {"system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow", "code": "referred-onward", "display": "Referred onward"}}}
+    signature.recorded: {"element": "Provenance.recorded", "trace": "TR-037", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P22D", "-P21D"]}}}
+  invariants:
+  - {"before": ["encounter.start", "encounter.end"]}
+  - {"before": ["encounter.end", "referral.authored"]}
+  - {"before": ["referral.authored", "signature.recorded"]}
+  - {"before": ["referral.authored", "task.received_at"]}
+  - {"before": ["task.received_at", "task.accepted_at"]}
+  - {"before": ["task.accepted_at", "task.completed_at"]}
+- id: TD-A17
+  status: active
+  purpose: Arc 3, hop 2. ACHIEVE seeds the referral of the district hospital to the provincial hospital. It links to hop 1.
+  exercises: ["TS4-03"]
+  repeat: 1
+  awaits: none
+  fields:
+    profile.service_request: {"element": "ServiceRequest.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-service-request"}}
+    profile.task: {"element": "Task.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task"}}
+    profile.encounter: {"element": "Encounter.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-encounter"}}
+    profile.observation: {"element": "Observation.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-observation"}}
+    profile.condition: {"element": "Condition.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-condition"}}
+    profile.procedure: {"element": "Procedure.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-procedure"}}
+    profile.provenance: {"element": "Provenance.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-provenance"}}
+    profile.patient: {"element": "Patient.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-patient"}}
+    profile.practitioner: {"element": "Practitioner.meta", "gen": {"const": "https://fhir.doh.gov.ph/phcore/StructureDefinition/ph-core-practitioner"}}
+    profile.practitioner_role: {"element": "PractitionerRole.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-practitioner-role"}}
+    patient.philsys: {"element": "Patient.identifier:PHCorePhilSysID", "trace": "TR-045", "gen": {"same": "TD-A16:patient.philsys"}}
+    patient.philhealth: {"element": "Patient.identifier:PHCorePhilHealthID", "trace": "TR-045", "gen": {"same": "TD-A16:patient.philhealth"}}
+    practitioner.given: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "given"}}}
+    practitioner.family: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "family"}}}
+    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
+    referral.requester: {"element": "ServiceRequest.requester", "trace": "TR-012", "gen": {"registry": {"name": "nhwr"}}}
+    facility.referring: {"element": "Task.requester", "trace": "TR-040", "gen": {"same": "TD-A16:referral.performer"}}
+    referral.performer: {"element": "ServiceRequest.performer", "trace": "TR-028", "gen": {"registry": {"name": "nhfr", "where": {"ownership": "government", "capability": "level2", "sandbox": true}}}}
+    referral.identifier: {"element": "ServiceRequest.identifier", "gen": {"identifier": {"kind": "referral"}}}
+    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
+    referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
+    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["165197003"]}}}
+    referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P17D", "-P16D"]}}}
+    referral.based_on: {"element": "ServiceRequest.basedOn", "trace": "TR-049", "gen": {"same": "TD-A16:referral.identifier"}}
+    task.part_of: {"element": "Task.partOf", "gen": {"same": "TD-A16:task.identifier"}}
+    encounter.status: {"element": "Encounter.status", "trace": "TR-042", "gen": {"const": {"system": "http://hl7.org/fhir/encounter-status", "code": "finished"}}}
+    encounter.class: {"element": "Encounter.class", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "AMB", "display": "ambulatory"}}}
+    encounter.start: {"element": "Encounter.period", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P18D", "-P17D"]}}}
+    encounter.end: {"element": "Encounter.period", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P18D", "-P17D"]}}}
+    vitals.category: {"element": "Observation.category", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/observation-category", "code": "vital-signs"}}}
+    vitals.bp_panel_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "85354-9", "display": "Blood pressure panel"}}}
+    vitals.bp_systolic_code: {"element": "Observation.component", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "8480-6", "display": "Systolic blood pressure"}}}
+    vitals.bp_diastolic_code: {"element": "Observation.component", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "8462-4", "display": "Diastolic blood pressure"}}}
+    vitals.bp_systolic: {"element": "Observation.component", "trace": "TR-033", "gen": {"int": {"min": 125, "max": 165, "unit": {"ucum": "mm[Hg]", "display": "millimeter of mercury"}}}}
+    vitals.bp_diastolic: {"element": "Observation.component", "trace": "TR-033", "gen": {"int": {"min": 70, "max": 95, "unit": {"ucum": "mm[Hg]", "display": "millimeter of mercury"}}}}
+    vitals.heart_rate_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "8867-4", "display": "Heart rate"}}}
+    vitals.heart_rate: {"element": "Observation.value[x]", "trace": "TR-033", "gen": {"int": {"min": 68, "max": 95, "unit": {"ucum": "/min", "display": "beats/minute"}}}}
+    vitals.respiratory_rate_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "9279-1", "display": "Respiratory rate"}}}
+    vitals.respiratory_rate: {"element": "Observation.value[x]", "trace": "TR-033", "gen": {"int": {"min": 14, "max": 20, "unit": {"ucum": "/min", "display": "breaths/minute"}}}}
+    vitals.oxygen_saturation_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "2708-6", "display": "Oxygen saturation in arterial blood"}}}
+    vitals.oxygen_saturation: {"element": "Observation.value[x]", "trace": "TR-033", "gen": {"int": {"min": 95, "max": 99, "unit": {"ucum": "%", "display": "percent"}}}}
+    vitals.temperature_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "8310-5", "display": "Body temperature"}}}
+    vitals.temperature: {"element": "Observation.value[x]", "trace": "TR-033", "gen": {"decimal": {"min": 36.4, "max": 37.4, "places": 1, "unit": {"ucum": "Cel", "display": "degree Celsius"}}}}
+    vitals.weight_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "29463-7", "display": "Body weight"}}}
+    vitals.weight: {"element": "Observation.value[x]", "trace": "TR-033", "gen": {"decimal": {"min": 60.0, "max": 95.0, "places": 1, "unit": {"ucum": "kg", "display": "kilogram"}}}}
+    complaint.text: {"element": "Condition.code.text", "trace": "TR-030", "gen": {"text": {"words": [1, 2], "with_tag": true}}}
+    complaint.history: {"element": "Condition.note", "trace": "TR-032", "gen": {"const": "The ulcer does not heal with dressings. Pulses in the right foot are weak. Peripheral arterial disease is suspected."}}
+    impression.code: {"element": "Condition.code", "trace": "TR-031", "gen": {"const": {"system": "http://hl7.org/fhir/sid/icd-10", "code": "I73.9", "display": "Peripheral vascular disease, unspecified"}}}
+    impression.category: {"element": "Condition.category", "trace": "TR-031", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}}}
+    treatment.procedure: {"element": "Procedure.code", "gen": {"const": {"system": "http://snomed.info/sct", "code": "225358003", "display": "Wound care"}}}
+    treatment.note: {"element": "Procedure.note", "gen": {"const": "The wound was cleaned and dressed. A circulation test was ordered."}}
+    treatment.performed: {"element": "Procedure.performed[x]", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P18D", "-P17D"]}}}
+    task.identifier: {"element": "Task.identifier", "gen": {"identifier": {"kind": "referral"}}}
+    task.status_requested: {"element": "Task.status", "trace": "TR-038", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "requested"}}}
+    task.authored: {"element": "Task.authoredOn", "trace": "TR-041", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P17D", "-P16D"]}}}
+    task.status_received: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "received"}}}
+    task.received_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P16D", "-P15D"]}}}
+    task.status_accepted: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "accepted"}}}
+    task.accepted_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P15D", "-P14D"]}}}
+    task.status_completed: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "completed"}}}
+    task.completed_at: {"element": "Task.executionPeriod", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P14D", "-P13D"]}}}
+    task.output_type: {"element": "Task.output.type", "gen": {"const": {"system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow", "code": "consultation-summary", "display": "Consultation summary"}}}
+    task.output_text: {"element": "Task.output.value[x]", "gen": {"const": "The ankle-brachial index is low in the right leg. The patient goes on to the apex hospital."}}
+    task.business_status: {"element": "Task.businessStatus", "trace": "TR-047", "gen": {"const": {"system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow", "code": "referred-onward", "display": "Referred onward"}}}
+    signature.recorded: {"element": "Provenance.recorded", "trace": "TR-037", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P17D", "-P16D"]}}}
+  invariants:
+  - {"before": ["encounter.start", "encounter.end"]}
+  - {"before": ["encounter.end", "referral.authored"]}
+  - {"before": ["referral.authored", "signature.recorded"]}
+  - {"before": ["referral.authored", "task.received_at"]}
+  - {"before": ["task.received_at", "task.accepted_at"]}
+  - {"before": ["task.accepted_at", "task.completed_at"]}
+- id: TD-A18
+  status: active
+  purpose: Arc 3, hop 3. The referral of the provincial hospital arrives at the registrant, the apex hospital (arterial duplex). It links to hop 2.
+  exercises: ["TS2-02", "TS2-05", "TS2-07", "TS4-03"]
+  repeat: 1
+  awaits: receive
+  fields:
+    profile.service_request: {"element": "ServiceRequest.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-service-request"}}
+    profile.task: {"element": "Task.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task"}}
+    profile.encounter: {"element": "Encounter.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-encounter"}}
+    profile.observation: {"element": "Observation.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-observation"}}
+    profile.condition: {"element": "Condition.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-condition"}}
+    profile.procedure: {"element": "Procedure.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-procedure"}}
+    profile.provenance: {"element": "Provenance.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-provenance"}}
+    profile.patient: {"element": "Patient.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-patient"}}
+    profile.practitioner: {"element": "Practitioner.meta", "gen": {"const": "https://fhir.doh.gov.ph/phcore/StructureDefinition/ph-core-practitioner"}}
+    profile.practitioner_role: {"element": "PractitionerRole.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-practitioner-role"}}
+    patient.philsys: {"element": "Patient.identifier:PHCorePhilSysID", "trace": "TR-045", "gen": {"same": "TD-A16:patient.philsys"}}
+    patient.philhealth: {"element": "Patient.identifier:PHCorePhilHealthID", "trace": "TR-045", "gen": {"same": "TD-A16:patient.philhealth"}}
+    practitioner.given: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "given"}}}
+    practitioner.family: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "family"}}}
+    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
+    referral.requester: {"element": "ServiceRequest.requester", "trace": "TR-012", "gen": {"registry": {"name": "nhwr"}}}
+    facility.referring: {"element": "Task.requester", "trace": "TR-040", "gen": {"same": "TD-A17:referral.performer"}}
+    referral.identifier: {"element": "ServiceRequest.identifier", "gen": {"identifier": {"kind": "referral"}}}
+    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
+    referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
+    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["165197003"]}}}
+    referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P12D", "-P11D"]}}}
+    referral.based_on: {"element": "ServiceRequest.basedOn", "trace": "TR-049", "gen": {"same": "TD-A17:referral.identifier"}}
+    task.part_of: {"element": "Task.partOf", "gen": {"same": "TD-A17:task.identifier"}}
+    encounter.status: {"element": "Encounter.status", "trace": "TR-042", "gen": {"const": {"system": "http://hl7.org/fhir/encounter-status", "code": "finished"}}}
+    encounter.class: {"element": "Encounter.class", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "AMB", "display": "ambulatory"}}}
+    encounter.start: {"element": "Encounter.period", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P13D", "-P12D"]}}}
+    encounter.end: {"element": "Encounter.period", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P13D", "-P12D"]}}}
+    vitals.category: {"element": "Observation.category", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/observation-category", "code": "vital-signs"}}}
+    vitals.bp_panel_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "85354-9", "display": "Blood pressure panel"}}}
+    vitals.bp_systolic_code: {"element": "Observation.component", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "8480-6", "display": "Systolic blood pressure"}}}
+    vitals.bp_diastolic_code: {"element": "Observation.component", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "8462-4", "display": "Diastolic blood pressure"}}}
+    vitals.bp_systolic: {"element": "Observation.component", "trace": "TR-033", "gen": {"int": {"min": 125, "max": 165, "unit": {"ucum": "mm[Hg]", "display": "millimeter of mercury"}}}}
+    vitals.bp_diastolic: {"element": "Observation.component", "trace": "TR-033", "gen": {"int": {"min": 70, "max": 95, "unit": {"ucum": "mm[Hg]", "display": "millimeter of mercury"}}}}
+    vitals.heart_rate_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "8867-4", "display": "Heart rate"}}}
+    vitals.heart_rate: {"element": "Observation.value[x]", "trace": "TR-033", "gen": {"int": {"min": 68, "max": 95, "unit": {"ucum": "/min", "display": "beats/minute"}}}}
+    vitals.respiratory_rate_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "9279-1", "display": "Respiratory rate"}}}
+    vitals.respiratory_rate: {"element": "Observation.value[x]", "trace": "TR-033", "gen": {"int": {"min": 14, "max": 20, "unit": {"ucum": "/min", "display": "breaths/minute"}}}}
+    vitals.oxygen_saturation_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "2708-6", "display": "Oxygen saturation in arterial blood"}}}
+    vitals.oxygen_saturation: {"element": "Observation.value[x]", "trace": "TR-033", "gen": {"int": {"min": 95, "max": 99, "unit": {"ucum": "%", "display": "percent"}}}}
+    vitals.temperature_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "8310-5", "display": "Body temperature"}}}
+    vitals.temperature: {"element": "Observation.value[x]", "trace": "TR-033", "gen": {"decimal": {"min": 36.4, "max": 37.4, "places": 1, "unit": {"ucum": "Cel", "display": "degree Celsius"}}}}
+    vitals.weight_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "29463-7", "display": "Body weight"}}}
+    vitals.weight: {"element": "Observation.value[x]", "trace": "TR-033", "gen": {"decimal": {"min": 60.0, "max": 95.0, "places": 1, "unit": {"ucum": "kg", "display": "kilogram"}}}}
+    complaint.text: {"element": "Condition.code.text", "trace": "TR-030", "gen": {"text": {"words": [1, 2], "with_tag": true}}}
+    complaint.history: {"element": "Condition.note", "trace": "TR-032", "gen": {"const": "The ankle-brachial index of the right leg is low. The leg is cool to the touch. An arterial duplex study is needed."}}
+    impression.code: {"element": "Condition.code", "trace": "TR-031", "gen": {"const": {"system": "http://hl7.org/fhir/sid/icd-10", "code": "I73.9", "display": "Peripheral vascular disease, unspecified"}}}
+    impression.category: {"element": "Condition.category", "trace": "TR-031", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}}}
+    treatment.procedure: {"element": "Procedure.code", "gen": {"const": {"system": "http://snomed.info/sct", "code": "225358003", "display": "Wound care"}}}
+    treatment.note: {"element": "Procedure.note", "gen": {"const": "The wound was cleaned and dressed. The ankle-brachial index was measured on both legs."}}
+    treatment.performed: {"element": "Procedure.performed[x]", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P13D", "-P12D"]}}}
+    task.identifier: {"element": "Task.identifier", "gen": {"identifier": {"kind": "referral"}}}
+    task.status_requested: {"element": "Task.status", "trace": "TR-038", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "requested"}}}
+    task.authored: {"element": "Task.authoredOn", "trace": "TR-041", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P12D", "-P11D"]}}}
+    signature.recorded: {"element": "Provenance.recorded", "trace": "TR-037", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P12D", "-P11D"]}}}
+  invariants:
+  - {"before": ["encounter.start", "encounter.end"]}
+  - {"before": ["encounter.end", "referral.authored"]}
+  - {"before": ["referral.authored", "signature.recorded"]}
+- id: TD-A19
+  status: active
+  purpose: Arc 3, hop 3 response. The registrant does the arterial duplex study and completes the Task of TD-A18. It changes the Task from received to accepted to completed, with the output.
+  exercises: ["TS2-11.1", "TS2-11.2", "TS2-11.4", "TS2-13"]
+  repeat: 1
+  awaits: update
+  fields:
+    profile.task: {"element": "Task.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task"}}
+    task.identifier: {"element": "Task.identifier", "gen": {"same": "TD-A18:task.identifier"}}
+    task.status_received: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "received"}}}
+    task.received_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P11D", "-P10D"]}}}
+    task.status_accepted: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "accepted"}}}
+    task.accepted_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P10D", "-P9D"]}}}
+    task.status_completed: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "completed"}}}
+    task.completed_at: {"element": "Task.executionPeriod", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P9D", "-P8D"]}}}
+    task.output_type: {"element": "Task.output.type", "gen": {"const": {"system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow", "code": "consultation-summary", "display": "Consultation summary"}}}
+    task.output_text: {"element": "Task.output.value[x]", "gen": {"const": "The arterial duplex study shows narrowing of the arteries of the right leg. The study report is in the back-referral."}}
+  invariants:
+  - {"before": ["task.received_at", "task.accepted_at"]}
+  - {"before": ["task.accepted_at", "task.completed_at"]}
+- id: TD-A20
+  status: active
+  purpose: Arc 3, hop 4. The registrant sends the back-referral to the first facility of the arc (the primary care facility of TD-A16). It states the final diagnosis, the treatment given and the follow-up instructions. It links to hop 3, the referral that it answers.
+  exercises: ["TS4-01", "TS4-02", "TS4-03", "TS1-06"]
+  repeat: 1
+  awaits: send
+  fields:
+    profile.service_request: {"element": "ServiceRequest.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-service-request"}}
+    profile.task: {"element": "Task.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task"}}
+    profile.encounter: {"element": "Encounter.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-encounter"}}
+    profile.observation: {"element": "Observation.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-observation"}}
+    profile.condition: {"element": "Condition.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-condition"}}
+    profile.procedure: {"element": "Procedure.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-procedure"}}
+    profile.provenance: {"element": "Provenance.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-provenance"}}
+    profile.patient: {"element": "Patient.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-patient"}}
+    profile.practitioner: {"element": "Practitioner.meta", "gen": {"const": "https://fhir.doh.gov.ph/phcore/StructureDefinition/ph-core-practitioner"}}
+    profile.practitioner_role: {"element": "PractitionerRole.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-practitioner-role"}}
+    patient.philsys: {"element": "Patient.identifier:PHCorePhilSysID", "trace": "TR-045", "gen": {"same": "TD-A16:patient.philsys"}}
+    patient.philhealth: {"element": "Patient.identifier:PHCorePhilHealthID", "trace": "TR-045", "gen": {"same": "TD-A16:patient.philhealth"}}
+    practitioner.given: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "given"}}}
+    practitioner.family: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "family"}}}
+    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
+    referral.requester: {"element": "ServiceRequest.requester", "trace": "TR-012", "gen": {"registry": {"name": "nhwr"}}}
+    referral.performer: {"element": "ServiceRequest.performer", "trace": "TR-028", "gen": {"same": "TD-A16:facility.referring"}}
+    referral.identifier: {"element": "ServiceRequest.identifier", "gen": {"identifier": {"kind": "tag"}}}
+    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
+    referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
+    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["3457005"]}}}
+    referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P7D", "-P6D"]}}}
+    referral.based_on: {"element": "ServiceRequest.basedOn", "trace": "TR-049", "gen": {"same": "TD-A18:referral.identifier"}}
+    task.part_of: {"element": "Task.partOf", "gen": {"same": "TD-A18:task.identifier"}}
+    encounter.status: {"element": "Encounter.status", "trace": "TR-042", "gen": {"const": {"system": "http://hl7.org/fhir/encounter-status", "code": "finished"}}}
+    encounter.class: {"element": "Encounter.class", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "AMB", "display": "ambulatory"}}}
+    encounter.start: {"element": "Encounter.period", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P8D", "-P7D"]}}}
+    encounter.end: {"element": "Encounter.period", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P8D", "-P7D"]}}}
+    vitals.category: {"element": "Observation.category", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/observation-category", "code": "vital-signs"}}}
+    vitals.bp_panel_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "85354-9", "display": "Blood pressure panel"}}}
+    vitals.bp_systolic_code: {"element": "Observation.component", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "8480-6", "display": "Systolic blood pressure"}}}
+    vitals.bp_diastolic_code: {"element": "Observation.component", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "8462-4", "display": "Diastolic blood pressure"}}}
+    vitals.bp_systolic: {"element": "Observation.component", "trace": "TR-033", "gen": {"int": {"min": 125, "max": 165, "unit": {"ucum": "mm[Hg]", "display": "millimeter of mercury"}}}}
+    vitals.bp_diastolic: {"element": "Observation.component", "trace": "TR-033", "gen": {"int": {"min": 70, "max": 95, "unit": {"ucum": "mm[Hg]", "display": "millimeter of mercury"}}}}
+    vitals.heart_rate_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "8867-4", "display": "Heart rate"}}}
+    vitals.heart_rate: {"element": "Observation.value[x]", "trace": "TR-033", "gen": {"int": {"min": 68, "max": 95, "unit": {"ucum": "/min", "display": "beats/minute"}}}}
+    vitals.respiratory_rate_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "9279-1", "display": "Respiratory rate"}}}
+    vitals.respiratory_rate: {"element": "Observation.value[x]", "trace": "TR-033", "gen": {"int": {"min": 14, "max": 20, "unit": {"ucum": "/min", "display": "breaths/minute"}}}}
+    vitals.oxygen_saturation_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "2708-6", "display": "Oxygen saturation in arterial blood"}}}
+    vitals.oxygen_saturation: {"element": "Observation.value[x]", "trace": "TR-033", "gen": {"int": {"min": 95, "max": 99, "unit": {"ucum": "%", "display": "percent"}}}}
+    vitals.temperature_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "8310-5", "display": "Body temperature"}}}
+    vitals.temperature: {"element": "Observation.value[x]", "trace": "TR-033", "gen": {"decimal": {"min": 36.4, "max": 37.4, "places": 1, "unit": {"ucum": "Cel", "display": "degree Celsius"}}}}
+    vitals.weight_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "29463-7", "display": "Body weight"}}}
+    vitals.weight: {"element": "Observation.value[x]", "trace": "TR-033", "gen": {"decimal": {"min": 60.0, "max": 95.0, "places": 1, "unit": {"ucum": "kg", "display": "kilogram"}}}}
+    complaint.text: {"element": "Condition.code.text", "trace": "TR-030", "gen": {"text": {"words": [1, 2], "with_tag": true}}}
+    complaint.history: {"element": "Condition.note", "trace": "TR-032", "gen": {"const": "The arterial duplex study shows narrowing of the arteries of the right leg. The ulcer is clean. The patient is stable for care at the primary care facility."}}
+    impression.code: {"element": "Condition.code", "trace": "TR-031", "gen": {"const": {"system": "http://hl7.org/fhir/sid/icd-10", "code": "I73.9", "display": "Peripheral vascular disease, unspecified"}}}
+    impression.category: {"element": "Condition.category", "trace": "TR-031", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}}}
+    treatment.procedure: {"element": "Procedure.code", "gen": {"const": {"system": "http://snomed.info/sct", "code": "225358003", "display": "Wound care"}}}
+    treatment.note: {"element": "Procedure.note", "gen": {"const": "The wound was cleaned and dressed. A plan for blood-flow care was started and explained to the patient."}}
+    treatment.performed: {"element": "Procedure.performed[x]", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P8D", "-P7D"]}}}
+    task.identifier: {"element": "Task.identifier", "gen": {"same": "referral.identifier"}}
+    task.status_requested: {"element": "Task.status", "trace": "TR-038", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "requested"}}}
+    task.authored: {"element": "Task.authoredOn", "trace": "TR-041", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P7D", "-P6D"]}}}
+    task.status_received: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "received"}}}
+    task.received_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P6D", "-P5D"]}}}
+    task.status_accepted: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "accepted"}}}
+    task.accepted_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P5D", "-P4D"]}}}
+    task.status_completed: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "completed"}}}
+    task.completed_at: {"element": "Task.executionPeriod", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P4D", "-P3D"]}}}
+    task.output_type: {"element": "Task.output.type", "gen": {"const": {"system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow", "code": "consultation-summary", "display": "Consultation summary"}}}
+    task.output_text: {"element": "Task.output.value[x]", "gen": {"const": "The back-referral to the primary care facility is done. Primary care continues the care."}}
+    signature.recorded: {"element": "Provenance.recorded", "trace": "TR-037", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P7D", "-P6D"]}}}
+    backref.final_diagnosis: {"element": "Condition.code", "trace": "TR-031", "gen": {"const": {"system": "http://hl7.org/fhir/sid/icd-10", "code": "E11.5", "display": "Type 2 diabetes mellitus with peripheral circulatory complications"}}}
+    backref.follow_up: {"element": "ServiceRequest.note", "gen": {"const": "Dress the wound twice a week. Check both feet at each visit. Keep weight off the left foot. Return to the primary care facility in one week. Send the patient back to the apex hospital if the wound gets worse."}}
+  invariants:
+  - {"before": ["encounter.start", "encounter.end"]}
+  - {"before": ["encounter.end", "referral.authored"]}
+  - {"before": ["referral.authored", "signature.recorded"]}
+  - {"before": ["referral.authored", "task.received_at"]}
+  - {"before": ["task.received_at", "task.accepted_at"]}
+  - {"before": ["task.accepted_at", "task.completed_at"]}
+- id: TD-A21
+  status: active
+  purpose: Declined, the response. The registrant receives the referral of TD-A08 and rejects it with a reason (capacity is full).
+  exercises: ["TS2-11.3", "TS2-13.3", "L3-05.1"]
+  repeat: 1
+  awaits: update
+  fields:
+    profile.task: {"element": "Task.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task"}}
+    task.identifier: {"element": "Task.identifier", "gen": {"same": "TD-A08:task.identifier"}}
+    task.status_received: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "received"}}}
+    task.received_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT1H", "-PT40M"]}}}
+    task.status_rejected: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "rejected"}}}
+    task.rejected_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT40M", "-PT30M"]}}}
+    task.status_reason: {"element": "Task.statusReason", "trace": "TR-047", "gen": {"const": {"system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow", "code": "capacity-full", "display": "Capacity full"}}}
+  invariants:
+  - {"before": ["task.received_at", "task.rejected_at"]}
+- id: TD-A22
+  status: active
+  purpose: Cancelled, the action. The registrant cancels the referral of TD-A10 before the receiving facility acts. The receiving EMR shows it as cancelled.
+  exercises: ["L4-11"]
+  repeat: 1
+  awaits: update
+  fields:
+    profile.task: {"element": "Task.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task"}}
+    profile.service_request: {"element": "ServiceRequest.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-service-request"}}
+    task.identifier: {"element": "Task.identifier", "gen": {"same": "TD-A10:task.identifier"}}
+    task.status_cancelled: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "cancelled"}}}
+    task.cancelled_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT50M", "-PT10M"]}}}
+    referral.identifier: {"element": "ServiceRequest.identifier", "gen": {"same": "TD-A10:referral.identifier"}}
+    referral.status_after: {"element": "ServiceRequest.status", "trace": "TR-029", "gen": {"const": {"system": "http://hl7.org/fhir/request-status", "code": "revoked"}}}
