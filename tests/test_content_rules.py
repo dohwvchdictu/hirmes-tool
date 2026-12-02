@@ -89,6 +89,31 @@ def test_open_thresholds_and_policy_status_unchanged():
     assert rest == {"L0": 0.9, "L1": 0.85, "L2D": 0.85, "L3": 0.85, "L4": 0.75}
     assert s["policy"]["status"] == "Proposed"
 
+TEAM_KEYS = ["technical_lead", "validator_1", "validator_2", "validator_3", "administrator", "observer_1", "observer_2"]
+SIGN_OFF = ["validator_1", "validator_2", "validator_3", "observer_1", "observer_2", "administrator", "technical_lead"]
+ADMINISTRATOR_REQUIRED = False  # open question 6, decided 2 Dec 2026: optional
+
+
+def team():
+    doc = load_yaml(ROOT / "criteria" / "profile.yaml")
+    return next(s["team"] for s in doc["sections"] if s.get("team"))
+
+
+def test_team_keys_and_sign_off_order_unchanged():
+    t = team()
+    assert [r["key"] for r in t["roles"]] == TEAM_KEYS and t["sign_off"] == SIGN_OFF
+
+
+def test_observer_rows_are_recorded_by_a_validator():
+    roles = {r["key"]: r for r in team()["roles"]}
+    assert roles["observer_1"].get("required") is True
+    assert "no account" in roles["observer_1"]["help"] and "validator records" in roles["observer_1"]["help"]
+
+
+def test_administrator_row_matches_decision():
+    roles = {r["key"]: r for r in team()["roles"]}
+    assert bool(roles["administrator"].get("required")) is ADMINISTRATOR_REQUIRED
+
 
 if __name__ == "__main__":  # same runner as the other test scripts: prints "OK (<n> tests)"
     tests = [f for n, f in sorted(globals().items()) if n.startswith("test_")]

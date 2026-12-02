@@ -12,15 +12,15 @@ sections:
   - term: Third-party EMR provider / in-house system
     meaning: 'Applicant categories: a commercial product offered to many facilities, or a system developed by or for one facility / LGU.'
   - term: Regional Validation Team
-    meaning: 'The team that conducts the evaluation: 1 Technical Lead, 2 to 3 Validators, 1 Administrator and 1 to 2 Observers. Recorded in System Profile section C.'
+    meaning: 'The team that conducts the evaluation: 1 Technical Lead, 2 to 3 Validators, 1 Administrator (optional sign-off row) and 1 to 2 Observers. Recorded in System Profile section C.'
   - term: Technical Lead
     meaning: Supervises the evaluation, decides on equivalent controls, and approves the validation results and the conformance decision.
   - term: Validator
     meaning: Conducts the testing using the Validator's Guide, records results and evidence references, re-tests corrected items and recommends approval.
   - term: Administrator
-    meaning: Processes the application, assigns the Application No., keeps the logbook and evidence repository, schedules sessions, invites Observers and facilitates signing of the certificate.
+    meaning: Processes the application, assigns the Application No., keeps the logbook and evidence repository, schedules sessions, adds the Observers to a formal session and facilitates signing of the certificate.
   - term: Observer
-    meaning: A representative of an LGU, hospital, academic or research institution or other agency who witnesses the validation to ensure unbiased processing. Observers do not score.
+    meaning: A representative of an LGU, hospital, academic or research institution or other agency who witnesses the validation to ensure unbiased processing. Observers do not score. An Observer has no account. A Validator records the Observer's acknowledgement on the Witnessed by row.
   - term: Conducting office
     meaning: The DOH office or region that conducts the validation (System Profile C.14); printed in the report's system profile and on the certificate, above the certificate number (not on the letterhead).
   - term: Application No.
