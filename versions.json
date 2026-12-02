@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-25T09:28:17+00:00",
+ "generated": "2026-12-02T02:52:36+00:00",
  "repository": "https://github.com/dohwvchdictu/hirmes-tool",
  "latest": null,
  "releases": [],
@@ -29,5 +29,29 @@
    }
   }
  ],
- "branches": []
+ "branches": [
+  {
+   "ref": "feat/traceability",
+   "ref_type": "branch",
+   "kind": "branch",
+   "path": "preview/feat-traceability",
+   "commit": "34c55f7",
+   "commit_date": "2026-10-26T14:03:11+08:00",
+   "subject": "feat(TR): trace TR- entries to pinned PH Core 0.2.1 and PHeReF 0.1.0 IGs (traceability follow-on)",
+   "built": "2026-12-02 10:52 PHT",
+   "built_iso": "2026-12-02T02:52:29+00:00",
+   "ok": true,
+   "files": {
+    "workbook": "testing-criteria-scorecard-unreleased-draft.xlsx",
+    "change_summary": "CHANGE-SUMMARY.md",
+    "scorecard": "index.html"
+   },
+   "version": "unreleased draft",
+   "label": "unreleased draft \u00b7 branch feat/traceability \u00b7 commit 34c55f7",
+   "counts": {
+    "criteria": 103,
+    "sub_items": 272
+   }
+  }
+ ]
 }
