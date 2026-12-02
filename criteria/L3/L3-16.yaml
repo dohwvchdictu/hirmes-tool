@@ -19,13 +19,13 @@ validator_guide: |
   Calculation rule: IND-10.
 sub_items:
 - id: L3-16.1
-  text: 'Rank 1: J18.9 Pneumonia, unspecified matches'
+  text: 'Rank 1: E11.5 Type 2 diabetes mellitus with peripheral circulatory complications matches'
   critical: false
 - id: L3-16.2
-  text: 'Rank 2: E11.5 Type 2 diabetes mellitus with peripheral circulatory complications matches'
+  text: 'Rank 2: I73.9 Peripheral vascular disease, unspecified matches'
   critical: false
 - id: L3-16.3
-  text: 'Rank 3: I73.9 Peripheral vascular disease, unspecified matches'
+  text: 'Rank 3: J18.9 Pneumonia, unspecified matches'
   critical: false
 - id: L3-16.4
   text: 'Rank 4: I70.2 Atherosclerosis of arteries of the extremities matches'

@@ -14,10 +14,10 @@ developer_guide: |
 
   Purpose: This closes the care loop: the patient's home facility knows what happened.
 validator_guide: |
-  Send the vascular chain TD-A03 to TD-A05. Then send the back-referral TD-A06 from the apex hospital. The follow-up visit TD-A07 links to it. Met if all of these are true:
-  (a) The back-referral is on the SHR and it is addressed to the first facility (the referring facility of TD-A03).
-  (b) It is linked to the referral that it answers, TD-A05 (ServiceRequest.basedOn, Task.partOf, or both).
-  (c) It appears at the EMR of the first facility.
+  Use arc 3 of the vascular chain. The registrant is the apex hospital. ACHIEVE seeds hops 1 and 2 (TD-A16, TD-A17). Hop 3 (TD-A18) arrives at the registrant. The registrant completes it (TD-A19) and sends the back-referral TD-A20. For the receiving side, use arc 1: the back-referral TD-A06 arrives at the registrant, which is the first facility of that arc. Met if all of these are true:
+  (a) The back-referral TD-A20 is on the SHR and it is addressed to the first facility of arc 3 (the referring facility of TD-A16).
+  (b) It is linked to the referral that it answers, TD-A18 (ServiceRequest.basedOn, Task.partOf, or both).
+  (c) In arc 1, the back-referral TD-A06 appears at the EMR of the registrant. The follow-up visit TD-A07 links to it.
 history:
 - moved_from: L4-01
   decision: ACHIEVE decision C5 (2 Dec 2026)

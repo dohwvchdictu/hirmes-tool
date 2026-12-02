@@ -168,7 +168,7 @@ result shows the range of levels passed, for example "YES (Levels 0–4 passed)"
 
 | **Section** | **Content** | **Used in** |
 |---|---|---|
-| **A: Test referral** | Standard fictional values. The evaluator enters them at the referring EMR and compares them at the receiving EMR. TD-A03 to TD-A12 follow a clinical story, the vascular chain, so that the evaluator judges real use. The patient, the facilities, the vital values, the dates and the times change with the run. | TS0, TS1, TS2, TS4 |
+| **A: Test referral** | Standard fictional values. The evaluator enters them at the referring EMR and compares them at the receiving EMR. TD-A03 to TD-A22 follow a clinical story, the vascular chain, so that the evaluator judges real use. The registrant acts only as its own facility, in one of three places of the chain. The patient, the facilities, the vital values, the dates and the times change with the run. | TS0, TS1, TS2, TS4 |
 | **B: Reconciliation set** | 10 known referrals with automatically calculated expected report values. | L3-03 to L3-16, L3-20.2 |
 | **C: Level 3 edge cases** | 6 referrals that the DOH loads on the SHR before the test. They have fixed time stamps in a separate reporting month (month boundary, late update, duplicate, cancelled, status change, filter case). | L3-17 to L3-21 |
 | **D: Error inputs** | Error, duplicate, outage and security inputs (TD-D01 to TD-D22), with expected results fixed before the test. | Level 4: TS3-, TEC-09, TEC-13 |

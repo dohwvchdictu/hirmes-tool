@@ -116,7 +116,7 @@ values. Edit a rule in one commit: `feat(testdata): <what changed>`.
 | File | Content | Schema |
 | --- | --- | --- |
 | `testdata/identifiers.yaml` | The identifier ranges (PhilSys, PhilHealth, item tag, referral). `placeholder: true` marks a range that the DOH has not issued. | `schema/testdata.schema.json` |
-| `testdata/A.yaml` | Section A. The test referral (TD-A01), the three referrals for one patient (TD-A02), the vascular chain (TD-A03 to TD-A07) and its variants (TD-A08 to TD-A12). | the same |
+| `testdata/A.yaml` | Section A. The test referral (TD-A01), the three referrals for one patient (TD-A02), the vascular chain in three arcs (TD-A03 to TD-A07, TD-A13 to TD-A20), its variants (TD-A08 to TD-A12) and their updates (TD-A21, TD-A22). The registrant acts only as its own facility. | the same |
 | `testdata/B.yaml`, `testdata/C.yaml` | Sections B and C. Slots, a template, one row for each referral and the expected report values. | the same |
 | `testdata/D.yaml` | Section D. One exception for each scenario (TD-D01 to TD-D22). | the same |
 
