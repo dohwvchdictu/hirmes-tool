@@ -339,6 +339,7 @@ TS2-2.xx and TS2-T.xx ranges (audit §10, item 1).
 
 ### Policy (thresholds, weights, critical flags)
 
+- **2A, 2B and 2C**: Raise the pass threshold to 100%. *(affects scoring)*
 - **2A**: Decrease the TS0 pass threshold from 100% to 85%. Critical items and ★ sub-items MUST still be Met. *(affects scoring)*
 - Add ★ critical sub-items (`critical: subs`). A criterion fails critically when a ★ sub-item is Not Met or N/A. *(affects scoring)*
 - Extend the pass rule: each critical item and each ★ sub-item MUST be Met. *(affects scoring)*

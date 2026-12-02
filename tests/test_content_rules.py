@@ -78,6 +78,18 @@ def test_l0_05_accepts_a_meeting_or_a_response_letter():
     assert all("response letter" in s["text"] for s in c["sub_items"])
 
 
+def test_l2abc_pass_mark_is_100_percent():
+    th = load_yaml(SCORING_FILE)["thresholds"]
+    assert (th["L2A"], th["L2B"], th["L2C"]) == (1.0, 1.0, 1.0)
+
+
+def test_open_thresholds_and_policy_status_unchanged():
+    s = load_yaml(SCORING_FILE)
+    rest = {k: v for k, v in s["thresholds"].items() if k not in ("L2A", "L2B", "L2C")}
+    assert rest == {"L0": 0.9, "L1": 0.85, "L2D": 0.85, "L3": 0.85, "L4": 0.75}
+    assert s["policy"]["status"] == "Proposed"
+
+
 if __name__ == "__main__":  # same runner as the other test scripts: prints "OK (<n> tests)"
     tests = [f for n, f in sorted(globals().items()) if n.startswith("test_")]
     for t in tests:

@@ -64,9 +64,9 @@ comes from evidence, not from the opinion of the evaluator.
 |---|---|---|
 | **0: Application & Commitment** | The vendor applied formally, identified the system and gave the names of the accountable contacts. | 90% |
 | **1: Product Documentation** | Process flows, user manual, supported FHIR interactions, architecture (integration level), security design, release management. | 85% |
-| **2A: TS0 Terminology & Registries** | Coded values and identifiers come from official sources. This part is a gate inside Level 2. Test it first. | 85% |
-| **2B: TS1 Submission** | A referral gets to the SHR complete and correct, and the patient is not duplicated. | 85% |
-| **2C: TS2 Retrieval** | The receiving facility finds, shows and updates the referral. Each status has a time stamp. | 85% |
+| **2A: TS0 Terminology & Registries** | Coded values and identifiers come from official sources. This part is a gate inside Level 2. Test it first. | 100% |
+| **2B: TS1 Submission** | A referral gets to the SHR complete and correct, and the patient is not duplicated. | 100% |
+| **2C: TS2 Retrieval** | The receiving facility finds, shows and updates the referral. Each status has a time stamp. | 100% |
 | **2D: Security, Reliability & Exception Handling** | Safeguards and access boundaries operate when a user uses the system (TEC-). Wrong, duplicated or interrupted exchanges fail safely and recover (TS3-). | 85% |
 | **3: Reports & Dashboard** | Reports give exactly the values of the known test referrals, with the Indicator Definitions (Chapter 6). | 85% |
 | **4: Advanced** | Core-track items (back-referral, multi-tier chain) and Maturity items. The Core-track items move to Level 2 when the IG models them. | 75% |
