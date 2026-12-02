@@ -1,28 +1,31 @@
 id: L0-05
 status: active
 section: Coordination
-title: Contact persons (from L0-02) attended the initial coordination meeting with the Regional Validation Team (in person or virtual)
+title: Contact persons (from L0-02) took part in the initial coordination with the Regional Validation Team, in a meeting (virtual or face-to-face) or by a response letter
 critical: 'no'
 weight: 1
 scoring: count
 validation_role: Validator
-evidence: Attendance sheet or minutes of the coordination meeting
+evidence: Attendance sheet or minutes of the coordination meeting, or the response letter (PDF)
 developer_guide: |
-  Ensure that the three contact persons attend the initial coordination meeting with the Regional Validation Team (in person or virtual). At the meeting, they agree on the process and the schedule.
+  The conducting office chooses a coordination meeting or a response letter.
+  Meeting: make sure that the three contact persons attend the meeting, virtual or face-to-face. At the meeting, they agree on the process and the schedule.
+  Response letter: reply to the letter of the office. Name the three contact persons in your reply. Confirm the process and the schedule. Upload the reply as one PDF.
 
   Purpose: The vendor understands the process and the schedule before testing begins.
 validator_guide: |
-  Count the contact persons in the attendance sheet / minutes of the coordination meeting.
+  Meeting: count the contact persons in the attendance sheet or the minutes of the meeting.
+  Response letter: count the contact persons that the letter names.
   Mark each sub-item (↳) below. The tool counts Achieved automatically.
 sub_items:
 - id: L0-05.1
-  text: Product / technical lead attended the coordination meeting
+  text: Product / technical lead attended the coordination meeting or is named in the response letter
   critical: false
 - id: L0-05.2
-  text: Integration (FHIR) developer attended the coordination meeting
+  text: Integration developer attended the coordination meeting or is named in the response letter
   critical: false
 - id: L0-05.3
-  text: Data privacy contact attended the coordination meeting
+  text: Data privacy contact attended the coordination meeting or is named in the response letter
   critical: false
 traces:
   fhir_traceability: []

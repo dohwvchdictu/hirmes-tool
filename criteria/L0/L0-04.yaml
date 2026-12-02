@@ -1,17 +1,21 @@
 id: L0-04
 status: active
 section: Commitment
-title: Signed undertaking to conform to the PH Core and PHeReF IGs, to be re-tested on IG version change or major system release, and to use only test data on the sandbox
+title: Signed Undertaking and Conformance Statement (Part D of the application form) to conform to the PH Core and PHeReF IGs, to apply for re-testing before a major system release, and to use only synthetic test data on the sandbox
 critical: 'yes'
 weight: 2
 scoring: binary
 validation_role: Validator
-evidence: Signed undertaking
+evidence: Part D of the signed application form LHIE-AF-L0 (the same upload as L0-01)
 developer_guide: |
-  Sign the undertaking to: (1) conform to PH Core and PHeReF, (2) request re-testing on IG version change or major release, and (3) use only test data on the sandbox.
+  Part D of the application form is the undertaking. The Head of the Office signs it once, with the form for L0-01.
+  In Part D you agree to: (1) conform to PH Core and PHeReF, (2) test the system yourself in the sandbox when the DOH adopts a new IG version, and apply for re-testing before a major release, and (3) use only synthetic test data on the sandbox.
 
   Purpose: The IGs are drafts. Thus the vendor agrees to stay current with the IG updates. Testing uses no real patient data.
-validator_guide: Check that the signed undertaking names both IGs, the re-test clause and the test-data-only clause.
+validator_guide: |
+  Use the signed form of L0-01.
+  Check that Part D is signed, and that clause (b) names the PH Core and PHeReF versions of the release under test.
+  Check that Part D has the re-testing clause (b.2) and the synthetic-test-data clause (d).
 traces:
   fhir_traceability: []
   technical_baseline: []
