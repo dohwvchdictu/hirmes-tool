@@ -550,6 +550,11 @@ def td_times(fields: dict) -> dict:
 def check_testdata_chronology(td: dict, err) -> None:
     """The `after` key, the action anchor and the chronology of Section A.
 
+    `after` names an earlier scenario. The scenario is due only when the step of that scenario is done: a matched registrant
+    transaction (send, update), or a successful write of ACHIEVE to the SHR (none, receive). A scenario that links to a scenario with
+    `after`, to a scenario that the registrant sends, or to one that the registrant updates, has `after` too: the order runs through
+    the whole arc.
+
     An action time is the time at which a step runs. It is later than the reveal time and later than every time of an earlier
     step of the same arc. A registrant never gets an identifier for an item that it sends: the registrant's EMR assigns it."""
     doc = td["sections"].get("A")
@@ -564,24 +569,28 @@ def check_testdata_chronology(td: dict, err) -> None:
         before = set()
         after = s.get("after")
         if after is not None:
-            if after not in scen or after == sid:
+            if after not in scen:
                 err(f"{where}: {sid}: after {after} is not a scenario of Section A")
-            elif scen[after]["awaits"] not in ("send", "update"):
-                err(f"{where}: {sid}: after {after} is not a scenario with a registrant transaction (awaits send or update)")
+            elif list(scen).index(after) >= list(scen).index(sid):
+                err(f"{where}: {sid}: after {after} is not an earlier scenario of Section A")
             else:
                 before.add(after)
-        sent = set()
+        pointed = set()      # the scenarios whose items this scenario links to
         for key, f in fields.items():
             ref = f["gen"].get("same")
             if ref and ":" in ref:
                 target, tkey = ref.split(":")
                 if target in scen and target != sid and tkey.split(".")[0] in ITEM_GROUPS:
                     before.add(target)
-                    if scen[target]["awaits"] == "send":
-                        sent.add(target)
-        for target in sorted(sent):
-            if after != target:
-                err(f"{where}: {sid}: a same value points to {target}, which the registrant sends, so the scenario MUST have after: {target}")
+                    pointed.add(target)
+        for target in sorted(pointed):
+            if scen[target]["awaits"] == "send":
+                if after != target:
+                    err(f"{where}: {sid}: a same value points to {target}, which the registrant sends, so the scenario MUST have after: {target}")
+            elif after is None and "after" in scen[target]:
+                err(f"{where}: {sid}: a same value points to {target}, which has an after key, so the scenario MUST have after")
+            elif after is None and scen[target]["awaits"] == "update":
+                err(f"{where}: {sid}: a same value points to {target}, which the registrant updates, so the scenario MUST have after")
         preds[sid] = before
         if s["awaits"] == "send":
             for key in ("referral.identifier", "task.identifier"):

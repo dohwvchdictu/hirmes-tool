@@ -198,7 +198,7 @@
         "exercises": {"type": "array", "items": {"$ref": "#/$defs/criterion_ref"}, "uniqueItems": true},
         "repeat": {"type": "integer", "minimum": 1},
         "awaits": {"enum": ["send", "receive", "update", "none"]},
-        "after": {"type": "string", "pattern": "^TD-A[0-9]{2}$"},
+        "after": {"type": "string", "pattern": "^TD-A[0-9]{2}$", "description": "An earlier scenario of Section A. This scenario is due only when the step of that scenario is done: a matched registrant transaction (send, update), or a successful write of ACHIEVE to the SHR (none, receive)."},
         "fields": {"$ref": "#/$defs/fields"},
         "invariants": {
           "type": "array",

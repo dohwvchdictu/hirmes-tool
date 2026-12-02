@@ -12,9 +12,12 @@
 # sends has no referral.identifier and no task.identifier. The tag stays in the chief complaint text (TR-030). A `same` value that
 # points to an item that the registrant sends (a field of its referral, Task or chief complaint) means the SHR resource that ACHIEVE
 # matched by the tag of that item. The resource type follows the linking element: ServiceRequest.basedOn is the ServiceRequest,
-# and Task.partOf is the Task. A scenario that has such a `same` value has the key `after: <scenario id>` with that scenario. It is
-# due only when the registrant transaction of that scenario is matched. A `same` value that points to a seeded item is due when that
-# item is seeded.
+# and Task.partOf is the Task.
+# after: <scenario id> names an earlier scenario of this file. The scenario is due only when the step of that scenario is done. For
+# send and update, done means that the registrant transaction is matched. For none and receive, done means that the write of ACHIEVE
+# to the SHR succeeded. A scenario with a `same` value that points to an item of a scenario that has `after`, that the registrant
+# sends or that the registrant updates has `after` too, so the order runs through the whole arc. When the target is a scenario
+# that the registrant sends, `after` is that scenario.
 # Time: a registrant-typed time is near the reveal, as in TD-A01 (-PT2H to -PT10M). No referral that the registrant sends is
 # backdated by days. A step that comes after a registrant action uses the datetime anchor `action`: the time at which the step
 # runs. The offset of an action time is not negative. It is the time that passes after the step starts, and ACHIEVE stamps it when
@@ -376,6 +379,7 @@ scenarios:
   exercises: ["TS4-03"]
   repeat: 1
   awaits: none
+  after: TD-A04
   fields:
     profile.service_request: {"element": "ServiceRequest.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-service-request"}}
     profile.task: {"element": "Task.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task"}}
@@ -455,6 +459,7 @@ scenarios:
   exercises: ["TS4-01", "TS4-02", "TS4-03", "TS2-02", "TS2-04"]
   repeat: 1
   awaits: receive
+  after: TD-A05
   fields:
     profile.service_request: {"element": "ServiceRequest.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-service-request"}}
     profile.task: {"element": "Task.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task"}}
@@ -523,6 +528,7 @@ scenarios:
   exercises: ["TS2-11.1", "TS2-11.2", "TS2-11.4", "TS2-13"]
   repeat: 1
   awaits: update
+  after: TD-A06
   fields:
     profile.task: {"element": "Task.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task"}}
     profile.encounter: {"element": "Encounter.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-encounter"}}
@@ -1123,10 +1129,11 @@ scenarios:
   - {"before": ["task.accepted_at", "task.completed_at"]}
 - id: TD-A17
   status: active
-  purpose: Arc 3, hop 2. ACHIEVE seeds the referral of the district hospital to the provincial hospital as history, about one day in the past. It links to hop 1.
+  purpose: Arc 3, hop 2. ACHIEVE seeds the referral of the district hospital to the provincial hospital as history, about one day in the past, after the seed of TD-A16. It links to hop 1.
   exercises: ["TS4-03"]
   repeat: 1
   awaits: none
+  after: TD-A16
   fields:
     profile.service_request: {"element": "ServiceRequest.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-service-request"}}
     profile.task: {"element": "Task.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task"}}
@@ -1206,6 +1213,7 @@ scenarios:
   exercises: ["TS2-02", "TS2-05", "TS2-07", "TS4-03"]
   repeat: 1
   awaits: receive
+  after: TD-A17
   fields:
     profile.service_request: {"element": "ServiceRequest.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-service-request"}}
     profile.task: {"element": "Task.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task"}}
@@ -1272,6 +1280,7 @@ scenarios:
   exercises: ["TS2-11.1", "TS2-11.2", "TS2-11.4", "TS2-13"]
   repeat: 1
   awaits: update
+  after: TD-A18
   fields:
     profile.task: {"element": "Task.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task"}}
     task.identifier: {"element": "Task.identifier", "gen": {"same": "TD-A18:task.identifier"}}
@@ -1292,6 +1301,7 @@ scenarios:
   exercises: ["TS4-01", "TS4-02", "TS4-03", "TS1-06"]
   repeat: 1
   awaits: send
+  after: TD-A19
   fields:
     profile.service_request: {"element": "ServiceRequest.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-service-request"}}
     profile.task: {"element": "Task.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task"}}

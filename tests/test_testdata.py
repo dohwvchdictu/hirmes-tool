@@ -658,8 +658,6 @@ def test_a_same_value_that_points_to_a_registrant_sent_item_has_an_after_key():
         if pointed:
             found += 1
             assert pointed == {s.get("after")}, f"{sid}: a same value points to {sorted(pointed)}, after is {s.get('after')}"
-        if "after" in s:
-            assert a[s["after"]]["awaits"] in ("send", "update"), sid                 # a scenario with a registrant transaction
     assert found >= 2 and a["TD-A04"]["after"] == "TD-A03" and a["TD-A22"]["after"] == "TD-A10"
 
 
@@ -708,6 +706,55 @@ def test_check_chronology_and_after_rules():
                for m in check_a(sent_identifier))
 
     assert not errors_of_check(load_testdata())
+
+
+AFTER_KEYS = {   # after: this scenario is due only when that scenario's step is done (a matched registrant transaction, or an ACHIEVE SHR write)
+    "TD-A04": "TD-A03", "TD-A05": "TD-A04", "TD-A06": "TD-A05", "TD-A07": "TD-A06",       # arc 1
+    "TD-A17": "TD-A16", "TD-A18": "TD-A17", "TD-A19": "TD-A18", "TD-A20": "TD-A19",       # arc 3
+    "TD-A22": "TD-A10",                                                                      # variant
+}
+
+
+def test_after_keys_make_the_order_run_through_each_arc():
+    a = a_scenarios()
+    assert {sid: s["after"] for sid, s in a.items() if "after" in s} == AFTER_KEYS
+    ids = list(a)
+    for sid, target in AFTER_KEYS.items():
+        assert ids.index(target) < ids.index(sid), (sid, target)        # an earlier scenario
+    kinds = {a[t]["awaits"] for t in AFTER_KEYS.values()}
+    assert {"send", "update", "none", "receive"} <= kinds               # after may name any kind of scenario
+
+
+def test_a_scenario_that_points_to_a_step_with_after_has_after_too():
+    def drop(sid):
+        def change(a):
+            del a[sid]["after"]
+        return change
+    for sid, target in (("TD-A05", "TD-A04"), ("TD-A06", "TD-A05"), ("TD-A07", "TD-A06"), ("TD-A19", "TD-A18"), ("TD-A20", "TD-A18")):
+        want = f"{sid}: a same value points to {target}, which has an after key, so the scenario MUST have after"
+        msgs = check_a(drop(sid))
+        assert any(want in m for m in msgs), (sid, msgs)
+
+    def points_to_an_update(a):                  # TD-A14 is a registrant update, so a scenario that points to it has after
+        a["TD-A09"]["fields"]["task.part_of"] = {"element": "Task.partOf", "gen": {"same": "TD-A14:task.identifier"}}
+    assert any("TD-A09: a same value points to TD-A14, which the registrant updates, so the scenario MUST have after" in m
+               for m in check_a(points_to_an_update))
+
+
+def test_after_may_name_a_none_or_receive_scenario_but_only_an_earlier_one():
+    assert not errors_of_check(load_testdata())                  # TD-A05 after TD-A04 (none), TD-A18 after TD-A17 (none)
+
+    def after_receive(a):                                        # an earlier receive scenario is accepted
+        a["TD-A15"]["after"] = "TD-A13"
+    assert not any("after" in m for m in check_a(after_receive)), check_a(after_receive)
+
+    def after_later(a):
+        a["TD-A05"]["after"] = "TD-A06"
+    assert any("TD-A05: after TD-A06 is not an earlier scenario of Section A" in m for m in check_a(after_later))
+
+    def after_self(a):
+        a["TD-A05"]["after"] = "TD-A05"
+    assert any("TD-A05: after TD-A05 is not an earlier scenario of Section A" in m for m in check_a(after_self))
 
 
 if __name__ == "__main__":
