@@ -245,8 +245,9 @@ the published site (they need the repository address that GitHub Actions provide
 - every file carries a license: content CC BY 4.0, code GPL-3.0-or-later (`reuse lint`; new folders need an entry in `REUSE.toml`)
 - every sheet has a threshold; an Approved policy has its approval details
 - every entry in `criteria/certificates-issued.yaml` matches its fingerprint, and the certificate checks above hold; `tool/cert.js` and `scripts/common.py` compute the same fingerprints, and the QR codes match the `qrcode` package (`tests/test_certificate.py`)
-- the generated workbook matches the YAML (round trip), and the workbook and web scorecard score the
-  same test scenarios identically
+- the generated workbook matches the YAML (round trip), and `tool/scoring.js` scores the test scenarios
+  of `tests/scenarios.yaml` with the recorded results (`python tests/test_scoring.py --record` records them
+  again after an intended scoring change)
 - `see:` entries in `registers/form-help.yaml` and criterion `terms:` resolve to a glossary term, abbreviation, register ID or criterion ID
 - every `<!-- register: KEY -->` marker in the Technical Reference Guide names a known register, and each register appears once
 - sheet `tab` names in `criteria/sheets.yaml` are valid Excel sheet names (at most 31 characters, none of `: \ / ? * [ ] '`) and unique; renaming a tab there renames the workbook sheet and every formula that refers to it

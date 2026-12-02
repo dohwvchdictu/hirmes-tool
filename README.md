@@ -244,7 +244,7 @@ python scripts/build_web.py             # writes site/
 python -m http.server -d site 8000      # open http://localhost:8000
 python tests/test_roundtrip.py          # workbook rows match the YAML
 python tests/test_certificate.py        # certificate fingerprints and QR codes (needs Node.js; pip install qrcode for the full QR check)
-python tests/test_scoring.py            # workbook and web give the same results (needs LibreOffice and Node.js)
+python tests/test_scoring.py            # scoring.js gives the recorded results of tests/scenarios.yaml (needs Node.js)
 python scripts/change_summary.py        # changes in the criteria since the previous tag
 ```
 
