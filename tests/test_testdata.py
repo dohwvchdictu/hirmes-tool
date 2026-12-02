@@ -226,6 +226,65 @@ def test_c_aliases_are_C1_to_C6_and_unique():
     assert any("alias C6 has no row" in m for m in msgs)
 
 
+# ---- Task 4: Section D and cross-references from criteria
+def td_without(sid):
+    td, d = section("D")
+    d["scenarios"] = [x for x in d["scenarios"] if x["id"] != sid]
+    return td
+
+
+def scenario(td, sid):
+    return next(x for x in td["sections"]["D"]["scenarios"] if x["id"] == sid)
+
+
+def test_cited_td_d_without_scenario_is_error():
+    msgs = errors_of_check(td_without("TD-D17"))
+    assert any("criteria/L2D/TS3-09.yaml cites TD-D17, which testdata/D.yaml does not define" in m for m in msgs), msgs
+
+
+def test_cited_c_alias_without_row_is_error():       # L3-17 cites C1
+    td, c = section("C")
+    c["rows"][0]["alias"] = None
+    assert any("criteria/L3/L3-17.yaml cites C1, which testdata/C.yaml does not define" in m for m in errors_of_check(td))
+
+
+def test_scenario_not_cited_anywhere_is_warning():   # exercised but never named in a guide
+    td, d = section("D")
+    d["scenarios"].append({**copy.deepcopy(d["scenarios"][0]), "id": "TD-D99"})
+    errs, warns = run_check(td)
+    assert any("testdata/D.yaml: TD-D99 is not cited by any criterion" in w for w in warns), warns
+    assert not errs, errs
+
+
+def test_base_must_be_section_a_and_change_field_must_exist():
+    td, d = section("D")
+    d["scenarios"][0]["base"] = "TD-A09"
+    assert any("TD-D01: base TD-A09 is not a scenario of Section A" in m for m in errors_of_check(td))
+    td, d = section("D")
+    d["scenarios"][0]["change"]["field"] = "patient.no_such_field"
+    assert any("TD-D01: change field patient.no_such_field is not a field of TD-A01" in m for m in errors_of_check(td))
+
+
+def test_kind_specific_keys_required():
+    td = load_testdata()
+    del scenario(td, "TD-D16")["fault"]
+    del scenario(td, "TD-D15")["token_lifespan_s"]
+    del scenario(td, "TD-D08")["repeat_send"]
+    del scenario(td, "TD-D19")["expected"]["note"]
+    msgs = errors_of_check(td)
+    for want in ("TD-D16: kind fault needs fault", "TD-D15: kind credential needs token_lifespan_s",
+                 "TD-D08: kind double_submission needs repeat_send", "TD-D19: kind manual needs expected.note"):
+        assert any(want in m for m in msgs), (want, msgs)
+
+
+def test_td_ids_join_never_reused_set():
+    td, d = section("D")
+    old = copy.deepcopy(next(x for x in d["scenarios"] if x["id"] == "TD-D05"))
+    next(x for x in d["scenarios"] if x["id"] == "TD-D05").update(status="retired", retired_in="1.2.0", reason="Replaced by TD-D03")
+    d["scenarios"].append(old)                       # an active TD-D05 again
+    assert any("TD-D05 is already used in testdata/D.yaml (IDs are never reused)" in m for m in errors_of_check(td))
+
+
 if __name__ == "__main__":
     tests = [f for n, f in sorted(globals().items()) if n.startswith("test_")]
     for t in tests:

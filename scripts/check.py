@@ -467,10 +467,69 @@ def check_testdata_sets(td: dict, ctx: dict, err) -> None:
             err(f"{where}: only the rows of Section C have an alias")
 
 
+KIND_KEYS = {"missing_element": ("base", "change"), "malformed_value": ("base", "change"),
+             "nonexistent_reference": ("base", "change"), "double_submission": ("base", "repeat_send"),
+             "fault": ("fault",), "credential": ("token_lifespan_s",), "manual": ()}
+
+
+def check_testdata_scenarios(td: dict, criteria: dict, err, warn) -> None:
+    """IDs that are never reused, the keys that each kind of Section D scenario needs, and the citations in the criteria (R-cite, R-base)."""
+    used: dict[str, str] = {}
+    for letter, doc in td["sections"].items():
+        where = doc["_file"]
+        for item in doc.get("scenarios") or doc["rows"]:
+            i = item["id"]
+            if i in used:
+                err(f"{where}: {i} is already used in {used[i]} (IDs are never reused)")
+            used[i] = where
+            if not i.startswith(f"TD-{letter}"):
+                err(f"{where}: {i}: the ID of an item in this file MUST start with TD-{letter}")
+    a_fields = {s["id"]: s.get("fields") or {} for s in (td["sections"].get("A") or {}).get("scenarios", []) if s["status"] == "active"}
+    for s in (td["sections"].get("A") or {}).get("scenarios", []):
+        if "kind" in s:
+            err(f"testdata/A.yaml: {s['id']}: kind belongs to Section D")
+    d = td["sections"].get("D") or {}
+    for s in d.get("scenarios", []):
+        if s["status"] != "active":
+            continue
+        who = f"{d['_file']}: {s['id']}"
+        if "kind" not in s:
+            err(f"{who}: a scenario of Section D needs kind")
+            continue
+        for k in KIND_KEYS[s["kind"]]:
+            if k not in s:
+                err(f"{who}: kind {s['kind']} needs {k}")
+        if s["kind"] == "manual" and not s["expected"].get("note"):
+            err(f"{who}: kind manual needs expected.note")
+        if "base" in s and s["base"] not in a_fields:
+            err(f"{who}: base {s['base']} is not a scenario of Section A")
+        elif "change" in s and s["change"]["field"] not in a_fields.get(s.get("base"), {}):
+            err(f"{who}: change field {s['change']['field']} is not a field of {s['base']}")
+    # R-cite: the guides cite TD-D and C1 to C6, and each citation needs a definition
+    defined = {"TD-D": {s["id"] for s in d.get("scenarios", []) if s["status"] == "active"},
+               "C": {r.get("alias") for r in (td["sections"].get("C") or {}).get("rows", [])}}
+    cited = set()
+    for items in criteria.values():
+        for c in active(items):
+            text = " ".join([c.get("title") or "", c.get("developer_guide") or "", c.get("validator_guide") or ""]
+                            + [s["text"] for s in active_subs(c)])
+            path = c["_file"].replace("\\", "/")
+            for x in sorted(set(re.findall(r"\bTD-D[0-9]{2}\b", text))):
+                cited.add(x)
+                if x not in defined["TD-D"]:
+                    err(f"{path} cites {x}, which testdata/D.yaml does not define")
+            for x in sorted(set(re.findall(r"\bC[1-6]\b", text))):
+                if x not in defined["C"]:
+                    err(f"{path} cites {x}, which testdata/C.yaml does not define")
+    for i in sorted(defined["TD-D"] - cited):
+        warn(f"testdata/D.yaml: {i} is not cited by any criterion (name it in the guide that exercises it)")
+
+
 def check_testdata(td: dict, criteria: dict, ctx: dict, err, warn) -> None:
     """Rules of testdata/*.yaml that the JSON Schema cannot express."""
     check_testdata_references(td, criteria, ctx, err)
     check_testdata_sets(td, ctx, err)
+    check_testdata_scenarios(td, criteria, err, warn)
     where = "testdata/identifiers.yaml"
     release = ctx.get("ref_type") == "tag" and "-rc" not in ctx.get("ref", "")
     for kind, k in td["identifiers"].items():
