@@ -132,9 +132,12 @@ values. Edit a rule in one commit: `feat(testdata): <what changed>`.
   same arc. A registrant-typed time is near the reveal, as in TD-A01. A step that comes after a registrant action uses `action`.
 - The registrant's EMR assigns the identifiers of a referral and a Task that it sends. A scenario with `awaits: send` has no
   `referral.identifier` and no `task.identifier`. The tag stays in the chief complaint text. A `same` value that points to an item
-  that the registrant sends means the SHR resource that ACHIEVE matched by the tag of that item. A scenario that has such a value has
-  `after: <scenario id>` with the scenario that the value points to. It is due only when the registrant transaction of that scenario
-  is matched.
+  that the registrant sends means the SHR resource that ACHIEVE matched by the tag of that item.
+- `after: <scenario id>` names an earlier scenario of Section A. The scenario is due only when the step of that scenario is done. For
+  `awaits: send` and `update`, done means that the registrant transaction is matched. For `none` and `receive`, done means that the
+  write of ACHIEVE to the SHR succeeded. A scenario with a `same` value that points to an item of a scenario that has `after`, that the
+  registrant sends or that the registrant updates MUST have `after` too, so the order runs through the whole arc. When the `same` value
+  points to a scenario that the registrant sends, `after` is that scenario.
 - `check.py` gives a warning for a placeholder range. It gives an error for a placeholder range on a release
   tag. A tag with `-rc` is not a release tag.
 - `python tests/test_testdata.py` tests these rules. After you change a pin in `dependencies.yaml`, run
@@ -198,7 +201,7 @@ the published site (they need the repository address that GitHub Actions provide
   critical criterion of sheets L2B and L2C has a TR- entry or is listed under `coverage_exempt` with a reason
 - every active criterion has `automation.mode_default` (`form`, `manual`, `automated` or `observed`); a sub-item without one inherits it; `kit_version` is a range such as `>=0.3,<0.4` with the lower bound below the upper bound; when a criterion pins `kit_version`, every automated sub-item (or the criterion, if it has none) lists `kit_tests`; `kit_tests` appear only on automated items of a criterion that pins `kit_version` (`tests/test_automation.py`)
 - the test-data files in `testdata/` match `schema/testdata.schema.json`; every element, trace, ValueSet and `same` reference resolves; every literal expected value equals the value that the plan rows give; every `TD-D` and `C1` to `C6` that a criterion or an entry of `registers/traceability.yaml` cites exists; a placeholder identifier range is an error on a release tag
-- in Section A, an `after` key names a scenario with a registrant transaction, an `awaits: send` scenario has no referral or Task identifier, a `same` value that points to a sent item has the matching `after` key, no action offset is negative, and no step that comes after an action time uses the `reveal` anchor
+- in Section A, an `after` key names an earlier scenario, an `awaits: send` scenario has no referral or Task identifier, a `same` value that points to a sent item has the matching `after` key, a `same` value that points to a scenario with `after` or to an update has an `after` key too, no action offset is negative, and no step that comes after an action time uses the `reveal` anchor
 - every file carries a license: content CC BY 4.0, code GPL-3.0-or-later (`reuse lint`; new folders need an entry in `REUSE.toml`)
 - every sheet has a threshold; an Approved policy has its approval details
 - `tool/scoring.js` scores the test scenarios of `tests/scenarios.yaml` with the recorded results (`python tests/test_scoring.py --record` records them
