@@ -5,6 +5,8 @@ title: 'Referral linelist contains: (1) patient, (2) referring facility, (3) fac
 critical: 'no'
 weight: 1
 scoring: count
+automation:
+  mode_default: observed
 validation_role: Validator
 evidence: Linelist screenshot/export
 developer_guide: |

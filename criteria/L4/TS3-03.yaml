@@ -1,0 +1,42 @@
+id: TS3-03
+status: active
+section: Exception · Invalid reference
+title: References to a facility, practitioner or patient that does not exist are prevented, or the rejection is handled
+critical: 'no'
+weight: 1
+scoring: count
+automation:
+  mode_default: automated
+validation_role: Validator + server-side check + Observer
+evidence: Screenshots + server-side evidence
+developer_guide: |
+  Resolve every reference before sending, or handle clearly the SHR rejection of a reference that cannot be resolved. Resolve facilities from the NHFR (TS0-06) and practitioners from the registered list.
+
+  Purpose: A referral cannot be addressed to a facility that does not exist.
+validator_guide: |
+  1. Use TD-D06 (NHFR code not in the registry) and TD-D07 (practitioner not registered in the sandbox).
+  2. Met per sub-item if the system blocks it, or shows the SHR rejection clearly and keeps the referral as not sent.
+  Mark each sub-item (↳) below. The tool counts Achieved automatically.
+  Server-side evidence is any one of these items:
+  (a) The Interoperability Layer transaction log (for example, OpenHIM).
+  (b) An Inferno / official FHIR validator report.
+  (c) The raw FHIR request / response payload that the developer provides and that is captured during the session.
+sub_items:
+- id: TS3-03.1
+  text: 'Unknown receiving facility NHFR code (TD-D06): prevented or handled'
+  critical: false
+  automation:
+    mode_default: observed
+- id: TS3-03.2
+  text: 'Unregistered practitioner as requester (TD-D07): prevented or handled'
+  critical: false
+  automation:
+    mode_default: observed
+traces:
+  fhir_traceability:
+  - TR-003
+  - TR-007
+  - TR-012
+  technical_baseline: []
+  sources: []
+  ig_requirements: []

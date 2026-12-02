@@ -5,6 +5,8 @@ title: New referral appears on the receiving facility's list without manual refr
 critical: 'no'
 weight: 0
 scoring: binary
+automation:
+  mode_default: observed
 validation_role: Validator
 evidence: Screen recording (OPTIONAL)
 developer_guide: |

@@ -5,6 +5,8 @@ title: 'Month boundary: referrals are assigned to the correct reporting period b
 critical: 'no'
 weight: 1
 scoring: count
+automation:
+  mode_default: manual
 validation_role: Validator
 evidence: Report screenshots + Test Data Section C
 developer_guide: |

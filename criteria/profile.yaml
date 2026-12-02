@@ -1,6 +1,6 @@
 # System Profile form of the web scorecard: sections, field labels, help, choices.
 # Follows the System Profile sheet of the scorecard workbook (sections A–D there, numbered 1–4 on
-# the web). The workbook sheet itself comes from templates/scorecard-template.xlsx; keep the
+# the web). The workbook template is retired; keep the
 # choice lists in step with its data validations.
 #
 # key:         where the answer is stored in a saved evaluation. Do not rename: saved files and
@@ -131,7 +131,7 @@ sections:
     label: Terminology release
     help: Terminology / PSGC release used on the sandbox.
 - title: Certificate
-  note: Filled in by the Regional Validation Team on approval. Printed on the Certificate (Output › Certificate) with the application details and the IG versions above.
+  note: Filled in by the Regional Validation Team on approval. Printed in section E of the Printed Report with the application details and the IG versions above.
   fields:
   - key: certificate_no
     label: Certificate no.
@@ -149,7 +149,7 @@ sections:
     help: For a re-evaluation or revalidation, the earlier certificate this one replaces. Leave blank for a first certificate.
   - key: signatory
     label: Signatory
-    help: Who signs the certificate. The choices and their printed designation are kept in criteria/certificate.yaml.
+    help: Who signs the certificate.
     options:
     - Head of KMITS
     - DOH CHD Regional Director
@@ -159,10 +159,10 @@ sections:
   - key: signatory_designation
     label: Signatory's designation
     placeholder: Leave blank for the designation of the chosen signatory
-    help: Printed under the name. Leave blank to print the designation from criteria/certificate.yaml.
+    help: Printed under the name.
   - key: certificate_orientation
     label: Certificate orientation
-    help: Page orientation of the printed certificate. Leave blank for the default in criteria/certificate.yaml. Not part of the fingerprint.
+    help: Page orientation of the printed certificate. The certificate page is retired; evaluations that were saved before keep the choice.
     options:
     - Landscape
     - Portrait

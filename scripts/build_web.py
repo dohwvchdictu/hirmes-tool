@@ -17,23 +17,13 @@ import shutil
 from pathlib import Path
 
 from build_reference import build_reference
-from build_xlsx import retired_list
-from common import (CERTIFICATE_FILE, ISSUED_FILE, SHOW_LICENSE_NOTICE, CODE_LICENSE, CONTENT_LICENSE, CREDIT, OWNER, ROOT, SHEETS_FILE, TEMPLATE_XLSX, TITLE, _git, active,
-                    active_subs, load_criteria, load_scoring, load_sheets, load_yaml, version_info, workbook_name, yaml_lines)
+from common import (ACHIEVE_VERIFY_URL, SHOW_LICENSE_NOTICE, CODE_LICENSE, CONTENT_LICENSE, CREDIT, OWNER, ROOT, SHEETS_FILE, TITLE, _git, active,
+                    active_subs, load_criteria, load_scoring, load_sheets, load_testdata, load_yaml, retired_list, version_info, yaml_lines)
 
 
 def report_text() -> dict:
-    """Background and scope paragraphs of the printed report, kept in the workbook template."""
-    import warnings
-    import openpyxl
-    warnings.filterwarnings("ignore")
-    ws = openpyxl.load_workbook(TEMPLATE_XLSX)["Printed Evaluation Report"]
-    out = {}
-    for r in range(1, 40):
-        v = ws.cell(r, 1).value
-        if v in ("Background", "Scope and Coverage"):
-            out["background" if v == "Background" else "scope"] = str(ws.cell(r + 1, 1).value or "").replace("\r\n", "\n")
-    return out
+    """Background and scope paragraphs of the printed report (criteria/report.yaml)."""
+    return {k: v.strip() for k, v in load_yaml(ROOT / "criteria" / "report.yaml").items()}
 
 
 CRITERION_FIELDS = ("title", "section", "critical", "weight", "scoring", "validation_role", "evidence",
@@ -49,6 +39,7 @@ def criterion_src(c: dict) -> dict:
 
 
 PROFILE_FILE = "criteria/profile.yaml"
+SEAL_FILE = "img/doh-seal.png"   # the letterhead seal of the printed report (supplied by the DOH, not written by this tool)
 
 
 def profile_form() -> dict:
@@ -76,33 +67,20 @@ def profile_form() -> dict:
             "src": {"p": PROFILE_FILE, "l": lines.get(()), "f": parts((), ("title", "intro"))}}
 
 
-def certificate_form() -> dict:
-    """Certificate wording and settings, with the line of each part for the edit links. The seal and
-    the further logos print only when their files are present in tool/ (they are supplied by the DOH,
-    not written by this tool)."""
-    doc, lines = load_yaml(CERTIFICATE_FILE), yaml_lines(CERTIFICATE_FILE)
-    seal = doc.get("seal") or ""
-    logos = [{"url": x["file"], "alt": x.get("alt") or "", "present": (ROOT / "tool" / x["file"]).is_file()} for x in doc.get("logos") or []]
-    return doc | {"seal_url": seal if seal and (ROOT / "tool" / seal).is_file() else "", "logo_list": logos,
-                  "src": {"p": CERTIFICATE_FILE.relative_to(ROOT).as_posix(), "l": lines.get(()),
-                          "f": {k: lines[(k,)] for k in doc if (k,) in lines}}}
-
-
-def _plain(v):
-    """A register value as JSON: mappings and lists kept, counts and yes/no values kept as they are, the rest as text."""
-    if isinstance(v, dict):
-        return {str(k): _plain(x) for k, x in v.items()}
-    if isinstance(v, list):
-        return [_plain(x) for x in v]
-    return v if isinstance(v, (bool, int)) else str(v)
-
-
-def issued_register() -> list[dict]:
-    """Register of issued certificates, each entry with its lines (and the line of its status) for the edit links."""
-    doc, lines = load_yaml(ISSUED_FILE) or {}, yaml_lines(ISSUED_FILE)
-    return [{k: _plain(v) for k, v in e.items()}
-            | {"src_l": lines.get(("certificates", i)), "src_status": lines.get(("certificates", i, "status"))}
-            for i, e in enumerate(doc.get("certificates") or [])]
+def testdata_export() -> dict:
+    """The test-data rules as ACHIEVE reads them: each identifier kind with the system URI of its IG slice,
+    and every section file without its retired scenarios and without the `_file` key."""
+    td = load_testdata()
+    index = json.loads((ROOT / "ig" / "index.json").read_text(encoding="utf-8"))["igs"]
+    systems = {k: v for ig in index.values() for k, v in ig.get("identifier_systems", {}).items()}
+    identifiers = {kind: {**k, **({"system": systems[k["slice"]]} if k.get("slice") else {})} for kind, k in td["identifiers"].items()}
+    sections = {}
+    for letter, doc in td["sections"].items():
+        doc = {k: v for k, v in doc.items() if k != "_file"}
+        if "scenarios" in doc:
+            doc["scenarios"] = [s for s in doc["scenarios"] if s["status"] == "active"]
+        sections[letter] = doc
+    return {"schema": 1, "identifiers": identifiers, "sections": sections}
 
 
 def stamp_assets(out: Path, meta: dict) -> None:
@@ -134,13 +112,11 @@ def export(out: Path) -> Path:
                  "content_license": CONTENT_LICENSE, "code_license": CODE_LICENSE, "credit": CREDIT, "title": TITLE,
                  "sha": os.environ.get("GITHUB_SHA") or _git("rev-parse", "HEAD") or "",
                  "default_branch": os.environ.get("DEFAULT_BRANCH") or "main",
-                 "workbook": workbook_name(info), "show_license": SHOW_LICENSE_NOTICE},
+                 "show_license": SHOW_LICENSE_NOTICE, "verify_url": ACHIEVE_VERIFY_URL,
+                 "seal_url": SEAL_FILE if (ROOT / "tool" / SEAL_FILE).is_file() else ""},
         "report": report_text(),
         "scoring": scoring,
         "profile": profile_form(),
-        "certificate": certificate_form(),
-        "issued": issued_register(),
-        "issued_src": {"p": ISSUED_FILE.relative_to(ROOT).as_posix(), "l": yaml_lines(ISSUED_FILE).get(("certificates",))},
         "sheets": [
             {
                 "key": s["key"], "tab": s["tab"], "title": s["title"], "intro": s["intro"], "note": s.get("note") or "",
@@ -157,6 +133,8 @@ def export(out: Path) -> Path:
             for i, s in enumerate(sheets)
         ],
         "retired": retired_list(criteria),
+        "testdata": testdata_export(),
+        "dependencies": load_yaml(ROOT / "dependencies.yaml"),
     }
     if out.exists():
         shutil.rmtree(out)

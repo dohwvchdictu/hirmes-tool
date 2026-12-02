@@ -5,6 +5,8 @@ title: Receiving facility response updates the referral Task on the SHR (receive
 critical: subs
 weight: 2
 scoring: count
+automation:
+  mode_default: automated
 validation_role: Validator + server-side check + Observer
 evidence: Screenshots + server-side evidence of each Task update
 developer_guide: |

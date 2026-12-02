@@ -1,3 +1,4 @@
+# openpyxl: only scripts/import_rev9.py needs it (the one-time Rev 9 import)
 openpyxl==3.1.5
 PyYAML==6.0.3
 jsonschema==4.26.0

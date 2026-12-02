@@ -5,6 +5,8 @@ title: Chief complaint, working impression and clinical history are submitted co
 critical: subs
 weight: 2
 scoring: count
+automation:
+  mode_default: automated
 validation_role: Validator + server-side check + Observer
 evidence: Server-side evidence (IOL log, Inferno / validator report, or raw payload) + resource ID
 developer_guide: |

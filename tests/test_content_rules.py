@@ -78,16 +78,46 @@ def test_l0_05_accepts_a_meeting_or_a_response_letter():
     assert all("response letter" in s["text"] for s in c["sub_items"])
 
 
-def test_l2abc_pass_mark_is_100_percent():
+def sheet(key):
+    return next(x for x in load_yaml(ROOT / "criteria" / "sheets.yaml")["sheets"] if x["key"] == key)
+
+
+def test_level2_pass_mark_is_100_percent_and_l4_is_75():
     th = load_yaml(SCORING_FILE)["thresholds"]
-    assert (th["L2A"], th["L2B"], th["L2C"]) == (1.0, 1.0, 1.0)
+    assert (th["L2A"], th["L2B"], th["L2C"], th["L2D"]) == (1.0, 1.0, 1.0, 1.0)
+    assert th["L4"] == 0.75
 
 
 def test_open_thresholds_and_policy_status_unchanged():
     s = load_yaml(SCORING_FILE)
-    rest = {k: v for k, v in s["thresholds"].items() if k not in ("L2A", "L2B", "L2C")}
-    assert rest == {"L0": 0.9, "L1": 0.85, "L2D": 0.85, "L3": 0.85, "L4": 0.75}
+    rest = {k: v for k, v in s["thresholds"].items() if k not in ("L2A", "L2B", "L2C", "L2D")}
+    assert rest == {"L0": 0.9, "L1": 0.85, "L3": 0.85, "L4": 0.75}
     assert s["policy"]["status"] == "Proposed"
+    assert not s["policy"]["approved_by"] and not s["policy"]["reference"]  # the owner fills these in
+
+
+def test_l2d_is_back_referral():
+    assert sheet("L2D")["order"] == ["TS4-01", "TS4-02", "TS4-03"]
+    for cid in sheet("L2D")["order"]:
+        assert (ROOT / "criteria" / "L2D" / f"{cid}.yaml").exists()
+        assert load_yaml(ROOT / "criteria" / "L2D" / f"{cid}.yaml")["title"].endswith(")")
+
+
+def test_security_and_exception_criteria_are_in_l4():
+    found = sorted(p for p in (ROOT / "criteria").glob("*/*.yaml") if p.stem.startswith(("TEC-", "TS3-")))
+    assert len(found) == 22, len(found)
+    assert {p.parent.name for p in found} == {"L4"}
+    assert set(sheet("L4")["order"]) >= {p.stem for p in found}
+    assert sheet("L4")["order"][-4:] == ["L4-03", "L4-04", "L4-05", "L4-11"]
+
+
+def test_back_referral_ids_are_moved_in_retired_legacy():
+    retired = {r["id"]: r for r in load_yaml(ROOT / "criteria" / "retired-legacy.yaml")["retired"]}
+    for old, new in {"L4-01": "TS4-01", "L4-02": "TS4-02", "L4-10": "TS4-03"}.items():
+        assert retired[old]["action"] == "Moved" and retired[old]["replaced_by"] == new, old
+        assert retired[old]["reason"]
+        assert load_yaml(ROOT / "criteria" / "L2D" / f"{new}.yaml")["title"].endswith(f"(moved from {old})")
+
 
 TEAM_KEYS = ["technical_lead", "validator_1", "validator_2", "validator_3", "administrator", "observer_1", "observer_2"]
 SIGN_OFF = ["validator_1", "validator_2", "validator_3", "observer_1", "observer_2", "administrator", "technical_lead"]

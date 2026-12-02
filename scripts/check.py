@@ -13,14 +13,15 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
-from common import (CERTIFICATE_FILE, ISSUED_FILE, RESULT_KEYS, ROOT, active, active_subs, certificate_fingerprint, load_criteria, load_legacy_retired,
-                    load_scoring, load_sheets, load_yaml)
+from common import (ROOT, active, active_subs, load_criteria, load_legacy_retired,
+                    load_scoring, load_sheets, load_testdata, load_yaml)
 
 errors: list[str] = []
 warnings: list[str] = []
@@ -190,65 +191,470 @@ def check_trace(criteria, err):
 PROFILE_KEYS_USED = ("application_no", "date_received", "vendor", "system_name", "version", "category", "deployment",
                      "evaluation_type", "technical_lead", "administrator", "office", "test_dates",
                      "ph_core", "pheref", "terminology", "certificate_no", "certificate_date", "valid_until", "conditions",
-                     "supersedes", "signatory", "signatory_name", "signatory_designation", "certificate_orientation", "fhir_release")
+                     "signatory", "signatory_name", "fhir_release")
 
 
-def check_certificates(profile_doc, err):
-    """certificate.yaml wording, the signatory choices, and every entry of the register of issued certificates."""
-    cert = load_yaml(CERTIFICATE_FILE)
-    validate(validator("certificate.schema.json"), cert, "criteria/certificate.yaml")
-    for x in cert.get("logos") or []:
-        if isinstance(x, dict) and x.get("file") and not (ROOT / "tool" / x["file"]).is_file():
-            warn(f"criteria/certificate.yaml: logo tool/{x['file']} is listed but not in the repository; the certificate prints without it")
-    labels = [s.get("label") for s in cert.get("signatories") or []]
-    field = next((f for s in profile_doc.get("sections") or [] for f in s.get("fields") or [] if f.get("key") == "signatory"), None)
-    if field and sorted(field.get("options") or []) != sorted(labels):
-        err("criteria/profile.yaml: the options of 'signatory' must be the signatory labels of criteria/certificate.yaml "
-            f"({', '.join(labels)})")
-    orient = next((f for s in profile_doc.get("sections") or [] for f in s.get("fields") or [] if f.get("key") == "certificate_orientation"), None)
-    if orient and sorted(o.lower() for o in orient.get("options") or []) != ["landscape", "portrait"]:
-        err("criteria/profile.yaml: the options of 'certificate_orientation' must be Landscape and Portrait (tool/cert.js reads them)")
-    sheet_keys = [s.get("key") for s in (load_yaml(ROOT / "criteria" / "sheets.yaml") or {}).get("sheets") or []]
-    for k in RESULT_KEYS:
-        if k not in sheet_keys:
-            err(f"scripts/common.py: RESULT_KEYS names sheet '{k}', which is not in criteria/sheets.yaml (the certificate prints its result)")
-    issued = load_yaml(ISSUED_FILE) or {}
-    validate(validator("certificates-issued.schema.json"), issued, "criteria/certificates-issued.yaml")
-    entries = issued.get("certificates") or []
-    numbers = [str(e.get("number", "")) for e in entries]
-    for n in sorted({n for n in numbers if numbers.count(n) > 1}):
-        err(f"criteria/certificates-issued.yaml: certificate {n} is recorded more than once")
-    for e in entries:
-        n = e.get("number", "?")
-        if not all(isinstance(e.get(k), str) for k in ("issued", "expires")):
-            continue   # the schema already reported it (quote dates so YAML keeps them as text)
-        if e["expires"] <= e["issued"]:
-            err(f"criteria/certificates-issued.yaml: certificate {n} expires on or before its date of issuance")
-        fp = certificate_fingerprint(e)
-        if e.get("fingerprint") != fp:
-            err(f"criteria/certificates-issued.yaml: certificate {n} has fingerprint {e.get('fingerprint')} but its details give {fp}; "
-                "the details were changed after issue (issue a new certificate that supersedes it instead)")
-        if e.get("supersedes") and e["supersedes"] not in numbers:
-            err(f"criteria/certificates-issued.yaml: certificate {n} supersedes {e['supersedes']}, which is not in the register")
-        if e.get("supersedes") == n:
-            err(f"criteria/certificates-issued.yaml: certificate {n} supersedes itself")
-        val = e.get("validation") or {}
-        for k, x in (val.get("sheets") or {}).items():
-            if not isinstance(x, dict):
+KIT_RANGE = re.compile(r"^>=([0-9]+(?:\.[0-9]+){0,2}),<([0-9]+(?:\.[0-9]+){0,2})$")
+KIT_TEST_ID = r"^[a-z0-9][a-z0-9_.-]*$"
+
+
+def effective_mode(c: dict, s: dict | None = None) -> str | None:
+    """The evidence mode of a sub-item: its own mode_default, else the mode of its criterion."""
+    return ((s or {}).get("automation") or {}).get("mode_default") or (c.get("automation") or {}).get("mode_default")
+
+
+def check_automation(criteria: dict, err) -> None:
+    """Rules A1 to A5 of the automation block (A6, no other key, is in criterion.schema.json).
+    Messages start with the ID of the criterion or sub-item."""
+    for items in criteria.values():
+        for c in active(items):
+            cid, auto = c["id"], c.get("automation") or {}
+            if not auto.get("mode_default"):
+                err(f"{cid}: automation.mode_default is missing")
+            kv = auto.get("kit_version")
+            if kv is not None:
+                m = KIT_RANGE.match(kv)
+                if not m:
+                    err(f"{cid}: kit_version {kv} is not a range like >=0.3,<0.4")
+                elif [int(x) for x in m[1].split(".")] >= [int(x) for x in m[2].split(".")]:
+                    err(f"{cid}: kit_version {kv} has a lower bound that is not below the upper bound")
+            subs = active_subs(c)
+            if subs and auto.get("kit_tests"):
+                err(f"{cid}: kit_tests belongs on a sub-item, because the criterion has sub-items")
+            names = []
+            for u in subs or [c]:
+                uid, mode = u["id"], effective_mode(c, u if subs else None)
+                tests = (u.get("automation") or {}).get("kit_tests") or []
+                names += tests
+                if tests and kv is None:
+                    err(f"{uid}: kit_tests needs kit_version on {cid}")
+                if tests and mode != "automated":
+                    err(f"{uid}: kit_tests is not allowed because the mode is {mode}")
+                for t in tests:
+                    if not re.match(KIT_TEST_ID, t):
+                        err(f"{uid}: kit test ID {t} does not match {KIT_TEST_ID}")
+                if kv is not None and mode == "automated" and not tests:
+                    err(f"{uid}: automated {'sub-item' if subs else 'criterion'} needs kit_tests because {cid} pins kit_version {kv}")
+            for t in sorted({t for t in names if names.count(t) > 1}):
+                err(f"{cid}: kit test ID {t} is used more than once")
+
+
+def testdata_context(ref_type: str = "", ref: str = "") -> dict:
+    """What check_testdata needs besides the test-data files: the TR- entries, the IG index, the IND- IDs and the git ref."""
+    index_path = ROOT / "ig" / "index.json"
+    return {"tr": {e["id"]: e for e in load_yaml(ROOT / "registers" / "traceability.yaml").get("entries", [])},
+            "index": json.loads(index_path.read_text(encoding="utf-8"))["igs"] if index_path.exists() else {},
+            "indicators": register_ids("indicators.yaml", "id"), "ref_type": ref_type, "ref": ref}
+
+
+def td_units(doc: dict) -> list[tuple[str, dict]]:
+    """[(ID, {field key: field})] of a section file. A row of B or C is the template with its own fields on top."""
+    if doc["section"] in ("A", "D"):
+        return [(s["id"], s.get("fields") or {}) for s in doc["scenarios"] if s.get("status") == "active"]
+    return [("template", doc["template"])] + [(r["id"], {**doc["template"], **(r.get("fields") or {})}) for r in doc["rows"]]
+
+
+def td_own(doc: dict) -> list[tuple[str, dict]]:
+    """[(ID, {field key: field})] with only the fields that each scenario, the template or a row writes itself."""
+    if doc["section"] in ("A", "D"):
+        return td_units(doc)
+    return [("template", doc["template"])] + [(r["id"], r.get("fields") or {}) for r in doc["rows"]]
+
+
+def td_gens(doc: dict):
+    """(unit, name, generator) of every generator in a section file: fields, slots and the `gen` of a D change."""
+    for uid, fields in td_units(doc):
+        for key, f in fields.items():
+            yield uid, key, f["gen"]
+    for name, slot in (doc.get("slots") or {}).items():
+        yield "slots", name, slot["gen"]
+    for s in doc.get("scenarios") or []:
+        if s.get("status") == "active" and "gen" in (s.get("change") or {}):
+            yield s["id"], s["change"]["field"], s["change"]["gen"]
+
+
+def check_testdata_references(td: dict, criteria: dict, ctx: dict, err) -> None:
+    """R-exercises, R-trace, R-element, R-valueset and R-same."""
+    active_ids = {c["id"] for items in criteria.values() for c in active(items)}
+    active_ids |= {s["id"] for items in criteria.values() for c in active(items) for s in active_subs(c)}
+    index = ctx["index"]
+    elements = {e for ig in index.values() for p in ig["profiles"].values() for e in p["elements"]}
+    valuesets = {u for ig in index.values() for u in ig.get("valuesets", [])}
+    fields_of = {uid: fields for doc in td["sections"].values() for uid, fields in td_units(doc)}
+    for doc in td["sections"].values():
+        where = doc["_file"]
+        cites = [(s["id"], s["exercises"]) for s in doc.get("scenarios") or [] if s.get("status") == "active"]
+        cites += [(f"expected {e['key']}", e["exercises"]) for e in doc.get("expected") or []]
+        for who, ids in cites:
+            for i in ids:
+                if i not in active_ids:
+                    err(f"{where}: {who}: exercises {i}, which is not an active criterion or sub-item")
+        for uid, fields in td_own(doc):
+            for key, f in fields.items():
+                tr = f.get("trace")
+                if tr:
+                    entry = ctx["tr"].get(tr)
+                    allowed = [e for t in ((entry or {}).get("ig_trace") or {}).get("targets") or [] for e in t["elements"]]
+                    if entry is None:
+                        err(f"{where}: {uid}: {key}: trace {tr} is not in registers/traceability.yaml")
+                    elif f["element"] not in allowed:
+                        err(f"{where}: {uid}: {key}: element {f['element']} is not an element of {tr} ({', '.join(allowed)})")
+                elif f["element"] not in elements:
+                    err(f"{where}: {uid}: {key}: element {f['element']} is not in any profile of the pinned IGs")
+        for uid, name, gen in td_gens(doc):
+            url = (gen.get("valueset") or {}).get("url")
+            if url and url not in valuesets and not url.startswith("http://hl7.org/fhir/ValueSet/"):
+                err(f"{where}: {uid}: {name}: ValueSet {url} is not in the pinned IGs")
+        # R-same: the target exists, and the references do not loop
+        edges = {}
+        for uid, fields in td_units(doc):
+            for key, f in fields.items():
+                ref = f["gen"].get("same")
+                if ref is None:
+                    continue
+                tid, tkey = ref.split(":") if ":" in ref else (uid, ref)
+                if tkey not in fields_of.get(tid, {}):
+                    err(f"{where}: {uid}: {key}: same {ref} does not name a field")
+                else:
+                    edges[(uid, key)] = (tid, tkey)
+        for start in edges:
+            seen_nodes, node = [], start
+            while node in edges and node not in seen_nodes:
+                seen_nodes.append(node)
+                node = edges[node]
+            if node in seen_nodes and node == start:
+                err(f"{where}: same references form a cycle: " + " -> ".join(f"{u}:{k}" for u, k in seen_nodes + [start]))
+
+
+SLOT_NAME = re.compile(r"^[A-Z][A-Z0-9_]*$")
+
+
+def plan_rows(section: dict, phase: str) -> list[dict]:
+    """The plan of every counted row of a B or C file: plan columns, plus ownership and capability from the facility slot.
+    A row with duplicate_of is a second copy and is left out (IND-02). Phase `after` applies the late `updates`."""
+    slots, out = section.get("slots") or {}, []
+    for r in section["rows"]:
+        if r["plan"].get("duplicate_of"):
+            continue
+        plan = dict(r["plan"])
+        where = ((slots.get(plan.get("facility")) or {}).get("gen") or {}).get("registry", {}).get("where") or {}
+        plan.update({k: v for k, v in where.items() if k in ("ownership", "capability")})
+        if phase == "after":
+            for u in r.get("updates") or []:
+                plan.update(u["set"])
+        out.append(plan)
+    return out
+
+
+def plan_match(plan: dict, where: dict | None) -> bool:
+    """`<col>: v` equals, `<col>_not: [..]` is none of, `<col>_in: [..]` is one of."""
+    for key, want in (where or {}).items():
+        if key.endswith("_not"):
+            if plan.get(key[:-4]) in want:
+                return False
+        elif key.endswith("_in"):
+            if plan.get(key[:-3]) not in want:
+                return False
+        elif plan.get(key) != want:
+            return False
+    return True
+
+
+def plan_counts(section: dict, exp: dict) -> dict:
+    """{value of the `by` column: number of matching rows}"""
+    counts: dict = {}
+    for p in plan_rows(section, exp["phase"]):
+        if plan_match(p, exp.get("where")):
+            counts[p.get(exp["by"])] = counts.get(p.get(exp["by"]), 0) + 1
+    return counts
+
+
+def plan_value(section: dict, exp: dict):
+    """The value that the rows of a B or C file give for one expected entry: an int (count), a dict (count_by)
+    or a list (rank, most first). avg_minutes depends on the run and has no value here."""
+    if exp["measure"] == "count":
+        return sum(1 for p in plan_rows(section, exp["phase"]) if plan_match(p, exp.get("where")))
+    counts = plan_counts(section, exp)
+    if exp["measure"] == "count_by":
+        return counts
+    if exp["measure"] == "rank":
+        # shortcut: a tie would need the code displays, which the files do not hold; check_testdata rejects a tie
+        return [k for k, _ in sorted(counts.items(), key=lambda kv: (-kv[1], str(kv[0])))]
+    raise ValueError(f"{exp['measure']} has no value in the rows")
+
+
+def check_testdata_sets(td: dict, ctx: dict, err) -> None:
+    """R-plan, R-slot, R-avg, R-indicator and R-alias for Sections B and C."""
+    for letter in "BC":
+        doc = td["sections"].get(letter)
+        if not doc:
+            continue
+        where, slots, rows = doc["_file"], doc.get("slots") or {}, doc["rows"]
+        ids = [r["id"] for r in rows]
+        for i in sorted({i for i in ids if ids.count(i) > 1}):
+            err(f"{where}: row {i} is defined more than once")
+        for r in rows:
+            if not r["id"].startswith(f"TD-{letter}"):
+                err(f"{where}: {r['id']}: the ID of a row in this file MUST start with TD-{letter}")
+        for name, slot in slots.items():
+            for d in slot.get("distinct_from") or []:
+                if d not in slots:
+                    err(f"{where}: slot {name}: distinct_from {d} is not a slot")
+        columns = {c for r in rows for c in r["plan"]} | {"ownership", "capability"}
+        reads = set()
+        for f in doc["template"].values():
+            g = f["gen"]
+            if "from_plan" in g:
+                reads.add(g["from_plan"])
+            elif "from_plan" in g.get("age", {}):
+                reads.add(g["age"]["from_plan"])
+        for r in rows:
+            for col in sorted(reads):
+                if col not in r["plan"]:
+                    err(f"{where}: {r['id']}: no plan column {col}, which the template reads (from_plan)")
+            for col, cell in r["plan"].items():
+                if isinstance(cell, str) and SLOT_NAME.match(cell) and cell not in slots:
+                    err(f"{where}: {r['id']}: plan {col} {cell} is not a slot")
+            period, month = r["plan"].get("period"), None
+            for f in (r.get("fields") or {}).values():
+                if f["element"] == "ServiceRequest.authoredOn":
+                    month = (f["gen"].get("datetime") or {}).get("month")
+            if period and month is not None and (period, month) not in (("reporting", -1), ("following", 0)):
+                err(f"{where}: {r['id']}: plan period {period} does not agree with the month {month} of referral.authored")
+        keys = [e["key"] for e in doc["expected"]]
+        for k in sorted({k for k in keys if keys.count(k) > 1}):
+            err(f"{where}: expected key {k} is used more than once")
+        for e in doc["expected"]:
+            who = f"{where}: expected {e['key']}"
+            if ctx["indicators"] and e["indicator"] not in ctx["indicators"]:
+                err(f"{who}: indicator {e['indicator']} is not in registers/indicators.yaml")
+            used = [e.get("by")] + [k.removesuffix("_not").removesuffix("_in") if k.endswith(("_not", "_in")) else k for k in e.get("where") or {}]
+            for col in used:
+                if col and col not in columns:
+                    err(f"{who}: {col} is not a plan column")
+            if e["measure"] == "avg_minutes":
+                if "value" in e:
+                    err(f"{who}: avg_minutes depends on the run, so it MUST NOT have a value")
                 continue
-            if k not in sheet_keys:
-                err(f"criteria/certificates-issued.yaml: certificate {n} has a validation record for unknown sheet {k}")
-            counts = [x.get(c) for c in ("met", "partial", "not_met", "na", "not_tested", "info")]
-            if all(isinstance(c, int) for c in counts) and isinstance(x.get("criteria"), int) and sum(counts) != x["criteria"]:
-                err(f"criteria/certificates-issued.yaml: certificate {n}, sheet {k}: the counts add up to {sum(counts)}, not {x['criteria']} criteria")
-            printed = (e.get("results") or {}).get(k)
-            if printed and printed != f"{x.get('score')} {x.get('status')}":
-                err(f"criteria/certificates-issued.yaml: certificate {n}, sheet {k}: the validation record says {x.get('score')} {x.get('status')}, "
-                    f"the printed result {printed}")
-        if e.get("results") and val and set(RESULT_KEYS) - set(val.get("sheets") or {}):
-            err(f"criteria/certificates-issued.yaml: certificate {n}: the validation record lacks sheets {', '.join(sorted(set(RESULT_KEYS) - set(val.get('sheets') or {})))}")
-        if e.get("status") == "revoked" and not e.get("reason"):
-            err(f"criteria/certificates-issued.yaml: certificate {n} is revoked without a reason")
+            got = plan_value(doc, e)
+            if e["measure"] == "rank" and len(set(plan_counts(doc, e).values())) != len(got):
+                err(f"{who}: two values tie, and the files do not hold the code displays that break a tie")
+            if e.get("value") != got:
+                err(f"{who}: value {e.get('value')}, rows give {got}")
+        if letter == "C":
+            aliases = {}
+            for r in rows:
+                aliases.setdefault(r.get("alias"), []).append(r["id"])
+            for a, owners in sorted((a, w) for a, w in aliases.items() if a and len(w) > 1):
+                err(f"{where}: alias {a} is used by {' and '.join(owners)}")
+            for n in range(1, 7):
+                if f"C{n}" not in aliases:
+                    err(f"{where}: alias C{n} has no row")
+        elif any(r.get("alias") for r in rows):
+            err(f"{where}: only the rows of Section C have an alias")
+
+
+KIND_KEYS = {"missing_element": ("base", "change"), "malformed_value": ("base", "change"),
+             "nonexistent_reference": ("base", "change"), "double_submission": ("base", "repeat_send"),
+             "fault": ("fault",), "credential": ("token_lifespan_s",), "manual": ()}
+
+
+def check_testdata_scenarios(td: dict, criteria: dict, ctx: dict, err, warn) -> None:
+    """IDs that are never reused, the keys that each kind of Section D scenario needs, and the citations in the criteria and in registers/traceability.yaml (R-cite, R-base)."""
+    used: dict[str, str] = {}
+    for letter, doc in td["sections"].items():
+        where = doc["_file"]
+        for item in doc.get("scenarios") or doc["rows"]:
+            i = item["id"]
+            if i in used:
+                err(f"{where}: {i} is already used in {used[i]} (IDs are never reused)")
+            used[i] = where
+            if not i.startswith(f"TD-{letter}"):
+                err(f"{where}: {i}: the ID of an item in this file MUST start with TD-{letter}")
+    a_fields = {s["id"]: s.get("fields") or {} for s in (td["sections"].get("A") or {}).get("scenarios", []) if s["status"] == "active"}
+    for s in (td["sections"].get("A") or {}).get("scenarios", []):
+        if "kind" in s:
+            err(f"testdata/A.yaml: {s['id']}: kind belongs to Section D")
+    d = td["sections"].get("D") or {}
+    for s in d.get("scenarios", []):
+        if s["status"] != "active":
+            continue
+        who = f"{d['_file']}: {s['id']}"
+        if "kind" not in s:
+            err(f"{who}: a scenario of Section D needs kind")
+            continue
+        for k in KIND_KEYS[s["kind"]]:
+            if k not in s:
+                err(f"{who}: kind {s['kind']} needs {k}")
+        if s["kind"] == "manual" and not s["expected"].get("note"):
+            err(f"{who}: kind manual needs expected.note")
+        if "base" in s and s["base"] not in a_fields:
+            err(f"{who}: base {s['base']} is not a scenario of Section A")
+        elif "change" in s and s["change"]["field"] not in a_fields.get(s.get("base"), {}):
+            err(f"{who}: change field {s['change']['field']} is not a field of {s['base']}")
+    # R-cite: the guides cite TD-D and C1 to C6, and each citation needs a definition
+    defined = {"TD-D": {s["id"] for s in d.get("scenarios", []) if s["status"] == "active"},
+               "C": {r.get("alias") for r in (td["sections"].get("C") or {}).get("rows", [])}}
+    cited = set()
+    for items in criteria.values():
+        for c in active(items):
+            text = " ".join([c.get("title") or "", c.get("developer_guide") or "", c.get("validator_guide") or ""]
+                            + [s["text"] for s in active_subs(c)])
+            path = c["_file"].replace("\\", "/")
+            for x in sorted(set(re.findall(r"\bTD-D[0-9]{2}\b", text))):
+                cited.add(x)
+                if x not in defined["TD-D"]:
+                    err(f"{path} cites {x}, which testdata/D.yaml does not define")
+            for x in sorted(set(re.findall(r"\bC[1-6]\b", text))):
+                if x not in defined["C"]:
+                    err(f"{path} cites {x}, which testdata/C.yaml does not define")
+    # the register of FHIR traceability cites test data too (every text value of an entry)
+    def strings(v):
+        return [v] if isinstance(v, str) else [x for i in (v.values() if isinstance(v, dict) else v if isinstance(v, list) else []) for x in strings(i)]
+    for tid, entry in sorted(ctx["tr"].items()):
+        text = " ".join(strings(entry))
+        for x in sorted(set(re.findall(r"\bTD-D[0-9]{2}\b", text))):
+            cited.add(x)
+            if x not in defined["TD-D"]:
+                err(f"registers/traceability.yaml: {tid} cites {x}, which testdata/D.yaml does not define")
+        for x in sorted(set(re.findall(r"\bC[1-6]\b", text))):
+            if x not in defined["C"]:
+                err(f"registers/traceability.yaml: {tid} cites {x}, which testdata/C.yaml does not define")
+    for i in sorted(defined["TD-D"] - cited):
+        warn(f"testdata/D.yaml: {i} is not cited by any criterion (name it in the guide that exercises it)")
+
+
+DURATION = re.compile(r"(-?)P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$")
+ITEM_GROUPS = ("referral", "task", "complaint")     # the fields of an item. A patient, a practitioner or the vital signs are not items.
+
+
+def duration_seconds(text: str) -> int:
+    """Seconds of an ISO 8601 duration (a year is 365 days and a month is 30 days)."""
+    sign, y, mo, d, h, mi, s = DURATION.match(text).groups()
+    total = ((int(y or 0) * 365 + int(mo or 0) * 30 + int(d or 0)) * 24 + int(h or 0)) * 3600 + int(mi or 0) * 60 + int(s or 0)
+    return -total if sign else total
+
+
+def td_times(fields: dict) -> dict:
+    """{field key: (anchor, low, high)} in seconds, for the datetime generators with the anchor reveal or action."""
+    out = {}
+    for key, f in fields.items():
+        g = f["gen"].get("datetime")
+        if g and g["anchor"] in ("reveal", "action"):
+            off = g.get("offset", "PT0S")
+            lo, hi = (duration_seconds(off[0]), duration_seconds(off[1])) if isinstance(off, list) else (duration_seconds(off),) * 2
+            out[key] = (g["anchor"], lo, hi)
+    return out
+
+
+def check_testdata_chronology(td: dict, err) -> None:
+    """The `after` key, the action anchor and the chronology of Section A.
+
+    `after` names an earlier scenario. The scenario is due only when the step of that scenario is done: a matched registrant
+    transaction (send, update), or a successful write of ACHIEVE to the SHR (none, receive). A scenario that links to a scenario with
+    `after`, to a scenario that the registrant sends, or to one that the registrant updates, has `after` too: the order runs through
+    the whole arc.
+
+    An action time is the time at which a step runs. It is later than the reveal time and later than every time of an earlier
+    step of the same arc. A registrant never gets an identifier for an item that it sends: the registrant's EMR assigns it."""
+    doc = td["sections"].get("A")
+    if not doc:
+        return
+    where = doc["_file"]
+    scen = {s["id"]: s for s in doc["scenarios"] if s["status"] == "active"}
+    times = {sid: td_times(s.get("fields") or {}) for sid, s in scen.items()}
+    preds: dict[str, set] = {}
+    for sid, s in scen.items():
+        fields = s.get("fields") or {}
+        before = set()
+        after = s.get("after")
+        if after is not None:
+            if after not in scen:
+                err(f"{where}: {sid}: after {after} is not a scenario of Section A")
+            elif list(scen).index(after) >= list(scen).index(sid):
+                err(f"{where}: {sid}: after {after} is not an earlier scenario of Section A")
+            else:
+                before.add(after)
+        pointed = set()      # the scenarios whose items this scenario links to
+        for key, f in fields.items():
+            ref = f["gen"].get("same")
+            if ref and ":" in ref:
+                target, tkey = ref.split(":")
+                if target in scen and target != sid and tkey.split(".")[0] in ITEM_GROUPS:
+                    before.add(target)
+                    pointed.add(target)
+        for target in sorted(pointed):
+            if scen[target]["awaits"] == "send":
+                if after != target:
+                    err(f"{where}: {sid}: a same value points to {target}, which the registrant sends, so the scenario MUST have after: {target}")
+            elif after is None and "after" in scen[target]:
+                err(f"{where}: {sid}: a same value points to {target}, which has an after key, so the scenario MUST have after")
+            elif after is None and scen[target]["awaits"] == "update":
+                err(f"{where}: {sid}: a same value points to {target}, which the registrant updates, so the scenario MUST have after")
+        preds[sid] = before
+        if s["awaits"] == "send":
+            for key in ("referral.identifier", "task.identifier"):
+                if key in fields:
+                    err(f"{where}: {sid}: {key}: the registrant's EMR assigns this identifier, so it MUST NOT have a generator")
+        for key, (anchor, lo, hi) in times[sid].items():
+            if anchor == "action" and min(lo, hi) < 0:
+                err(f"{where}: {sid}: {key}: an action offset MUST NOT be negative")
+        order = list(fields)
+        for inv in s.get("invariants") or []:
+            if "before" not in inv:
+                continue
+            a, b = inv["before"]
+            if a not in times[sid] or b not in times[sid]:
+                continue
+            (ka, la, ha), (kb, lb, hb) = times[sid][a], times[sid][b]
+            if ka == "action" and kb == "reveal":
+                err(f"{where}: {sid}: before [{a}, {b}]: an action time is later than a reveal time")
+            elif ka == kb and la >= hb and not (ka == "action" and order.index(a) < order.index(b)):
+                err(f"{where}: {sid}: before [{a}, {b}]: {a} can never be before {b}")
+    def ancestors(sid, seen=()):
+        out = set()
+        for p in preds.get(sid, ()):
+            if p not in seen:
+                out |= {p} | ancestors(p, seen + (sid,))
+        return out
+    for sid in scen:
+        for anc in sorted(ancestors(sid)):
+            if any(v[0] == "action" for v in times[anc].values()):
+                for key, (anchor, lo, hi) in times[sid].items():
+                    if anchor == "reveal":
+                        err(f"{where}: {sid}: {key}: this scenario comes after {anc}, so every time MUST use the action anchor")
+                break
+        for p in sorted(preds[sid]):    # history that comes before a step is in order with it
+            mine = [v for v in times[sid].values() if v[0] == "reveal"]
+            theirs = [v for v in times[p].values() if v[0] == "reveal"]
+            if mine and theirs and min(v[1] for v in mine) < max(v[2] for v in theirs):
+                err(f"{where}: {sid}: this scenario has a time that is earlier than a time of {p}, which it follows")
+
+
+def check_testdata(td: dict, criteria: dict, ctx: dict, err, warn) -> None:
+    """Rules of testdata/*.yaml that the JSON Schema cannot express."""
+    check_testdata_references(td, criteria, ctx, err)
+    check_testdata_sets(td, ctx, err)
+    check_testdata_scenarios(td, criteria, ctx, err, warn)
+    check_testdata_chronology(td, err)
+    where = "testdata/identifiers.yaml"
+    release = ctx.get("ref_type") == "tag" and "-rc" not in ctx.get("ref", "")
+    for kind, k in td["identifiers"].items():
+        example, layout = str(k.get("example", "")), k.get("layout")
+        if not re.fullmatch(k["pattern"], example):
+            err(f"{where}: {kind}: example {example} does not match its pattern {k['pattern']}")
+        if layout:
+            if not example.startswith(layout["prefix"]):
+                err(f"{where}: {kind}: example {example} does not start with the test prefix {layout['prefix']}")
+            size = len(layout["prefix"]) + layout.get("org_digits", 0) + layout.get("serial_digits", 0) + (layout.get("check") == "luhn")
+            if len(example) != size:
+                err(f"{where}: {kind}: example {example} has {len(example)} characters, the layout gives {size}")
+        systems = {s for ig in ctx["index"].values() for s in ig.get("identifier_systems", {})}
+        if k.get("slice") and ctx["index"] and k["slice"] not in systems:
+            err(f"{where}: {kind}: slice {k['slice']} has no fixed system in ig/index.json (run python scripts/ig_index.py)")
+        if k.get("placeholder"):
+            (err if release else warn)(f"{where}: {kind}: placeholder range, the DOH has not issued the test range yet"
+                                       + ("; a release tag MUST NOT carry a placeholder (an -rc tag MAY)" if release else ""))
 
 
 def main():
@@ -282,7 +688,6 @@ def main():
     for k in PROFILE_KEYS_USED:
         if k not in profile_keys:
             err(f"criteria/profile.yaml: field key '{k}' is missing; the Summary, Printed Report, Certificate or team check reads it")
-    check_certificates(profile_doc, err)
     reg_v = validator("register.schema.json")
     for p in sorted((ROOT / "registers").glob("*.yaml")):
         validate(reg_v, load_yaml(p), str(p.relative_to(ROOT)))
@@ -359,6 +764,8 @@ def main():
                 if tr and x not in tr:
                     err(f"{where}: trace {x} not found in registers/traceability.yaml")
 
+    check_automation(criteria, err)
+
     for legacy in load_legacy_retired():
         r = legacy.get("replaced_by")
         if r and r not in seen:
@@ -368,16 +775,7 @@ def main():
     if pol["status"] == "Approved" and not all(pol[k] for k in ("approved_by", "date_approved", "reference")):
         err("scoring.yaml: policy status is Approved but approved_by, date_approved or reference is empty")
 
-    # tab names become Excel sheet names
-    fixed = {"Instructions", "Summary", "System Profile", "Test Data", "Printed Evaluation Report"}
     tabs = [s["tab"] for s in sheets]
-    for t in tabs:
-        bad = sorted(set(t) & set(":\\/?*[]'"))
-        if len(t) > 31 or bad or not t.strip():
-            err(f"criteria/sheets.yaml: tab '{t}' is not a valid Excel sheet name "
-                f"(at most 31 characters, none of : \\ / ? * [ ] ')" + (f" — found {' '.join(bad)}" if bad else f" — {len(t)} characters"))
-        if t in fixed:
-            err(f"criteria/sheets.yaml: tab '{t}' clashes with a fixed sheet of the workbook")
     for t in {t for t in tabs if tabs.count(t) > 1}:
         err(f"criteria/sheets.yaml: tab '{t}' is used by more than one sheet")
 
@@ -390,6 +788,14 @@ def main():
 
     # ---- reference layer: form help and criterion `terms` must resolve to something the web tool can link
     check_reference(err, warn)
+
+    # ---- test-data rules (testdata/)
+    td = load_testdata()
+    td_v = validator("testdata.schema.json")
+    validate(td_v, {"kinds": td["identifiers"]}, "testdata/identifiers.yaml")
+    for letter, doc in td["sections"].items():
+        validate(td_v, {k: v for k, v in doc.items() if k != "_file"}, doc["_file"])
+    check_testdata(td, criteria, testdata_context(os.environ.get("GITHUB_REF_TYPE", ""), os.environ.get("GITHUB_REF_NAME", "")), err, warn)
 
     # ---- report
     for w in warnings:

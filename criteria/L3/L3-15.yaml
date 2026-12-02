@@ -5,6 +5,8 @@ title: Reports can be disaggregated by (1) sex, (2) age group, (3) municipality 
 critical: 'no'
 weight: 1
 scoring: count
+automation:
+  mode_default: observed
 validation_role: Validator
 evidence: Screenshots
 developer_guide: |

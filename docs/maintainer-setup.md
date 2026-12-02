@@ -37,13 +37,29 @@ that branch when it runs for the first time.
 | Site folder | Content |
 | --- | --- |
 | `/` | Landing page: latest release, releases, release candidates, main draft, branch previews |
-| `/releases/<tag>/` | Scorecard, workbook and change summary of each release and release candidate |
+| `/releases/<tag>/` | Scorecard and change summary of each release and release candidate (a release from before the retirement of the workbook also has its workbook) |
 | `/draft/` | The main branch |
 | `/preview/<branch>/` | Each other branch. The workflow removes the preview when you delete the branch. |
 
 Each push to a branch or tag publishes that version again and makes the landing page again. To
 build all versions again (for example, after a change to the publishing scripts), run *Publish
 scorecards* manually with an empty ref. To build one version again, enter its branch or tag.
+
+## 3a. Optional: tell ACHIEVE after each publish
+
+After each push, the *Publish scorecards* workflow can tell ACHIEVE that a version was published, so that ACHIEVE
+reads the release feed at once. The workflow sends one signed `POST` and then ends. It does not fail when the two
+settings below are missing or when ACHIEVE does not answer.
+
+1. In *Settings → Secrets and variables → Actions → Variables*, make the repository variable
+   `ACHIEVE_WEBHOOK_URL`. Its value is the address of the ACHIEVE webhook (`https://<host>/criteria/webhook`).
+2. In *Secrets*, make the repository secret `CRITERIA_WEBHOOK_SECRET`. Use the same value as ACHIEVE
+   (the setting `CRITERIA_WEBHOOK_SECRET` of ACHIEVE). Never write this value in a file, an issue or a log.
+3. Optional: make the repository variable `ACHIEVE_VERIFY_URL` (`https://<host>/verify`). The Verify page of the
+   web scorecard links to it.
+
+ACHIEVE accepts the request only with a valid signature that is at most 300 seconds old, and refuses an exact
+repeat. The step prints the HTTP status only.
 
 ## 4. Protect `main` and release tags
 
@@ -63,7 +79,7 @@ git tag v1.0.0-rc1 -m "Revision 1, release candidate 1 for Project Workstreams r
 git push origin v1.0.0-rc1
 ```
 
-The *Release* workflow publishes the workbook, the change summary and the change log under
+The *Release* workflow publishes the web scorecard, the change summary and the change log under
 *Releases*, with the pre-release mark. *Publish scorecards* adds the version to the landing page.
 
 After the Project Workstreams approve the release candidate:

@@ -1,0 +1,44 @@
+id: TS3-05
+status: active
+section: Exception · Interruption & retry
+title: 'Connection loss during or before sending: no data is lost, the referral is sent (automatically or by documented fallback) after recovery, and exactly one copy arrives'
+critical: 'yes'
+weight: 2
+scoring: count
+automation:
+  mode_default: automated
+validation_role: Validator + server-side check + Observer
+evidence: Screenshots + server-side evidence + fallback record (if manual)
+developer_guide: |
+  Queue referrals made during connection loss and resend them automatically, or provide a documented manual fallback (user manual L1-02.5). After recovery, the referral MUST arrive once, with the original date/time referred (absorbs Rev 6 TEC-06).
+
+  Purpose: Referrals continue during outages without loss or duplication.
+validator_guide: |
+  1. TD-D10: disconnect the network. Create and send a referral. Then reconnect.
+  2. TD-D11: interrupt the connection while a send is in progress (for example, disable the network adapter immediately after Send).
+  3. Met per sub-item if both conditions are true after recovery:
+  (a) exactly one copy is on the SHR with the original authoredOn.
+  (b) the user was told the status (queued / failed / sent).
+  Mark each sub-item (↳) below. The tool counts Achieved automatically. ★ = critical sub-item. If a ★ sub-item is Not Met (or N/A), the criterion counts as a critical failure.
+  Server-side evidence is any one of these items:
+  (a) The Interoperability Layer transaction log (for example, OpenHIM).
+  (b) An Inferno / official FHIR validator report.
+  (c) The raw FHIR request / response payload that the developer provides and that is captured during the session.
+sub_items:
+- id: TS3-05.1
+  text: 'Offline creation (TD-D10): queued or documented fallback followed, and user sees status'
+  critical: true
+  automation:
+    mode_default: observed
+- id: TS3-05.2
+  text: 'Interruption mid-send (TD-D11): no loss, and exactly one copy after recovery'
+  critical: true
+- id: TS3-05.3
+  text: Original date/time referred kept after delayed sending (ServiceRequest.authoredOn)
+  critical: false
+traces:
+  fhir_traceability:
+  - TR-023
+  technical_baseline: []
+  sources: []
+  ig_requirements: []

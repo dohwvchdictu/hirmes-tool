@@ -41,8 +41,8 @@ comes from evidence, not from the opinion of the evaluator.
   and SLAs, privacy registration and impact assessments, data sharing agreements, ICT assets,
   connectivity, personnel and training. These items are handled after the system passes.
 
-- **Not a security assessment:** the security checks of Level 2D are CONFORMANCE tests of defined
-  controls. A pass in Level 2D is not equivalent to a pass in a vulnerability assessment and
+- **Not a security assessment:** the security checks of Level 4 are CONFORMANCE tests of defined
+  controls. A pass in Level 4 is not equivalent to a pass in a vulnerability assessment and
   penetration test (VAPT) or in a full cybersecurity assessment. TEC-14 only checks that an
   independent assessment exists.
 
@@ -67,9 +67,9 @@ comes from evidence, not from the opinion of the evaluator.
 | **2A: TS0 Terminology & Registries** | Coded values and identifiers come from official sources. This part is a gate inside Level 2. Test it first. | 100% |
 | **2B: TS1 Submission** | A referral gets to the SHR complete and correct, and the patient is not duplicated. | 100% |
 | **2C: TS2 Retrieval** | The receiving facility finds, shows and updates the referral. Each status has a time stamp. | 100% |
-| **2D: Security, Reliability & Exception Handling** | Safeguards and access boundaries operate when a user uses the system (TEC-). Wrong, duplicated or interrupted exchanges fail safely and recover (TS3-). | 85% |
+| **2D: TS4 Back-referral & Referral Chain** | The receiving facility sends a back-referral to the original referring facility, and each referral in a chain links to the previous one. PHeReF v0.1.0 does not model back-referral yet. The criteria use the existing ServiceRequest and Task profiles. | 100% |
 | **3: Reports & Dashboard** | Reports give exactly the values of the known test referrals, with the Indicator Definitions (Chapter 6). | 85% |
-| **4: Advanced** | Core-track items (back-referral, multi-tier chain) and Maturity items. The Core-track items move to Level 2 when the IG models them. | 75% |
+| **4: System Resilience, Security & Advanced Interoperability** | Safeguards and access boundaries operate when a user uses the system (TEC-). Wrong, duplicated or interrupted exchanges fail safely and recover (TS3-). Maturity items (L4-03, L4-04, L4-05, L4-11) are capability targets. | 75% |
 
 ## 1.4 How each criterion is scored
 
@@ -168,14 +168,15 @@ result shows the range of levels passed, for example "YES (Levels 0–4 passed)"
 
 | **Section** | **Content** | **Used in** |
 |---|---|---|
-| **A: Test referral** | Standard fictional values. The evaluator enters them at the referring EMR and compares them at the receiving EMR. | TS0, TS1, TS2 |
+| **A: Test referral** | Standard fictional values. The evaluator enters them at the referring EMR and compares them at the receiving EMR. TD-A03 to TD-A22 follow a clinical story, the vascular chain, so that the evaluator judges real use. The registrant acts only as its own facility, in one of three places of the chain. The patient, the facilities, the vital values, the dates and the times change with the run. | TS0, TS1, TS2, TS4 |
 | **B: Reconciliation set** | 10 known referrals with automatically calculated expected report values. | L3-03 to L3-16, L3-20.2 |
 | **C: Level 3 edge cases** | 6 referrals that the DOH loads on the SHR before the test. They have fixed time stamps in a separate reporting month (month boundary, late update, duplicate, cancelled, status change, filter case). | L3-17 to L3-21 |
-| **D: Error inputs** | Error, duplicate, outage and security inputs (TD-D01 to TD-D22), with expected results fixed before the test. | Level 2D: TS3-, TEC-09, TEC-13 |
+| **D: Error inputs** | Error, duplicate, outage and security inputs (TD-D01 to TD-D22), with expected results fixed before the test. | Level 4: TS3-, TEC-09, TEC-13 |
 
-All data are synthetic. The evaluation uses the same values for each vendor in a test cycle.
-Before the tests, replace the \[bracketed\] placeholders with the official dummy facilities and
-identifiers from the DOH.
+All data are synthetic. ACHIEVE makes the values for each run from the rules in `testdata/`.
+The evaluation no longer uses the same values for each vendor. The rules do not hold values that a run
+sends. The expected results of Sections B and C are fixed in the rules and checked against the plan rows.
+The identifier ranges are placeholders until the DOH issues the test ranges.
 
 ## 1.9 Who does what: Regional Validation Team
 
@@ -338,166 +339,14 @@ values in this chapter apply after DOH approval.
 
 - Signature of the Technical Lead (approval) and reference to the Printed Evaluation Report
 
-## 7.4 Certificate of Validation: proof of concept
+## 7.4 Certificate of Validation
 
-> **Proof of concept.** The Certificate of Validation in this tool is a proof of concept for
-> discussion. This includes its design, wording, signatories, security features and verification
-> process. They do not represent the real DOH certificate or its implementation. A certificate that
-> you print from this tool has no official standing. The notice comes from `notice` in
-> `criteria/certificate.yaml`.
+ACHIEVE issues and verifies the Certificate of Validation. It prints the certificate from its own template and
+keeps the register of issued certificates. This tool no longer generates, records or verifies a certificate.
 
-The web scorecard prints the Certificate of Validation from Output › Certificate. It checks a
-certificate from Output › Verify a certificate. The repository keeps each part of the certificate as
-text. Thus a person proposes and reviews a change to the certificate in the same way as a change to
-a criterion (✎ Edit on each page):
+The earlier versions of this tool had a proof of concept of the certificate. The proof of concept was for
+discussion only and was never an official DOH certificate. A release from before its retirement keeps its
+pages. The QR code of a printed proof-of-concept certificate opens the Verify page of this tool. The page says
+where to verify the certificate now.
 
-| Part | Source |
-| --- | --- |
-| Title, subtitle, statement, microtext, signatories and their designations, verification address and its label, proof-of-concept notice, default orientation. The DOH seal and the other logos printed after it (for example, the government advocacy logo or the logo of this system). | `criteria/certificate.yaml` (image files in `tool/img/`) |
-| Certificate fields (number, dates, signatory, supersedes, orientation, conditions) and the HL7 FHIR release | `criteria/profile.yaml` (System Profile) |
-| Issued, revoked and superseded certificates, with their validation records | `criteria/certificates-issued.yaml` (register of issued certificates) |
-| Generation, security emblem, verification page | `tool/cert.js` (the fingerprint is also in `scripts/common.py`) |
-
-## 7.5 Generating a certificate
-
-1. **Complete the System Profile.** Write these details:
-   - The application details: vendor or developer, applicant category, product name, exact version
-     or build.
-   - The versions tested: HL7 FHIR release, PH Core and PHeReF IG versions.
-   - The Certificate section: certificate number, date of issuance, expiry date, signatory and the
-     name of the signatory. Supersedes, orientation and conditions are OPTIONAL.
-
-   If you do not write an expiry date, the expiry date is 2 years after the date of issuance
-   (PROPOSED).
-2. **Open Output › Certificate.** The page checks each condition for a valid certificate:
-   - All details are complete.
-   - The dates are valid.
-   - Levels 0 to 3 are PASSED, with no open critical item.
-   - The pass thresholds are approved.
-   - The criteria version is a release.
-
-   While one condition is not satisfied, the certificate prints as a specimen, with the text
-   SPECIMEN — NOT VALID across the page.
-3. **Select the orientation** (landscape or portrait). In the two orientations, the layout fits on
-   one A4 page. For long details, the layout first decreases the spacing. Then it decreases the
-   size of the title and the product name. Then it decreases the size of all text. If the smallest
-   size does not fit, the page shows a warning.
-4. **Record the certificate.** The page calculates the certificate fingerprint. It shows the
-   register entry to add, with the full validation record. The Administrator adds the entry to the
-   register of issued certificates in one commit, or requests it through a *Certificate record*
-   issue. Until the register has the entry, the Verify page answers *Not found*.
-5. **Print and sign.** Print / save as PDF prints the certificate from edge to edge on white paper.
-   The certificate is valid only with the signature of the signatory (the Head of KMITS or the DOH
-   CHD Regional Director) and the official seal.
-
-The certificate shows these items:
-
-- The certificate number in the upper right corner.
-- The product name and the exact version or build.
-- The statement.
-- A ruled table with the certificate number, the date of issuance and the validity, the developer
-  and the applicant category, and the versions validated against (HL7 FHIR release, PH Core and
-  PHeReF IG). The table also shows the result of each sheet of Levels 2 to 4: the score when
-  passed, or "--" when not passed yet.
-- The security emblem, with the verification site and the certificate fingerprint.
-- The signatory.
-- In the foot line: the testing criteria version, its commit and the level achieved.
-
-## 7.6 Security features
-
-| Feature | Function | How to check it |
-| --- | --- | --- |
-| **Certificate fingerprint** | The first 16 hexadecimal digits of SHA-256 over the details of the certificate, its FHIR release and its Level 2 to 4 results. A change to a printed detail gives a different fingerprint. The web scorecard and the check script calculate it with the same method. The check fails when a register entry does not match its fingerprint. | Type it on the Verify page with the certificate number. |
-| **Security emblem** | The QR code in front and the security rosette behind it. The two come from the fingerprint. Thus a person cannot move them from one certificate to a different certificate without detection. | Compare it with the emblem that the Verify page draws again. |
-| **QR code** | Opens the Verify page with the certificate number and the fingerprint. The QR error correction level is L, the smallest code for the address, so that its modules print large. The rosette behind it is faint, so that it does not prevent scanning. | Scan it. The address MUST be the official verification site printed next to it. |
-| **Tick ring** | 64 long and short ticks around the emblem give the 64 bits of the fingerprint, clockwise from the ▼ mark. | Compare each tick with the Verify page. |
-| **Guilloche** | The lobed ring of the emblem (6 to 14 lobes, counted on the Verify page), the interlaced border band and the corner rosettes. They come from the fingerprint, so each certificate has its own pattern. | Count the lobes. Compare the pattern. |
-| **Microtext** | Very small text along the frame. It includes the certificate number. | Read it with a magnifier. It becomes unclear on photocopies and scans. |
-| **Register of issued certificates** | The authority for each certificate. Only a reviewed commit can add, revoke or supersede an entry. Thus the register keeps the history of each certificate. | The Verify page uses the register for its answer. |
-
-The fingerprint is not a digital signature. The method is public, so any person can calculate a
-fingerprint and draw a matching emblem. But a forger cannot add an entry to the register. Thus the
-authenticity comes from the register. The security features make it easy to find a paper that
-does not match its entry.
-
-## 7.7 Verifying a certificate
-
-1. **Open the Verify page.** Use one of these methods:
-   - Scan the QR code. Check that the address is the verification site printed on the certificate.
-     A certificate printed from a release has the address of the draft scorecard, where the
-     register gets new entries. A certificate printed from a draft or a branch preview has the
-     address of that build.
-   - Open Output › Verify a certificate on the official site that you know. Type the certificate
-     number and the certificate fingerprint.
-2. **Read the answer.** The page gives one of these answers:
-   - *Valid*: the register has the certificate, and it is in its validity period.
-   - *Expired*.
-   - *Superseded*: a later certificate replaces it. The page gives the name of the later
-     certificate.
-   - *Revoked*: the page gives the reason.
-   - *Not found*: the register does not have the certificate. The certificate was issued after
-     this version of the page, or it is not genuine.
-   - *Fingerprint does not match*: a person changed the paper or the code, or typed the
-     fingerprint incorrectly.
-   - *Register entry inconsistent*.
-3. **Compare each detail** on the page with the paper: product, exact version or build, vendor,
-   dates, versions validated against, results, signatory. A difference shows that a person changed
-   the paper.
-4. **Compare the security emblem** with the emblem that the page draws again. Scan the code. Compare
-   the ticks clockwise from the ▼ mark, the number of lobes and the angle of the faint lines.
-5. **Check the microtext** with a magnifier.
-
-The page also shows the validation record: the evaluation details, the status of each level and
-the result of each sheet. For a valid certificate, the page gives a **register copy**. The register
-copy is the certificate printed again from its register entry, in either orientation. It has the
-mark REGISTER COPY — NOT VALID WITHOUT SIGNATURE AND SEAL. It is a reference copy. Only the signed
-and sealed original is the certificate.
-
-## 7.8 Register of issued certificates
-
-`criteria/certificates-issued.yaml` contains a list of all issued certificates. Each change is one
-commit. Thus the repository keeps the history of each certificate:
-
-| Event | Change | Commit message |
-| --- | --- | --- |
-| Issue | Add the entry that Output › Certificate shows, or request it through a *Certificate record* issue | `cert: record <number>` |
-| Revoke | Set `status: revoked` and add `reason` | `cert: revoke <number> (<reference>)` |
-| Re-issue after a re-evaluation | Record the new certificate with `supersedes: <old number>` | `cert: record <new number>` |
-
-An entry contains these items:
-
-- The printed details, the FHIR release and the Level 2 to 4 results. The fingerprint covers these
-  items.
-- The fingerprint.
-- The status.
-- The validation record.
-
-The validation record contains:
-
-- The evaluation details: application number, evaluation type, dates of testing, deployment model,
-  terminology release, conducting office, designation of the signatory, conditions.
-- The status of each level.
-- For each sheet of Levels 0 to 4: its score, pass mark, status, criterion counts (met, partial,
-  not met, N/A, not tested, info only), critical items not met and the criteria that still need
-  compliance.
-
-The validation record is the benchmark of the system. The certificate does not show it, and the
-fingerprint does not cover it. The check script makes sure that its counts are correct and match
-the printed results.
-
-Do not edit the details of a recorded entry. If you do, the check fails because the details do not
-match the fingerprint. Issue a new certificate that supersedes it.
-
-## 7.9 Sample certificate for reviewers
-
-The register contains one sample certificate, **SAMPLE-2026-0001** (with the mark `sample: true`).
-It has fictional data. The DOH did not issue it. Reviewers can use it to try the full process:
-
-1. Open Output › Verify a certificate.
-2. Select *verify it* next to the sample, or type the number and its fingerprint.
-3. Read the answer and the validation record.
-4. Compare the security emblem.
-5. Print the register copy. It has the mark SAMPLE — NOT A REAL CERTIFICATE.
-
-The same code makes the sample and a real certificate. Thus the fingerprint and the validation
-record of the sample pass the same checks.
+The Printed Evaluation Report stays in this tool. ACHIEVE prints its Evaluation Report in the same layout.

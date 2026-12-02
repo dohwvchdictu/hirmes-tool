@@ -88,34 +88,15 @@ sheets:
   - TS2-12
   - TS2-13
 - key: L2D
-  tab: L2-D System Resilience
-  title: Level 2D — Security, Reliability & Exception Handling
-  intro: 'Baseline technical safeguards that are REQUIRED before live patient data is exchanged. Each criterion states the outcome tested. The Technical Baseline (Reference Guide, Ch. 3) (TB-01 to TB-14) gives the minimum measurable specification. The vendor MAY use any product, platform or method that meets or exceeds the baseline. The Validator tests outcomes by using the system (black-box). Where documents are necessary, vendors MAY choose any evidence option in Instructions 4B. Vendors never need to give internals or trade secrets. Disclaimer: this is security conformance testing of defined controls. Passing it is not equivalent to passing a vulnerability assessment and penetration test (VAPT) or a full cybersecurity assessment. (TEC-14 only checks that an independent assessment exists.) Exception handling (TS3-01 to TS3-09): the EMR MUST NOT show a failed exchange as successful. The EMR MUST explain the error and allow correction. The EMR MUST leave exactly one correct referral on the SHR. Test Data Section D (TD-D##) gives the inputs and expected results.'
+  tab: L2-D TS4-Back-referral
+  title: Level 2D — TS4 Back-referral & Referral Chain
+  intro: These criteria are required for Level 2. PHeReF v0.1.0 does not model back-referral yet. The criteria test back-referral on the existing EReferral ServiceRequest and Task profiles. The receiving facility sends a new referral. The new referral is addressed to the original referring facility. It is linked to the referral that it answers. The link MUST use ServiceRequest.basedOn, Task.partOf, or both. The PHeReF profiles allow these elements. The Validator verifies every item with server-side evidence and with screenshots at both EMRs.
   note: 'Count criteria: mark each sub-item (rows marked ↳). The tool calculates Required, Achieved, Result and Outstanding automatically.'
-  report_heading: LEVEL 2D — SECURITY, RELIABILITY & EXCEPTION HANDLING (conformance testing — not a VAPT)
+  report_heading: LEVEL 2D — TS4 BACK-REFERRAL & REFERRAL CHAIN
   order:
-  - TEC-01
-  - TEC-02
-  - TEC-03
-  - TEC-04
-  - TEC-05
-  - TEC-07
-  - TEC-08
-  - TEC-09
-  - TEC-10
-  - TEC-11
-  - TEC-12
-  - TEC-13
-  - TEC-14
-  - TS3-01
-  - TS3-02
-  - TS3-03
-  - TS3-04
-  - TS3-05
-  - TS3-06
-  - TS3-07
-  - TS3-08
-  - TS3-09
+  - TS4-01
+  - TS4-02
+  - TS4-03
 - key: L3
   tab: L3 Reports
   title: Level 3 — Report Generation & Dashboard
@@ -145,16 +126,35 @@ sheets:
   - L3-20
   - L3-21
 - key: L4
-  tab: L4 Advanced
-  title: Level 4 — Advanced Interoperability
-  intro: 'Advanced interoperability. Rev 7 separates two tracks. Core-track items are fundamental interoperability requirements. They will migrate to Level 2 (minimum conformance) as soon as the PHeReF IG models them. (IG v0.1.0 does not yet model back-referral and the multi-tier referral chain.) Maturity items are capability targets that stay OPTIONAL. Moved to Level 2 in Rev 7: status timestamps (L4-06 → TS2-13), patient de-duplication (L4-08 → TS1-16) and NHFR-sourced facility data (L4-09 → TS0-06.2). The Section column shows the track.'
+  tab: L4 Resilience & Advanced
+  title: Level 4 — System Resilience, Security & Advanced Interoperability
+  intro: 'Technical safeguards and advanced interoperability. Level 4 is not part of the Conformant result. The DOH SHOULD require TEC-01 to TEC-14 before an EMR exchanges live patient data. Security and reliability (TEC-01 to TEC-14): each criterion states the outcome tested. The Technical Baseline (Reference Guide, Ch. 3) (TB-01 to TB-14) gives the minimum measurable specification. The vendor MAY use any product, platform or method that meets or exceeds the baseline. The Validator tests outcomes by using the system (black-box). Where documents are necessary, vendors MAY choose any evidence option in Instructions 4B. Vendors never need to give internals or trade secrets. Disclaimer: this is security conformance testing of defined controls. Passing it is not equivalent to passing a vulnerability assessment and penetration test (VAPT) or a full cybersecurity assessment. (TEC-14 only checks that an independent assessment exists.) Exception handling (TS3-01 to TS3-09): the EMR MUST NOT show a failed exchange as successful. The EMR MUST explain the error and allow correction. The EMR MUST leave exactly one correct referral on the SHR. Test Data Section D (TD-D##) gives the inputs and expected results. Maturity items (L4-03, L4-04, L4-05, L4-11) are capability targets that stay OPTIONAL.'
   note: 'Count criteria: mark each sub-item (rows marked ↳). The tool calculates Required, Achieved, Result and Outstanding automatically.'
-  report_heading: LEVEL 4 — ADVANCED INTEROPERABILITY (Core-track / Maturity)
+  report_heading: LEVEL 4 — SYSTEM RESILIENCE, SECURITY & ADVANCED INTEROPERABILITY (conformance testing — not a VAPT)
   order:
-  - L4-01
-  - L4-02
+  - TEC-01
+  - TEC-02
+  - TEC-03
+  - TEC-04
+  - TEC-05
+  - TEC-07
+  - TEC-08
+  - TEC-09
+  - TEC-10
+  - TEC-11
+  - TEC-12
+  - TEC-13
+  - TEC-14
+  - TS3-01
+  - TS3-02
+  - TS3-03
+  - TS3-04
+  - TS3-05
+  - TS3-06
+  - TS3-07
+  - TS3-08
+  - TS3-09
   - L4-03
   - L4-04
   - L4-05
-  - L4-10
   - L4-11

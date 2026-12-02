@@ -5,6 +5,8 @@ title: Patient identifiers (PhilHealth ID and PhilSys number) are captured, vali
 critical: 'yes'
 weight: 2
 scoring: count
+automation:
+  mode_default: automated
 validation_role: Validator + server-side check + Observer
 evidence: SHR Patient resource + error screenshot for the malformed value
 developer_guide: |

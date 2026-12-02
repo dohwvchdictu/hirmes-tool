@@ -1,0 +1,43 @@
+id: TS3-09
+status: active
+section: Exception · Receiving side
+title: 'Receiving side: retrieval during an SHR outage is handled, nothing is missed after recovery, and the same referral is never listed twice'
+critical: 'no'
+weight: 2
+scoring: count
+automation:
+  mode_default: automated
+validation_role: Validator + server-side check + Observer
+evidence: Screenshots of incoming list + server-side evidence
+developer_guide: |
+  When the SHR is unreachable, show the user that the incoming list can be out of date. After recovery, retrieve every referral addressed to the facility. If the same notification or resource arrives twice, show the referral once (match by resource ID / business identifier).
+
+  Purpose: No incoming referral is lost or duplicated at the receiving facility.
+validator_guide: |
+  1. TD-D16: make the SHR unreachable from the receiving EMR. Submit two referrals from the referring side. Then restore the connection.
+  2. TD-D17: re-deliver / re-read the same referral (for example, replay the notification or force a second poll).
+  Met per sub-item as described.
+  Mark each sub-item (↳) below. The tool counts Achieved automatically.
+  Server-side evidence is any one of these items:
+  (a) The Interoperability Layer transaction log (for example, OpenHIM).
+  (b) An Inferno / official FHIR validator report.
+  (c) The raw FHIR request / response payload that the developer provides and that is captured during the session.
+sub_items:
+- id: TS3-09.1
+  text: Outage shown to the user (list marked out of date / connection error)
+  critical: false
+  automation:
+    mode_default: observed
+- id: TS3-09.2
+  text: After recovery, both referrals appear without manual ID entry (TD-D16)
+  critical: false
+- id: TS3-09.3
+  text: 'Duplicate delivery (TD-D17): referral listed once only'
+  critical: false
+  automation:
+    mode_default: observed
+traces:
+  fhir_traceability: []
+  technical_baseline: []
+  sources: []
+  ig_requirements: []

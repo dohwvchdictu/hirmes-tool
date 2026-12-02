@@ -5,6 +5,8 @@ title: 'Product security and privacy design documented and stated against the Te
 critical: 'no'
 weight: 1
 scoring: count
+automation:
+  mode_default: manual
 validation_role: Validator + server-side check + Observer
 evidence: Security design document, or redacted summary + signed attestation, or independent certification, or view-only presentation
 developer_guide: |
@@ -21,7 +23,7 @@ validator_guide: |
   Count the five topics. A topic is Met if both conditions are true:
   1. Any accepted evidence option shows compliance (full or redacted document with signed attestation, independent certification, or view-only presentation recorded as sighted).
   2. The topic maps to the referenced TB items (or the Technical Lead accepted an equivalent control).
-  Record the evidence option used in Notes. Level 2D tests that the controls work.
+  Record the evidence option used in Notes. Level 4 tests that the controls work.
   Mark each sub-item (↳) below. The tool counts Achieved automatically.
 sub_items:
 - id: L1-05.1

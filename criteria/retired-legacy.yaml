@@ -3,7 +3,7 @@ retired:
   legacy_revision: Rev 7
   action: Moved
   replaced_by: TS3-05
-  reason: Downtime handling now tested with retry / duplication checks in the TS3 exception scenarios of Level 2D.
+  reason: Downtime handling now tested with retry / duplication checks in the TS3 exception scenarios of Level 4.
 - id: L4-06
   legacy_revision: Rev 7
   action: Moved
@@ -39,3 +39,18 @@ retired:
   action: Removed
   replaced_by: null
   reason: SMART on FHIR launch — removed; maturity target outside current scope.
+- id: L4-01
+  legacy_revision: Rev 9 (ACHIEVE decision C5)
+  action: Moved
+  replaced_by: TS4-01
+  reason: Back-referral is a Level 2 requirement — moved to the new Level 2D (TS4), critical.
+- id: L4-02
+  legacy_revision: Rev 9 (ACHIEVE decision C5)
+  action: Moved
+  replaced_by: TS4-02
+  reason: Back-referral content is a Level 2 requirement — moved to the new Level 2D (TS4).
+- id: L4-10
+  legacy_revision: Rev 9 (ACHIEVE decision C5)
+  action: Moved
+  replaced_by: TS4-03
+  reason: The referral chain is a Level 2 requirement — moved to the new Level 2D (TS4).

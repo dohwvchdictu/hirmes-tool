@@ -5,6 +5,8 @@ title: 'Each resource declares its PH Core / PHeReF profile (meta.profile) (Conn
 critical: 'no'
 weight: 1
 scoring: count
+automation:
+  mode_default: automated
 validation_role: Validator (server-side check)
 evidence: Bundle excerpt / raw payload
 developer_guide: |

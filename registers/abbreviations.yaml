@@ -200,13 +200,13 @@ entries:
 - abbreviation: TDG
   stands_for: Technical Design Group
 - abbreviation: TEC
-  stands_for: Technical security & reliability criterion (Level 2D)
+  stands_for: Technical security & reliability criterion (Level 4)
 - abbreviation: TLS
   stands_for: Transport Layer Security
 - abbreviation: TR
   stands_for: FHIR Traceability row (Chapter 5)
-- abbreviation: TS / TS0–TS3
-  stands_for: Test Scenario 0 to 3
+- abbreviation: TS / TS0–TS4
+  stands_for: Test Scenario 0 to 4
 - abbreviation: UBD
   stands_for: Unified Beneficiary Database (DSWD)
 - abbreviation: UCUM

@@ -22,7 +22,7 @@ GitHub account.
 | --- | --- |
 | Test a system against the criteria | [The scorecard site](https://dohwvchdictu.github.io/hirmes-tool/). See [Using the scorecard site](#using-the-scorecard-site). |
 | Review the criteria and propose a change | ✉ **Suggest a change** on an item in the site, or [open an issue](../../issues/new/choose) |
-| Download the official files | [Releases](../../releases): scorecard workbook, change summary, change log, web scorecard (`.zip`) |
+| Download the official files | [Releases](../../releases): change summary, change log, web scorecard (`.zip`). A release from before the retirement of the workbook also has its workbook. |
 | See what changed and why | `CHANGE-SUMMARY.md` in each release, or the [commit history](../../commits) |
 | Edit the criteria files | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Set up the GitHub repository | [docs/maintainer-setup.md](docs/maintainer-setup.md) |
@@ -46,13 +46,13 @@ row that you need.
 
 | Label | Description | Use |
 | --- | --- | --- |
-| Release | The official version. The Project Workstreams approved it. | Practise and prepare for an evaluation. The released workbook is the official, signed record. |
+| Release | The official version. The Project Workstreams approved it. | Practise and prepare for an evaluation. ACHIEVE is the system of record for an evaluation. |
 | Release candidate | A version that the Project Workstreams review | Review the text that the Project Workstreams must approve. |
 | Draft · main | The latest accepted changes. They are not released yet. | See the current state of the criteria. |
 | Branch preview | A proposed change that is not complete | Check a change before a maintainer accepts it. |
 
-Each row also has links to the workbook (`.xlsx`), the change summary and the source of that
-version. The yellow bar at the top of each scorecard page shows the version, the branch and the
+Each row also has links to the change summary and the source of that version. A version from before the
+retirement of the workbook also has a link to its workbook (`.xlsx`). The yellow bar at the top of each scorecard page shows the version, the branch and the
 commit. *All published versions* opens the landing page again.
 
 ### 2. Find items on the site
@@ -114,12 +114,10 @@ answers:
 | Save evaluation | Downloads the answers, notes and profile as a `.json` file. Save frequently. Save before you clear the browser or change to a different computer. |
 | Load evaluation… | Opens a saved `.json` file on any computer, so that you can continue. |
 | Print report | Prints the evaluation report. To make a PDF, use the print dialog of the browser. |
-| Print certificate | Prints the Certificate of Validation (proof of concept, see [step 6](#6-certificate-proof-of-concept)). |
 | Clear answers | Removes all data that this browser keeps for the evaluation. |
-| Blank workbook (.xlsx) | Downloads the scorecard workbook of this version. You can complete it offline. |
 
-The site cannot make a workbook that contains the web answers. Use *Save evaluation*, or copy the
-results into the blank workbook.
+The workbook is retired. ACHIEVE is the system of record for an evaluation. The pages of a release from
+before the retirement keep their workbook download.
 
 ### 5. Review the criteria and propose a change
 
@@ -155,19 +153,12 @@ register entry shows the criteria that use it. Each section and each entry has i
 4. After the merge, the change is in *Draft · main*.
 5. The change summary of the next release candidate for the Project Workstreams shows the change.
 
-### 6. Certificate (proof of concept)
+### 6. Certificate
 
-*Output › Certificate* prints a Certificate of Validation from the System Profile and the results.
-The page shows a list of the missing items. Until all items are complete, the certificate prints
-as a SPECIMEN.
-
-The QR code of the certificate opens *Verify a certificate*. This page compares the number and the
-fingerprint with the register of issued certificates.
-
-This function is a proof of concept for discussion. It is not an official DOH certificate. See
+The certificate proof of concept is retired. ACHIEVE issues and verifies certificates. *Output › Verify a
+certificate* says where to verify a certificate number. The QR code of a printed proof-of-concept certificate
+opens this page. A version from before the retirement keeps its certificate pages. See
 [CONTRIBUTING.md](CONTRIBUTING.md#certificates).
-
-![Certificate page listing the open items](docs/images/site-certificate.png)
 
 ## About this repository
 
@@ -178,21 +169,18 @@ README is for maintainers and editors.
 ### Contents of this repository
 
 ```
-criteria/            one YAML file for each criterion, in a folder for each sheet (L0, L1, L2A to L2D, L3, L4)
+criteria/            one YAML file for each criterion, in a folder for each sheet (L0, L1, L2A to L2D, L3, L4; L2D holds the TS4 back-referral criteria, L4 holds TEC-, TS3- and the Maturity items)
 criteria/sheets.yaml sheet titles, introductions and the display order of the criteria
 criteria/profile.yaml              sections, fields and choices of the System Profile form
-criteria/certificate.yaml          wording, signatories and logos of the Certificate of Validation (proof of concept)
-criteria/certificates-issued.yaml  register of issued certificates (the QR code verification uses it)
 criteria/retired-legacy.yaml  IDs retired before this repository existed (reserved)
 scoring.yaml         pass thresholds, level gating and the Project Workstreams approval record
 registers/           Technical Baseline (TB-), sources (SRC-), FHIR traceability (TR-), indicators (IND-),
                      glossary, abbreviations, ID prefixes, and form-help.yaml (the ⓘ help in the web scorecard)
 schema/              rules for each YAML file
-templates/           workbook layout for the scorecard
-scripts/             check, build, publish and change-summary scripts (import_rev9.py: the one-time Rev 9 import)
-tool/                web scorecard (static page), certificate code (cert.js), letterhead images (img/)
-                     and landing page template
-tests/               round-trip, scoring and certificate tests
+testdata/            rules that ACHIEVE uses to make the test data of each run (identifier ranges, Sections A to D)
+scripts/             check, build, publish and change-summary scripts (import_rev9.py: the one-time Rev 9 import, needs openpyxl)
+tool/                web scorecard (static page), letterhead images (img/) and landing page template
+tests/               scoring, publishing, web, test-data, automation and content-rule tests
 docs/                Technical Reference Guide (text, with tables from registers/, see docs/README.md)
                      and the one-time GitHub setup (maintainer-setup.md)
 .github/             workflows (check, publish, release) and issue templates (change request, certificate record)
@@ -202,7 +190,6 @@ docs/                Technical Reference Guide (text, with tables from registers
 
 | Output | Made by | When |
 | --- | --- | --- |
-| Scorecard workbook (`.xlsx`) | `scripts/build_xlsx.py` | At each push and at each release. Download it from the workflow run or from the Evaluation menu of the web scorecard. |
 | Web scorecard and landing page | `scripts/build_web.py` (with `scripts/build_reference.py` for the glossary, registers and documents), `scripts/publish.py` | At each push to a branch or tag (GitHub Pages, `gh-pages` branch). Each release also contains a `.zip` of the scorecard. |
 | Printed report and certificate (PDF) | The web scorecard: Output › Printed report and Output › Certificate in the sidebar, or the Evaluation menu. The certificate is a proof of concept, see [CONTRIBUTING.md](CONTRIBUTING.md#certificates). | When a user prints from an evaluation |
 | Change summary | `scripts/change_summary.py` | At each release (compared with the previous release) |
@@ -230,20 +217,19 @@ Each file contains its version, branch and commit. Thus you can find the source 
 - A new revision increases the major version (`v2.0.0`).
 - A text clarification that does not change the scores increases the minor version (`v1.1.0`).
 - A correction to a released version increases the patch version (`v1.0.1`).
-- The released workbook is the official, signed record. The web scorecard is a tool for review
-  and practice.
+- ACHIEVE is the system of record for an evaluation. The web scorecard is a tool for review
+  and practice. A release before the retirement of the workbook keeps its workbook.
 
 ### Run it locally
 
 ```bash
 python -m pip install -r requirements.txt
 python scripts/check.py --counts        # validate all files and print the Count Register
-python scripts/build_xlsx.py            # writes dist/testing-criteria-scorecard-<version>.xlsx
 python scripts/build_web.py             # writes site/
 python -m http.server -d site 8000      # open http://localhost:8000
-python tests/test_roundtrip.py          # workbook rows match the YAML
-python tests/test_certificate.py        # certificate fingerprints and QR codes (needs Node.js; pip install qrcode for the full QR check)
-python tests/test_scoring.py            # workbook and web give the same results (needs LibreOffice and Node.js)
+python tests/test_publish.py            # the publishing steps follow the ref
+python tests/test_web.py                # the Verify page points to ACHIEVE (needs Node.js)
+python tests/test_scoring.py            # scoring.js gives the recorded results of tests/scenarios.yaml (needs Node.js)
 python scripts/change_summary.py        # changes in the criteria since the previous tag
 ```
 
@@ -319,13 +305,14 @@ In this list, "affects scoring" marks a change that can change the score of an e
 
 ### Criteria retired, moved or merged
 
+- **L4-01, L4-02, L4-10**: Move to the new Level 2D as TS4-01 (★ critical), TS4-02 and TS4-03 (ACHIEVE decision C5). TEC-01 to TEC-14 and TS3-01 to TS3-09 keep their IDs and move from Level 2D to Level 4. *(affects scoring)*
 - **TS1**: Retire TS1-1.01 to TS1-1.45. Their content is now in TS1-01 to TS1-16, with fields as sub-items (cross-walk §6.4). *(affects scoring)*
 - **TS1**: Merge the duplicate rows TS1-1.38, TS1-1.39 and TS1-1.40 into TS1-03.1, TS1-03.3 and TS1-03.2 *(affects scoring)*
 - **TS1**: Remove TS1-1.14 Action Point: Received and TS1-1.15 Referred (Forwarded). The referring EMR now sets Task requested (TS1-12.1 ★). *(affects scoring)*
 - **TS1**: Move TS1-1.22 Age (computed) to the display check at the receiving side, TS2-04.5 *(affects scoring)*
 - **TS2**: Retire TS2-2.01 to TS2-2.44 and TS2-T.01 to TS2-T.03. Their content is now in TS2-01 to TS2-13 (cross-walk §6.5). *(affects scoring)*
 - **TS2**: Remove TS2-2.16 Time Called. The receiving side does not check it now (information only in TS1-14). *(affects scoring)*
-- **TS2**: Remove TS2-2.18 Referred (Forwarded) as a receiving-side status. Onward referral is in TS1-T.04 / L4-10. *(affects scoring)*
+- **TS2**: Remove TS2-2.18 Referred (Forwarded) as a receiving-side status. Onward referral is in TS1-T.04 / TS4-03 (was L4-10). *(affects scoring)*
 - **TEC**: Move TEC-06 downtime handling to TS3-05. TS3-05 also tests retry and duplication. *(affects scoring)*
 - **L4**: Move L4-06 status time stamps to TS2-13 (fundamental, now critical in Level 2) *(affects scoring)*
 - **L4**: Move L4-07 identifier format validation to TS0-07 (Connectathon Issue #5. The number is not used again.) *(affects scoring)*
@@ -340,6 +327,7 @@ TS2-2.xx and TS2-T.xx ranges (audit §10, item 1).
 ### Policy (thresholds, weights, critical flags)
 
 - **2A, 2B and 2C**: Raise the pass threshold to 100%. *(affects scoring)*
+- **2D, L4**: Move back-referral and the referral chain to Level 2D, with a pass threshold of 100%. Move security and exception handling (TEC-, TS3-) to Level 4, with a pass threshold of 75% (ACHIEVE decision C5, 2 Dec 2026). The policy status stays Proposed. *(affects scoring)*
 - **2A**: Decrease the TS0 pass threshold from 100% to 85%. Critical items and ★ sub-items MUST still be Met. *(affects scoring)*
 - Add ★ critical sub-items (`critical: subs`). A criterion fails critically when a ★ sub-item is Not Met or N/A. *(affects scoring)*
 - Extend the pass rule: each critical item and each ★ sub-item MUST be Met. *(affects scoring)*
@@ -398,8 +386,8 @@ TS2-2.xx and TS2-T.xx ranges (audit §10, item 1).
 - **TS0**: Rename the sheet from "TS0 Terminology Server Validation" to "TS0 Terminology & Registry Validation" (tab L2-A TS0-Terminology); intro names the official source per concept (SRC-01 to SRC-15) and drops the 100% default
 - **TS1**: Drop "(PUT / POST)" from the sheet title (tab L2-B TS1-Submission); intro groups fields by FHIR resource and lists the evidence options
 - **TS2**: Retitle the sheet "eReferral Retrieval and Status Update by Receiving Facility", dropping "(GET; PUT for Task status)" (tab L2-C TS2-Retrieval)
-- **2D**: Retitle the sheet "Security, Reliability & Exception Handling" (tab L2-D System Resilience); intro adds outcome-based testing against TB-01 to TB-14, black-box testing and a not-a-VAPT disclaimer
-- **L4**: Label sections Core-track (L4-01, L4-02, L4-10) and Maturity (L4-03, L4-04, L4-05, L4-11); intro replaces the Connectathon gap text
+- **2D**: New sheet "TS4 Back-referral & Referral Chain" (tab L2-D TS4-Back-referral). The intro says that the criteria test back-referral on the ERefServiceRequest and ERefTask profiles
+- **L4**: Retitle the sheet "System Resilience, Security & Advanced Interoperability" (tab L4 Resilience & Advanced); intro adds outcome-based testing against TB-01 to TB-14, black-box testing and a not-a-VAPT disclaimer, and keeps the Maturity text
 - **L3-03**: Rename section "Aggregated Data" to "Accuracy"; cite calculation rules IND-01, IND-02
 - **L3-04 to L3-10**: Add the governing calculation rule to each validator's guide (IND-05 to IND-09)
 - **L3-14**: Note that export totals are reconciled in L3-21
@@ -407,5 +395,5 @@ TS2-2.xx and TS2-T.xx ranges (audit §10, item 1).
 - **TS0-04**: Allow a local translation in addition to, not instead of, the official display text
 - **TS1**: Mark addresses as PSGC-coded (TS1-01.4, TS1-02.3, TS1-04.7); relabel "Temperature" and "Weight" as "Body temperature" and "Body weight"
 - **TS2-06.4**: Relabel "Encounter (FHIR Requirement)" as "Referring encounter context (date / type of visit)"
-- Add Observer to the validation role of every TS0 criterion, L1-04, L1-05, TEC-02 to TEC-05, L4-01 to L4-05 and L4-11
+- Add Observer to the validation role of every TS0 criterion, L1-04, L1-05, TEC-02 to TEC-05, TS4-01, TS4-02, L4-03 to L4-05 and L4-11
 - Drop the default weight guidance ("critical items 2, others 1") from the Instructions; weights are set per criterion (0 to 3)

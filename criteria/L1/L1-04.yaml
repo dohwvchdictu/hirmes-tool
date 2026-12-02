@@ -8,6 +8,8 @@ title: |
 critical: 'no'
 weight: 2
 scoring: tier
+automation:
+  mode_default: manual
 validation_role: Validator + server-side check + Observer
 evidence: System architecture diagram (high-level is sufficient) + demonstration
 developer_guide: |

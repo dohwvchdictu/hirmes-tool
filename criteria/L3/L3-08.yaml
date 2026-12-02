@@ -5,6 +5,8 @@ title: Counts by service capability (RHU / Infirmary / Level 1 / Level 2 / Level
 critical: 'no'
 weight: 1
 scoring: count
+automation:
+  mode_default: manual
 validation_role: Validator
 evidence: Report screenshot + Test Data
 developer_guide: |

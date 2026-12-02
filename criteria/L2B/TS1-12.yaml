@@ -5,6 +5,8 @@ title: Referral tracking task is created with status 'requested' and linked to t
 critical: subs
 weight: 2
 scoring: count
+automation:
+  mode_default: automated
 validation_role: Validator + server-side check + Observer
 evidence: Server-side evidence (IOL log, Inferno / validator report, or raw payload) + resource ID
 developer_guide: |

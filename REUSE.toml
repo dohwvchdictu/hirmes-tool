@@ -4,7 +4,7 @@ SPDX-PackageSupplier = "Department of Health – Western Visayas Center for Heal
 
 # Content
 [[annotations]]
-path = ["criteria/**", "scoring.yaml", "dependencies.yaml", "ig/**", "registers/**", "docs/**", "templates/**", "tests/scenarios.yaml", "**/*.md"]
+path = ["criteria/**", "scoring.yaml", "dependencies.yaml", "ig/**", "registers/**", "testdata/**", "docs/**", "tests/scenarios.yaml", "**/*.md"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Department of Health – Western Visayas Center for Health Development"
 SPDX-License-Identifier = "CC-BY-4.0"

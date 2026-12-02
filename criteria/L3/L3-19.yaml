@@ -5,6 +5,8 @@ title: Late status changes are reflected when the report is re-run, and turnarou
 critical: 'no'
 weight: 1
 scoring: count
+automation:
+  mode_default: manual
 validation_role: Validator
 evidence: Report screenshots before and after + Test Data Section C
 developer_guide: |

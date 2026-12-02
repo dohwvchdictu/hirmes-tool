@@ -5,6 +5,8 @@ title: Access to the test (sandbox) endpoint requested and granted
 critical: 'no'
 weight: 1
 scoring: binary
+automation:
+  mode_default: automated
 validation_role: Validator
 evidence: Access confirmation
 developer_guide: |

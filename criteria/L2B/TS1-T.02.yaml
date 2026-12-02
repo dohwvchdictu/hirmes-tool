@@ -5,6 +5,8 @@ title: The submitted referral passes validation against the PHeReF / PH Core pro
 critical: 'yes'
 weight: 2
 scoring: binary
+automation:
+  mode_default: automated
 validation_role: Validator (server-side check)
 evidence: Validator report showing 0 errors
 developer_guide: |

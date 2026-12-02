@@ -5,6 +5,8 @@ title: Governance dashboard shows de-identified, aggregated data only (no patien
 critical: 'yes'
 weight: 2
 scoring: binary
+automation:
+  mode_default: observed
 validation_role: Validator
 evidence: Dashboard screenshots
 developer_guide: |

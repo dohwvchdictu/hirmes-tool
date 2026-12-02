@@ -5,6 +5,8 @@ title: Top morbidity (working impression) of referred cases is counted and ranke
 critical: 'no'
 weight: 1
 scoring: count
+automation:
+  mode_default: manual
 validation_role: Validator
 evidence: Report screenshot + Test Data
 developer_guide: |
@@ -12,21 +14,21 @@ developer_guide: |
 
   Purpose: Shows which conditions drive referrals, for planning and capacity building.
 validator_guide: |
-  Enter the system values in Test Data column C (rows "Morbidity rank 1–4"). Count the 4 morbidity values that show MATCH. The ranking MUST follow the counts.
+  Compare the ranked morbidity of the system with the Expected value "Top morbidity (working impression)" of Test Data Section B (TD-B01 to TD-B10). Count the 4 morbidity values that match. The ranking MUST follow the counts.
   Mark each sub-item (↳) below. The tool counts Achieved automatically.
   Calculation rule: IND-10.
 sub_items:
 - id: L3-16.1
-  text: 'Rank 1: J18.9 Pneumonia, unspecified organism matches'
+  text: 'Rank 1: E11.5 Type 2 diabetes mellitus with peripheral circulatory complications matches'
   critical: false
 - id: L3-16.2
-  text: 'Rank 2: O14.1 Severe pre-eclampsia matches'
+  text: 'Rank 2: I73.9 Peripheral vascular disease, unspecified matches'
   critical: false
 - id: L3-16.3
-  text: 'Rank 3: I10 Essential (primary) hypertension matches'
+  text: 'Rank 3: J18.9 Pneumonia, unspecified matches'
   critical: false
 - id: L3-16.4
-  text: 'Rank 4: A09 Infectious gastroenteritis and colitis matches'
+  text: 'Rank 4: I70.2 Atherosclerosis of arteries of the extremities matches'
   critical: false
 traces:
   fhir_traceability: []

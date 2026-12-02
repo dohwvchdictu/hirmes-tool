@@ -11,7 +11,7 @@ thresholds:
   L2A: 1.0
   L2B: 1.0
   L2C: 1.0
-  L2D: 0.85
+  L2D: 1.0
   L3: 0.85
   L4: 0.75
 levels:
@@ -35,7 +35,7 @@ levels:
   parts:
   - L3
 - key: L4
-  name: Level 4 — Advanced Interoperability
+  name: Level 4 — System Resilience, Security & Advanced Interoperability
   parts:
   - L4
 conformant_after: L3

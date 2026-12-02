@@ -17,26 +17,38 @@ entries:
   meaning: Test Scenario 2 — eReferral Retrieval (Level 2C)
   where: Workbook — L2-TS2 Retrieval
 - prefix: TEC-
-  meaning: TECHNICAL security & reliability criteria (Level 2D)
+  meaning: TECHNICAL security & reliability criteria (Level 4)
   where: Workbook — L2-Security (upper part)
 - prefix: TS3-
-  meaning: Test Scenario 3 — exception & error-path scenarios (Level 2D)
+  meaning: Test Scenario 3 — exception & error-path scenarios (Level 4)
   where: Workbook — L2-Security (lower part)
+- prefix: TS4-
+  meaning: Test Scenario 4 — back-referral and referral chain (Level 2D)
+  where: criteria/L2D
 - prefix: L3-
   meaning: Level 3 Reports & Dashboard criteria
   where: Workbook — L3 Reports
 - prefix: L4-
-  meaning: Level 4 Advanced Interoperability criteria (Core-track / Maturity)
+  meaning: Level 4 Maturity criteria (L4-03, L4-04, L4-05, L4-11)
   where: Workbook — L4 Advanced
 - prefix: xx-nn.n
   meaning: A ↳ sub-item of criterion xx-nn (★ = critical sub-item)
   where: Workbook
+- prefix: TD-A
+  meaning: Test Data Section A test referral (rules that ACHIEVE uses to make the values of one run)
+  where: testdata/A.yaml
+- prefix: TD-B
+  meaning: Test Data Section B reconciliation referral (one row of the plan, with the expected report values)
+  where: testdata/B.yaml
+- prefix: TD-C
+  meaning: Test Data Section C edge-case referral (TD-C01 to TD-C06)
+  where: testdata/C.yaml
 - prefix: TD-D
   meaning: Test Data Section D error / exception input
-  where: Workbook — Test Data
+  where: testdata/D.yaml
 - prefix: C1–C6
-  meaning: Test Data Section C edge-case referrals
-  where: Workbook — Test Data
+  meaning: Alias of TD-C01 to TD-C06 (Test Data Section C edge-case referrals)
+  where: testdata/C.yaml
 - prefix: TB-
   meaning: Technical Baseline minimum specification
   where: Guide — Chapter 3

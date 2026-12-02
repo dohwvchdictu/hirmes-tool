@@ -5,6 +5,8 @@ title: The receiving facility finds new referrals addressed to it without typing
 critical: 'yes'
 weight: 2
 scoring: binary
+automation:
+  mode_default: automated
 validation_role: Validator + server-side check + Observer
 evidence: Screenshot of incoming list + server-side evidence
 developer_guide: |

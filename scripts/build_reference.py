@@ -219,7 +219,7 @@ def build_reference() -> dict:
     docs = [split_doc(GUIDE, "reference-guide", "Technical Reference Guide")] if GUIDE.exists() else []
 
     # retired and moved IDs (legacy list plus criteria retired in this repository)
-    from build_xlsx import retired_list
+    from common import retired_list
     rl = yaml_lines(ROOT / "criteria" / "retired-legacy.yaml")
     retired = retired_list(crit)
     for i, r in enumerate(retired):

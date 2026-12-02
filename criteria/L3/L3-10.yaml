@@ -5,6 +5,8 @@ title: Linelist reconciles with the aggregate counts (same totals in both) (from
 critical: 'yes'
 weight: 2
 scoring: binary
+automation:
+  mode_default: manual
 validation_role: Validator
 evidence: Both reports
 developer_guide: |

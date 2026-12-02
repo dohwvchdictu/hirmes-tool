@@ -5,6 +5,8 @@ title: Pop-up or alert notification for each new incoming referral, without manu
 critical: 'no'
 weight: 2
 scoring: count
+automation:
+  mode_default: observed
 validation_role: Validator
 evidence: Screen recording / screenshots
 developer_guide: |

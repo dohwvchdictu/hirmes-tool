@@ -5,6 +5,8 @@ title: 'Invalid codes are handled gracefully: the system prevents a code outside
 critical: 'yes'
 weight: 2
 scoring: binary
+automation:
+  mode_default: automated
 validation_role: Validator + server-side check + Observer
 evidence: Screenshot of the block / error message + server-side evidence of the rejected and corrected submission
 developer_guide: |

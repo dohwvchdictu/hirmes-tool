@@ -1,0 +1,86 @@
+# Section D: the exception set for TS3, TEC-09, TEC-11 and TEC-13. Each scenario starts from the values of a
+# Section A scenario (base) and changes one thing. A fault is always set on the registrant's connection only.
+# The kinds that need a person (log-in, access boundaries, certificates) have kind manual: the validator checks the note.
+section: D
+title: Exception set
+used_in: [TS3, TEC-09, TEC-13]
+scenarios:
+- {id: TD-D01, status: active, purpose: Patient birth date left blank., exercises: [TS3-01.1, TS3-01.3],
+   kind: missing_element, base: TD-A01, change: {field: patient.birth_date, op: remove}, mode: automated, awaits: send,
+   expected: {first_attempt: blocked_or_rejected, http: [none, 4xx], after_correction: one_accepted, shr_count: 1}}
+- {id: TD-D02, status: active, purpose: Receiving facility not selected., exercises: [TS3-01.2, TS3-01.3],
+   kind: missing_element, base: TD-A01, change: {field: referral.performer, op: remove}, mode: automated, awaits: send,
+   expected: {first_attempt: blocked_or_rejected, http: [none, 4xx], after_correction: one_accepted, shr_count: 1}}
+- {id: TD-D03, status: active, purpose: "Impossible date 2026-02-30.", exercises: [TS3-02.1],
+   kind: malformed_value, base: TD-A01, change: {field: patient.birth_date, op: set, gen: {const: "2026-02-30"}},
+   mode: automated, awaits: send,
+   expected: {first_attempt: blocked_or_rejected, http: [none, 4xx], after_correction: one_accepted, shr_count: 1}}
+- {id: TD-D04, status: active, purpose: Heart rate that is not a number., exercises: [TS3-02.2],
+   kind: malformed_value, base: TD-A01, change: {field: vitals.heart_rate, op: set, gen: {const: "not a number"}},
+   mode: automated, awaits: send,
+   expected: {first_attempt: blocked_or_rejected, http: [none, 4xx], after_correction: one_accepted, shr_count: 1}}
+- {id: TD-D05, status: active, purpose: Patient birth date in the future (tomorrow)., exercises: [TS3-02.3],
+   kind: malformed_value, base: TD-A01, change: {field: patient.birth_date, op: set, gen: {date: {anchor: reveal, offset: P1D}}},
+   mode: automated, awaits: send,
+   expected: {first_attempt: blocked_or_rejected, http: [none, 4xx], after_correction: one_accepted, shr_count: 1}}
+- {id: TD-D06, status: active, purpose: NHFR code that is not in the registry., exercises: [TS3-03.1],
+   kind: nonexistent_reference, base: TD-A01, change: {field: referral.performer, op: set, gen: {const: {code: "NHFR-0000000"}}},
+   mode: automated, awaits: send,
+   expected: {first_attempt: blocked_or_rejected, http: [none, 4xx], after_correction: one_accepted, shr_count: 1}}
+- {id: TD-D07, status: active, purpose: Practitioner who is not registered in the sandbox., exercises: [TS3-03.2],
+   kind: nonexistent_reference, base: TD-A01, change: {field: referral.requester, op: set, gen: {const: {code: "NHWR-0000000"}}},
+   mode: automated, awaits: send,
+   expected: {first_attempt: blocked_or_rejected, http: [none, 4xx], after_correction: one_accepted, shr_count: 1}}
+- {id: TD-D08, status: active, purpose: Click Send twice quickly., exercises: [TS3-04.1],
+   kind: double_submission, base: TD-A01, repeat_send: {times: 2, within_s: 2}, mode: automated, awaits: send,
+   expected: {first_attempt: accepted, http: [2xx], after_correction: n/a, shr_count: 1}}
+- {id: TD-D09, status: active, purpose: Use the resend function after the referral was accepted., exercises: [TS3-04.2],
+   kind: double_submission, base: TD-A01, repeat_send: {times: 2, within_s: 600}, mode: observed, awaits: send,
+   expected: {first_attempt: accepted, http: [2xx], after_correction: n/a, shr_count: 1}}
+- {id: TD-D10, status: active, purpose: Create and send a referral while the network is disconnected., exercises: [TS3-05.1, TS3-05.3],
+   kind: fault, base: TD-A01, fault: {abort: {http_status: 503}}, mode: observed, awaits: send,
+   expected: {first_attempt: refused_connection, http: [none], after_correction: one_accepted, shr_count: 1}}
+- {id: TD-D11, status: active, purpose: Interrupt the connection while a send is in progress., exercises: [TS3-05.2],
+   kind: fault, base: TD-A01, fault: {delay: {seconds: 30}}, mode: observed, awaits: send,
+   expected: {first_attempt: refused_connection, http: [none], after_correction: one_accepted, shr_count: 1}}
+- {id: TD-D12, status: active, purpose: One resource of the referral is invalid (Observation code outside LOINC)., exercises: [TS3-06.1, TS3-06.2],
+   kind: malformed_value, base: TD-A01, change: {field: vitals.heart_rate_code, op: set, gen: {const: {system: "http://loinc.org", code: "0000-0"}}},
+   mode: observed, awaits: send,
+   expected: {first_attempt: blocked_or_rejected, http: [none, 4xx], after_correction: one_accepted, shr_count: 1}}
+- {id: TD-D13, status: active, purpose: The terminology server is unreachable for the test account., exercises: [TS3-07.1],
+   kind: fault, base: TD-A01, fault: {abort: {http_status: 503}}, mode: observed, awaits: send,
+   expected: {first_attempt: n/a, http: [5xx], after_correction: n/a,
+              note: The EMR uses a cached valid value set or blocks with a clear message. Any code that it sends is valid.}}
+- {id: TD-D14, status: active, purpose: The facility registry (NHFR) is unreachable for the test account., exercises: [TS3-07.2],
+   kind: fault, base: TD-A01, fault: {abort: {http_status: 503}}, mode: observed, awaits: send,
+   expected: {first_attempt: n/a, http: [5xx], after_correction: n/a,
+              note: The EMR uses a cached NHFR list or blocks with a clear message. The user cannot type a facility.}}
+- {id: TD-D15, status: active, purpose: The system credential expires during use., exercises: [TS3-08],
+   kind: credential, base: TD-A01, token_lifespan_s: 60, mode: observed, awaits: send,
+   expected: {first_attempt: blocked_or_rejected, http: [none, "401"], after_correction: one_accepted, shr_count: 1}}
+- {id: TD-D16, status: active, purpose: The SHR is unreachable from the receiving EMR while two referrals arrive., exercises: [TS3-09.1, TS3-09.2],
+   kind: fault, fault: {abort: {http_status: 503}}, mode: observed, awaits: receive,
+   expected: {first_attempt: n/a, http: [5xx], after_correction: n/a, shr_count: 2}}
+- {id: TD-D17, status: active, purpose: The same referral is delivered to the receiving EMR twice., exercises: [TS3-09.3],
+   kind: double_submission, base: TD-A01, repeat_send: {times: 2, within_s: 5}, mode: observed, awaits: receive,
+   expected: {first_attempt: accepted, http: [2xx], after_correction: n/a, shr_count: 1}}
+- {id: TD-D18, status: active, purpose: Wrong password for a valid user and for a user that does not exist., exercises: [TEC-09.1],
+   kind: manual, mode: manual, awaits: none,
+   expected: {first_attempt: n/a, http: [], after_correction: n/a, shr_count: 0,
+              note: The two messages are identical. The account is locked or throttled after the TB-05 limit.}}
+- {id: TD-D19, status: active, purpose: Cross-facility access is blocked., exercises: [TEC-09.2],
+   kind: manual, mode: manual, awaits: none,
+   expected: {first_attempt: n/a, http: [], after_correction: n/a, shr_count: 0,
+              note: "User B cannot list, search or open the referrals of Facility A."}}
+- {id: TD-D20, status: active, purpose: A changed record ID in the URL or API call belongs to another facility., exercises: [TEC-09.3],
+   kind: manual, mode: manual, awaits: none,
+   expected: {first_attempt: n/a, http: [], after_correction: n/a, shr_count: 0,
+              note: The changed ID does not show the data of another facility.}}
+- {id: TD-D21, status: active, purpose: A user who is not an administrator opens an administrator page and changes the own role., exercises: [TEC-09.4],
+   kind: manual, mode: manual, awaits: none,
+   expected: {first_attempt: n/a, http: [], after_correction: n/a, shr_count: 0,
+              note: "The administrator functions cannot be reached, and the user cannot change the own role."}}
+- {id: TD-D22, status: active, purpose: The sandbox endpoint has an invalid or untrusted certificate., exercises: [TEC-13.1],
+   kind: manual, mode: manual, awaits: none,
+   expected: {first_attempt: n/a, http: [], after_correction: n/a, shr_count: 0,
+              note: The EMR refuses to connect. Mark N/A with the reason if the DOH did not provision the endpoint.}}
