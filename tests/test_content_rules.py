@@ -82,16 +82,18 @@ def sheet(key):
     return next(x for x in load_yaml(ROOT / "criteria" / "sheets.yaml")["sheets"] if x["key"] == key)
 
 
-def test_l2abc_pass_mark_is_100_percent():
+def test_level2_pass_mark_is_100_percent_and_l4_is_75():
     th = load_yaml(SCORING_FILE)["thresholds"]
-    assert (th["L2A"], th["L2B"], th["L2C"]) == (1.0, 1.0, 1.0)
+    assert (th["L2A"], th["L2B"], th["L2C"], th["L2D"]) == (1.0, 1.0, 1.0, 1.0)
+    assert th["L4"] == 0.75
 
 
 def test_open_thresholds_and_policy_status_unchanged():
     s = load_yaml(SCORING_FILE)
-    rest = {k: v for k, v in s["thresholds"].items() if k not in ("L2A", "L2B", "L2C")}
-    assert rest == {"L0": 0.9, "L1": 0.85, "L2D": 0.85, "L3": 0.85, "L4": 0.75}
+    rest = {k: v for k, v in s["thresholds"].items() if k not in ("L2A", "L2B", "L2C", "L2D")}
+    assert rest == {"L0": 0.9, "L1": 0.85, "L3": 0.85, "L4": 0.75}
     assert s["policy"]["status"] == "Proposed"
+    assert not s["policy"]["approved_by"] and not s["policy"]["reference"]  # the owner fills these in
 
 
 def test_l2d_is_back_referral():
