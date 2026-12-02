@@ -13,7 +13,7 @@ developer_guide: |
   Link each onward referral to the previous one with ServiceRequest.basedOn, Task.partOf, or both. The PHeReF profiles allow these elements.
 
   Purpose: Supports real escalation of care.
-validator_guide: Do a 3-step referral chain. Met if the SHR shows each referral linked to the previous one.
+validator_guide: Do the 3-step referral chain TD-A03, TD-A04 and TD-A05 (primary care to district, provincial and apex hospital). Met if the SHR shows that TD-A04 links to TD-A03 and TD-A05 links to TD-A04. The link is ServiceRequest.basedOn, Task.partOf, or both.
 history:
 - moved_from: L4-10
   decision: ACHIEVE decision C5 (2 Dec 2026)

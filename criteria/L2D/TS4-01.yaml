@@ -14,10 +14,10 @@ developer_guide: |
 
   Purpose: This closes the care loop: the patient's home facility knows what happened.
 validator_guide: |
-  Complete the Test Data referral and send a back-referral from the receiving facility. Met if all of these are true:
-  (a) The new referral is on the SHR and it is addressed to the original referring facility.
-  (b) It is linked to the original referral (ServiceRequest.basedOn, Task.partOf, or both).
-  (c) It appears at the original referring EMR.
+  Send the vascular chain TD-A03 to TD-A05. Then send the back-referral TD-A06 from the apex hospital. The follow-up visit TD-A07 links to it. Met if all of these are true:
+  (a) The back-referral is on the SHR and it is addressed to the first facility (the referring facility of TD-A03).
+  (b) It is linked to the referral that it answers, TD-A05 (ServiceRequest.basedOn, Task.partOf, or both).
+  (c) It appears at the EMR of the first facility.
 history:
 - moved_from: L4-01
   decision: ACHIEVE decision C5 (2 Dec 2026)
