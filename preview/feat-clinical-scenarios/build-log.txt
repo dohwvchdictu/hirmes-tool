@@ -18,8 +18,8 @@ TOTAL       103       27      62   272     4     99
 
 0 error(s), 2 warning(s).
 
-$ scripts/build_web.py --out /tmp/tmpznrynwx4/out
-Wrote web scorecard to /tmp/tmpznrynwx4/out
+$ scripts/build_web.py --out /tmp/tmpl4i2qw4w/out
+Wrote web scorecard to /tmp/tmpl4i2qw4w/out
 
-$ scripts/build_xlsx.py --out /tmp/tmpznrynwx4/out
-/opt/hostedtoolcache/Python/3.12.16/x64/bin/python: can't open file '/tmp/tmpznrynwx4/src/scripts/build_xlsx.py': [Errno 2] No such file or directory
+$ scripts/build_xlsx.py --out /tmp/tmpl4i2qw4w/out
+/opt/hostedtoolcache/Python/3.12.16/x64/bin/python: can't open file '/tmp/tmpl4i2qw4w/src/scripts/build_xlsx.py': [Errno 2] No such file or directory
