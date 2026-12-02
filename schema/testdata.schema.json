@@ -175,7 +175,7 @@
     "time_gen": {
       "type": "object", "additionalProperties": false, "required": ["anchor"],
       "properties": {
-        "anchor": {"enum": ["reveal", "month_start", "month_end"]},
+        "anchor": {"enum": ["reveal", "month_start", "month_end", "action"]},
         "month": {"enum": [0, -1]},
         "offset": {
           "oneOf": [
@@ -198,6 +198,7 @@
         "exercises": {"type": "array", "items": {"$ref": "#/$defs/criterion_ref"}, "uniqueItems": true},
         "repeat": {"type": "integer", "minimum": 1},
         "awaits": {"enum": ["send", "receive", "update", "none"]},
+        "after": {"type": "string", "pattern": "^TD-A[0-9]{2}$"},
         "fields": {"$ref": "#/$defs/fields"},
         "invariants": {
           "type": "array",

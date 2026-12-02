@@ -394,14 +394,17 @@ def test_in_each_arc_the_links_form_one_chain():
         for prev, cur in zip(arc, arc[1:]):
             f = a[cur]["fields"]
             assert f["referral.based_on"]["element"] == "ServiceRequest.basedOn", (n, cur)
-            assert f["referral.based_on"]["gen"] == {"same": f"{prev}:referral.identifier"}, (n, cur)
+            # a hop that the registrant sends has no identifier: a link to it resolves by the item tag in the chief complaint
+            sent = a[prev]["awaits"] == "send"
+            assert f["referral.based_on"]["gen"] == {"same": f"{prev}:" + ("complaint.text" if sent else "referral.identifier")}, (n, cur)
             assert f["task.part_of"]["element"] == "Task.partOf", (n, cur)
-            assert f["task.part_of"]["gen"] == {"same": f"{prev}:task.identifier"}, (n, cur)
+            assert f["task.part_of"]["gen"] == {"same": f"{prev}:" + ("complaint.text" if sent else "task.identifier")}, (n, cur)
             if "facility.referring" in f:           # a hop leaves from the facility that the previous hop addressed
                 assert f["facility.referring"]["gen"] == {"same": f"{prev}:referral.performer"}, (n, cur)
     for upd, target in UPDATES.items():             # an update, and the follow-up visit, point to the referral they belong to
         key = "encounter.based_on" if upd == "TD-A07" else "task.identifier"
-        want = f"{target}:referral.identifier" if upd == "TD-A07" else f"{target}:task.identifier"
+        sent = a[target]["awaits"] == "send"                  # TD-A10 is sent by the registrant: its Task is found by the tag
+        want = f"{target}:complaint.text" if sent else (f"{target}:referral.identifier" if upd == "TD-A07" else f"{target}:task.identifier")
         assert a[upd]["fields"][key]["gen"] == {"same": want}, upd
 
 
@@ -557,6 +560,154 @@ def test_section_b_counts_only_what_the_registrant_sends_or_gets():
             assert e["value"] not in (0, 10), e["key"]   # every count tells a right system from a wrong one
     assert {"top_morbidity", "tat_minutes"} <= {e["key"] for e in b["expected"]}
     assert next(e for e in b["expected"] if e["key"] == "top_morbidity")["exercises"] == ["L3-16.1", "L3-16.2", "L3-16.3", "L3-16.4"]
+
+
+# ---- Timeline, identifiers and the `after` key
+ITEM_GROUPS = ("referral", "task", "complaint")     # the fields of an item. A patient, a practitioner and the vital signs are not items.
+ARC_TIMES = {   # the fields that use the action anchor: the steps that come after a registrant action
+    "TD-A03": {"task.received_at", "task.accepted_at", "task.completed_at"},   # the counterpart acts after the registrant sends
+    "TD-A04": "all", "TD-A05": "all", "TD-A06": "all", "TD-A07": "all",          # arc 1
+    "TD-A14": "all", "TD-A15": "all",                                            # arc 2
+    "TD-A19": "all", "TD-A20": "all",                                            # arc 3 (hops 1 and 2 are history, hop 3 arrives first)
+    "TD-A09": {"task.received_at", "task.rejected_at"}, "TD-A10": set(), "TD-A11": {"task.received_at"}, "TD-A12": {"task.received_at"},
+    "TD-A21": "all", "TD-A22": "all",
+}
+
+
+def seconds(d):
+    """Seconds of an ISO 8601 duration such as -PT2H, P9D or PT10M."""
+    m = re.fullmatch(r"(-?)P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?", d)
+    sign, days, hours, minutes, secs = m.groups()
+    total = int(days or 0) * 86400 + int(hours or 0) * 3600 + int(minutes or 0) * 60 + int(secs or 0)
+    return -total if sign else total
+
+
+def times(fields):
+    """{key: (anchor, low, high)} of every datetime gen of a scenario, in seconds."""
+    out = {}
+    for key, f in fields.items():
+        g = f["gen"].get("datetime")
+        if g:
+            off = g.get("offset", "PT0S")
+            lo, hi = (seconds(off[0]), seconds(off[1])) if isinstance(off, list) else (seconds(off), seconds(off))
+            out[key] = (g["anchor"], lo, hi)
+    return out
+
+
+def test_no_registrant_typed_time_is_backdated_by_days():
+    a = a_scenarios()
+    for sid, s in a.items():
+        if s["awaits"] == "send":
+            for key, (anchor, lo, hi) in times(s["fields"]).items():
+                assert max(abs(lo), abs(hi)) <= 86400, f"{sid}: {key} is {anchor} {lo}..{hi} s: a registrant-sent referral is not backdated by days"
+    assert a["TD-A01"]["fields"]["referral.authored"]["gen"]["datetime"]["offset"] == ["-PT2H", "-PT10M"]       # the model for a typed time
+    for sid in ("TD-A03", "TD-A09", "TD-A10"):                                       # the first registrant action of an arc is near the reveal
+        for key in ("referral.authored", "encounter.start", "signature.recorded"):
+            if key in a[sid]["fields"]:
+                assert times(a[sid]["fields"])[key][0] == "reveal", (sid, key)
+
+
+def test_every_step_after_a_registrant_action_uses_the_action_anchor():
+    a = a_scenarios()
+    for sid, which in ARC_TIMES.items():
+        t = times(a[sid]["fields"])
+        keys = set(t) if which == "all" else which
+        assert keys <= set(t), (sid, keys - set(t))
+        assert all(t[k][0] == "action" for k in keys), (sid, [k for k in keys if t[k][0] != "action"])
+        if which != "all":                                                          # the rest of a first send is typed by the registrant
+            assert all(t[k][0] == "reveal" for k in set(t) - keys), sid
+        else:
+            assert all(v[1] >= 0 for v in t.values()), sid                          # an action time is never earlier than the reveal
+    for sid in ("TD-A13", "TD-A16", "TD-A17", "TD-A18", "TD-A08"):                   # history and the first arrival: before the first action
+        assert all(v[0] == "reveal" for v in times(a[sid]["fields"]).values()), sid
+
+
+def test_the_history_of_arc_3_is_in_order_and_is_the_only_history_in_days():
+    a = a_scenarios()
+    span = {sid: (min(v[1] for v in times(a[sid]["fields"]).values()), max(v[2] for v in times(a[sid]["fields"]).values())) for sid in ARCS[3][:3]}
+    assert span["TD-A16"][1] <= span["TD-A17"][0] and span["TD-A17"][1] <= span["TD-A18"][0], span
+    assert span["TD-A18"][1] <= 0                                                    # hop 3 arrives before the reveal moment
+    assert span["TD-A16"][0] < -86400                                                # hop 1 is days in the past
+    for sid, s in a.items():
+        if sid not in ("TD-A16", "TD-A17"):
+            for key, (anchor, lo, hi) in times(s["fields"]).items():
+                assert min(lo, hi) >= -86400, (sid, key)                             # no other scenario is days in the past
+
+
+def test_no_registrant_sent_scenario_has_an_identifier_gen():
+    for sid, s in a_scenarios().items():
+        if s["awaits"] == "send":
+            for key in ("referral.identifier", "task.identifier"):
+                assert key not in s["fields"], f"{sid}: the registrant's EMR assigns {key}"
+            if sid not in ("TD-A01", "TD-A02"):
+                assert s["fields"]["complaint.text"]["gen"]["text"]["with_tag"] is True, sid     # the tag stays in the chief complaint (TR-030)
+        elif s["awaits"] in ("none", "receive") and sid not in ("TD-A01", "TD-A02"):
+            assert s["fields"]["referral.identifier"]["gen"] == {"identifier": {"kind": "referral"}}, sid
+
+
+def test_a_same_value_that_points_to_a_registrant_sent_item_has_an_after_key():
+    a, found = a_scenarios(), 0
+    for sid, s in a.items():
+        pointed = set()
+        for key, f in s["fields"].items():
+            ref = f["gen"].get("same", "")
+            if ":" in ref:
+                target, tkey = ref.split(":")
+                if a[target]["awaits"] == "send" and tkey.split(".")[0] in ITEM_GROUPS:
+                    pointed.add(target)
+        if pointed:
+            found += 1
+            assert pointed == {s.get("after")}, f"{sid}: a same value points to {sorted(pointed)}, after is {s.get('after')}"
+        if "after" in s:
+            assert a[s["after"]]["awaits"] in ("send", "update"), sid                 # a scenario with a registrant transaction
+    assert found >= 2 and a["TD-A04"]["after"] == "TD-A03" and a["TD-A22"]["after"] == "TD-A10"
+
+
+def test_schema_accepts_the_action_anchor_and_the_after_key():
+    doc = copy.deepcopy(EXAMPLE_A)
+    doc["scenarios"][0]["fields"]["referral.authored"]["gen"] = {"datetime": {"anchor": "action", "offset": ["PT0S", "PT5M"]}}
+    doc["scenarios"][0]["after"] = "TD-A01"
+    assert not schema_errors(doc), [e.message for e in schema_errors(doc)]
+    doc["scenarios"][0]["after"] = "TD-B01"
+    assert schema_errors(doc)
+
+
+def check_a(change):
+    td = load_testdata()
+    change({s["id"]: s for s in td["sections"]["A"]["scenarios"]})
+    return errors_of_check(td)
+
+
+def test_check_chronology_and_after_rules():
+    def action_before_reveal(a):      # an action time is later than the reveal time
+        a["TD-A03"]["invariants"].append({"before": ["task.received_at", "referral.authored"]})
+    assert any("TD-A03: before [task.received_at, referral.authored]: an action time is later than a reveal time" in m
+               for m in check_a(action_before_reveal))
+
+    def negative_action(a):
+        a["TD-A04"]["fields"]["encounter.start"]["gen"]["datetime"]["offset"] = ["-PT1H", "PT0S"]
+    assert any("TD-A04: encounter.start: an action offset MUST NOT be negative" in m for m in check_a(negative_action))
+
+    def backdated_after_action(a):    # a step after a registrant action cannot be in the past
+        a["TD-A04"]["fields"]["referral.authored"]["gen"] = {"datetime": {"anchor": "reveal", "offset": ["-PT3H", "-PT2H"]}}
+    assert any("TD-A04: referral.authored: this scenario comes after TD-A03, so every time MUST use the action anchor" in m
+               for m in check_a(backdated_after_action))
+
+    def no_after(a):
+        del a["TD-A04"]["after"]
+    assert any("TD-A04: a same value points to TD-A03, which the registrant sends, so the scenario MUST have after: TD-A03" in m
+               for m in check_a(no_after))
+
+    def bad_after(a):
+        a["TD-A04"]["after"] = "TD-A99"
+    assert any("TD-A04: after TD-A99 is not a scenario of Section A" in m for m in check_a(bad_after))
+
+    def sent_identifier(a):
+        a["TD-A03"]["fields"]["referral.identifier"] = {"element": "ServiceRequest.identifier", "gen": {"identifier": {"kind": "tag"}}}
+    assert any("TD-A03: referral.identifier: the registrant's EMR assigns this identifier, so it MUST NOT have a generator" in m
+               for m in check_a(sent_identifier))
+
+    assert not errors_of_check(load_testdata())
 
 
 if __name__ == "__main__":
