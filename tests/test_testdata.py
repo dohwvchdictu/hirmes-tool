@@ -468,6 +468,19 @@ def test_the_patient_and_the_clock_are_rules_not_values():
                 assert "const" not in f["gen"], (unit, key)
 
 
+def test_section_b_takes_four_rows_from_the_chain_and_has_no_trivial_count():
+    b = load_testdata()["sections"]["B"]
+    assert len(b["rows"]) == 10
+    chain_rows = [r for r in b["rows"] if r["id"] in ("TD-B01", "TD-B02", "TD-B03", "TD-B04")]
+    assert [r["plan"]["morbidity"] for r in chain_rows] == ["DM2_CIRC", "PAD", "PAD", "ATHERO"]
+    assert all(r["plan"]["sex"] == "male" and r["plan"]["age_group"] == "20-59" for r in chain_rows)
+    for e in b["expected"]:
+        if e["measure"] == "count" and e["key"] != "total_linelist":   # the total is the number of rows (L3-03)
+            assert e["value"] not in (0, 10), e["key"]   # every count tells a right system from a wrong one
+    assert {"top_morbidity", "tat_minutes"} <= {e["key"] for e in b["expected"]}
+    assert next(e for e in b["expected"] if e["key"] == "top_morbidity")["exercises"] == ["L3-16.1", "L3-16.2", "L3-16.3", "L3-16.4"]
+
+
 if __name__ == "__main__":
     tests = [f for n, f in sorted(globals().items()) if n.startswith("test_")]
     for t in tests:
