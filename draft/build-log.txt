@@ -1,6 +1,8 @@
 $ -m pip install --quiet --disable-pip-version-check -r requirements.txt
 
 $ scripts/check.py
+WARNING  testdata/identifiers.yaml: philsys: placeholder range, the DOH has not issued the test range yet
+WARNING  testdata/identifiers.yaml: philhealth: placeholder range, the DOH has not issued the test range yet
 
 Count Register
 Sheet  Criteria Critical  ★ subs  Subs  Info Scored
@@ -9,18 +11,15 @@ L1            6        1       0    12     0      6
 L2A           8        4      13    20     1      7
 L2B          20        3      18    58     2     18
 L2C          13        3      19    50     0     13
-L2D          22        7      12    51     0     22
+L2D           3        1       0     3     0      3
 L3           21        4       0    52     1     20
-L4            7        1       0    23     0      7
+L4           26        7      12    71     0     26
 TOTAL       103       27      62   272     4     99
 
-0 error(s), 0 warning(s).
+0 error(s), 2 warning(s).
 
-$ scripts/build_web.py --out /tmp/tmpqradp52i/out
-Wrote web scorecard to /tmp/tmpqradp52i/out
+$ scripts/build_web.py --out /tmp/tmp0fqlvuci/out
+Wrote web scorecard to /tmp/tmp0fqlvuci/out
 
-$ scripts/build_xlsx.py --out /tmp/tmpqradp52i/out
-Wrote /tmp/tmpqradp52i/out/testing-criteria-scorecard-unreleased-draft.xlsx
-
-$ scripts/change_summary.py --to 53394ab0510a0841bea1740bfadcd6ad441881be --out /tmp/tmpqradp52i/out/CHANGE-SUMMARY.md --label branch main
-Wrote /tmp/tmpqradp52i/out/CHANGE-SUMMARY.md
+$ scripts/change_summary.py --to 04f0d940410d863d9d0768032a2bf43752d3acf4 --out /tmp/tmp0fqlvuci/out/CHANGE-SUMMARY.md --label branch main
+Wrote /tmp/tmp0fqlvuci/out/CHANGE-SUMMARY.md

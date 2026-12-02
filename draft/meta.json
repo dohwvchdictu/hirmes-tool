@@ -3,19 +3,19 @@
  "ref_type": "branch",
  "kind": "draft",
  "path": "draft",
- "commit": "53394ab",
- "commit_date": "2026-12-02T11:15:43+08:00",
- "subject": "Merge pull request #10 from dohwvchdictu/feat/traceability",
- "built": "2026-12-02 11:15 PHT",
- "built_iso": "2026-12-02T03:15:56+00:00",
+ "commit": "04f0d94",
+ "sha": "04f0d940410d863d9d0768032a2bf43752d3acf4",
+ "commit_date": "2026-12-02T16:44:35+08:00",
+ "subject": "Merge pull request #11 from dohwvchdictu/feat/achieve-inputs",
+ "built": "2026-12-02 16:44 PHT",
+ "built_iso": "2026-12-02T08:44:52+00:00",
  "ok": true,
  "files": {
-  "workbook": "testing-criteria-scorecard-unreleased-draft.xlsx",
   "change_summary": "CHANGE-SUMMARY.md",
   "scorecard": "index.html"
  },
  "version": "unreleased draft",
- "label": "unreleased draft \u00b7 branch main \u00b7 commit 53394ab",
+ "label": "unreleased draft \u00b7 branch main \u00b7 commit 04f0d94",
  "counts": {
   "criteria": 103,
   "sub_items": 272
