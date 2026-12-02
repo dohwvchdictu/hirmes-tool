@@ -1,0 +1,24 @@
+# Identifier ranges for test data. ACHIEVE reads this file, never a value from an earlier run.
+# Different organisations get disjoint identifiers because org_digits hold the organisation number.
+kinds:
+  philsys:
+    slice: Patient.identifier:PHCorePhilSysID   # the system URI is read from this slice in the pinned PH Core
+    pattern: "^[0-9]{12}$"
+    layout: {prefix: "9990", org_digits: 4, serial_digits: 4, check: none}
+    placeholder: true                           # the DOH has not issued the test range yet
+    example: "999000420017"
+  philhealth:
+    slice: Patient.identifier:PHCorePhilHealthID
+    pattern: "^[0-9]{12}$"
+    layout: {prefix: "9991", org_digits: 4, serial_digits: 4, check: none}
+    placeholder: true
+    example: "999100420017"
+  tag:                                          # per item; carried in a text field that the user types
+    pattern: "^TD[0-9A-HJKMNP-TV-Z]{6}$"
+    layout: {prefix: "TD", alphabet: "0123456789ABCDEFGHJKMNPQRSTVWXYZ", serial_digits: 6}
+    carried_in: Condition.code.text             # chief complaint text (TR-030)
+    example: "TD7F3K2Q"
+  referral:                                     # only for referrals that ACHIEVE sends or seeds
+    sender_assigned: true
+    pattern: "^[A-Z0-9-]{6,32}$"
+    example: "CP-TD7F3K2Q-1"

@@ -1,0 +1,312 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fhir.doh.gov.ph/hirmes/schema/testdata.schema.json",
+  "title": "Test-data rules (testdata/*.yaml)",
+  "description": "Rules that ACHIEVE uses to generate the values of one test run. A file holds rules, not values.",
+  "if": {"required": ["kinds"]},
+  "then": {"$ref": "#/$defs/identifiers_file"},
+  "else": {"$ref": "#/$defs/section_file"},
+  "$defs": {
+    "id_key": {"type": "string", "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"},
+    "criterion_ref": {"type": "string", "pattern": "^[A-Z0-9]+-[0-9A-Z.]+$"},
+    "duration": {"type": "string", "pattern": "^-?P(?=[0-9]|T[0-9])([0-9]+Y)?([0-9]+M)?([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+S)?)?$"},
+    "identifiers_file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kinds"],
+      "properties": {
+        "kinds": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "philsys": {"$ref": "#/$defs/identifier_kind"},
+            "philhealth": {"$ref": "#/$defs/identifier_kind"},
+            "tag": {"$ref": "#/$defs/identifier_kind"},
+            "referral": {"$ref": "#/$defs/identifier_kind"}
+          }
+        }
+      }
+    },
+    "identifier_kind": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pattern", "example"],
+      "properties": {
+        "slice": {"type": "string"},
+        "pattern": {"type": "string"},
+        "layout": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["prefix"],
+          "properties": {
+            "prefix": {"type": "string", "minLength": 1},
+            "org_digits": {"type": "integer", "minimum": 0},
+            "serial_digits": {"type": "integer", "minimum": 1},
+            "check": {"enum": ["none", "luhn"]},
+            "alphabet": {"type": "string", "minLength": 2}
+          }
+        },
+        "placeholder": {"type": "boolean"},
+        "carried_in": {"type": "string"},
+        "sender_assigned": {"type": "boolean"},
+        "example": {"type": "string"}
+      }
+    },
+    "section_file": {
+      "type": "object",
+      "required": ["section", "title", "used_in"],
+      "properties": {
+        "section": {"enum": ["A", "B", "C", "D"]},
+        "title": {"type": "string", "minLength": 1},
+        "used_in": {"type": "array", "items": {"type": "string"}, "minItems": 1, "uniqueItems": true}
+      },
+      "if": {"properties": {"section": {"enum": ["A", "D"]}}},
+      "then": {
+        "additionalProperties": false,
+        "required": ["scenarios"],
+        "properties": {
+          "section": true, "title": true, "used_in": true,
+          "scenarios": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/scenario"}}
+        }
+      },
+      "else": {
+        "additionalProperties": false,
+        "required": ["slots", "template", "rows", "expected"],
+        "properties": {
+          "section": true, "title": true, "used_in": true,
+          "slots": {"type": "object", "additionalProperties": {"$ref": "#/$defs/slot"}},
+          "template": {"$ref": "#/$defs/fields"},
+          "rows": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/row"}},
+          "expected": {"type": "array", "items": {"$ref": "#/$defs/expected"}}
+        }
+      }
+    },
+    "slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gen"],
+      "properties": {
+        "gen": {"$ref": "#/$defs/gen"},
+        "distinct_from": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "fields": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/id_key"},
+      "additionalProperties": {"$ref": "#/$defs/field"}
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["element", "gen"],
+      "properties": {
+        "element": {"type": "string", "minLength": 1},
+        "trace": {"type": "string", "pattern": "^TR-[0-9]{3}$"},
+        "gen": {"$ref": "#/$defs/gen"}
+      }
+    },
+    "gen": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "properties": {
+        "valueset": {
+          "type": "object", "additionalProperties": false, "required": ["url"],
+          "properties": {
+            "url": {"type": "string", "format": "uri"},
+            "codes": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+            "exclude": {"type": "array", "items": {"type": "string"}}
+          }
+        },
+        "registry": {
+          "type": "object", "additionalProperties": false, "required": ["name"],
+          "properties": {
+            "name": {"enum": ["psgc", "nhfr", "nhwr"]},
+            "level": {"enum": ["region", "province", "municipality", "barangay"]},
+            "where": {"type": "object"}
+          }
+        },
+        "int": {"$ref": "#/$defs/number_gen"},
+        "decimal": {"$ref": "#/$defs/number_gen"},
+        "date": {"$ref": "#/$defs/time_gen"},
+        "datetime": {"$ref": "#/$defs/time_gen"},
+        "age": {
+          "type": "object",
+          "oneOf": [
+            {"additionalProperties": false, "required": ["years"],
+             "properties": {"years": {"type": "array", "items": {"type": "integer", "minimum": 0}, "minItems": 2, "maxItems": 2}}},
+            {"additionalProperties": false, "required": ["from_plan"], "properties": {"from_plan": {"type": "string"}}}
+          ]
+        },
+        "identifier": {
+          "type": "object", "additionalProperties": false, "required": ["kind"],
+          "properties": {"kind": {"enum": ["philsys", "philhealth", "tag", "referral"]}}
+        },
+        "name": {
+          "type": "object", "additionalProperties": false, "required": ["part"],
+          "properties": {"part": {"enum": ["given", "family", "middle"]}, "sex_from": {"$ref": "#/$defs/id_key"}}
+        },
+        "text": {
+          "type": "object", "additionalProperties": false, "required": ["words"],
+          "properties": {
+            "words": {"type": "array", "items": {"type": "integer", "minimum": 1}, "minItems": 2, "maxItems": 2},
+            "with_tag": {"type": "boolean"}
+          }
+        },
+        "const": {},
+        "same": {"type": "string", "pattern": "^((TD-[ABCD][0-9]{2}):)?[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"},
+        "slot": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]*$"},
+        "from_plan": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}
+      },
+      "additionalProperties": false
+    },
+    "number_gen": {
+      "type": "object", "additionalProperties": false, "required": ["min", "max"],
+      "properties": {
+        "min": {"type": "number"},
+        "max": {"type": "number"},
+        "places": {"type": "integer", "minimum": 0},
+        "unit": {
+          "type": "object", "additionalProperties": false, "required": ["ucum", "display"],
+          "properties": {"ucum": {"type": "string"}, "display": {"type": "string"}}
+        }
+      }
+    },
+    "time_gen": {
+      "type": "object", "additionalProperties": false, "required": ["anchor"],
+      "properties": {
+        "anchor": {"enum": ["reveal", "month_start", "month_end"]},
+        "month": {"enum": [0, -1]},
+        "offset": {
+          "oneOf": [
+            {"$ref": "#/$defs/duration"},
+            {"type": "array", "items": {"$ref": "#/$defs/duration"}, "minItems": 2, "maxItems": 2}
+          ]
+        },
+        "time": {"type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]:[0-5][0-9]$"}
+      }
+    },
+    "scenario": {
+      "type": "object",
+      "required": ["id", "status", "purpose", "exercises"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^TD-[ABCD][0-9]{2}$"},
+        "status": {"enum": ["active", "retired"]},
+        "retired_in": {"type": "string"},
+        "reason": {"type": "string"},
+        "purpose": {"type": "string", "minLength": 1},
+        "exercises": {"type": "array", "items": {"$ref": "#/$defs/criterion_ref"}, "uniqueItems": true},
+        "repeat": {"type": "integer", "minimum": 1},
+        "awaits": {"enum": ["send", "receive", "update", "none"]},
+        "fields": {"$ref": "#/$defs/fields"},
+        "invariants": {
+          "type": "array",
+          "items": {
+            "type": "object", "minProperties": 1, "maxProperties": 1, "additionalProperties": false,
+            "properties": {
+              "distinct": {"type": "array", "items": {"$ref": "#/$defs/id_key"}, "minItems": 1},
+              "equal": {"type": "array", "items": {"$ref": "#/$defs/id_key"}, "minItems": 1},
+              "before": {"type": "array", "items": {"$ref": "#/$defs/id_key"}, "minItems": 2, "maxItems": 2}
+            }
+          }
+        },
+        "kind": {"enum": ["missing_element", "malformed_value", "nonexistent_reference", "double_submission", "fault", "credential", "manual"]},
+        "base": {"type": "string", "pattern": "^TD-A[0-9]{2}$"},
+        "change": {
+          "type": "object", "additionalProperties": false, "required": ["field", "op"],
+          "properties": {
+            "field": {"$ref": "#/$defs/id_key"},
+            "op": {"enum": ["remove", "set"]},
+            "gen": {"$ref": "#/$defs/gen"}
+          },
+          "if": {"properties": {"op": {"const": "set"}}},
+          "then": {"required": ["gen"]},
+          "else": {"not": {"required": ["gen"]}}
+        },
+        "fault": {
+          "type": "object", "minProperties": 1, "maxProperties": 1, "additionalProperties": false,
+          "properties": {
+            "abort": {"type": "object", "additionalProperties": false, "required": ["http_status"],
+                      "properties": {"http_status": {"type": "integer", "minimum": 400, "maximum": 599}}},
+            "delay": {"type": "object", "additionalProperties": false, "required": ["seconds"],
+                      "properties": {"seconds": {"type": "integer", "minimum": 1}}}
+          }
+        },
+        "token_lifespan_s": {"type": "integer", "minimum": 1},
+        "repeat_send": {
+          "type": "object", "additionalProperties": false, "required": ["times", "within_s"],
+          "properties": {"times": {"type": "integer", "minimum": 2}, "within_s": {"type": "integer", "minimum": 1}}
+        },
+        "mode": {"enum": ["automated", "observed", "manual"]},
+        "expected": {"$ref": "#/$defs/outcome"}
+      },
+      "allOf": [
+        {"if": {"properties": {"status": {"const": "retired"}}},
+         "then": {"required": ["retired_in", "reason"]},
+         "else": {"not": {"anyOf": [{"required": ["retired_in"]}, {"required": ["reason"]}]}}},
+        {"if": {"required": ["kind"]},
+         "then": {"required": ["mode", "awaits", "expected"]},
+         "else": {"required": ["awaits", "fields"], "not": {"anyOf": [{"required": ["base"]}, {"required": ["change"]}, {"required": ["fault"]},
+                  {"required": ["token_lifespan_s"]}, {"required": ["repeat_send"]}, {"required": ["mode"]}, {"required": ["expected"]}]}}},
+        {"if": {"properties": {"kind": {"enum": ["missing_element", "malformed_value", "nonexistent_reference"]}}, "required": ["kind"]},
+         "then": {"required": ["base", "change"]}},
+        {"if": {"properties": {"kind": {"const": "double_submission"}}, "required": ["kind"]},
+         "then": {"required": ["base", "repeat_send"]}},
+        {"if": {"properties": {"kind": {"const": "fault"}}, "required": ["kind"]},
+         "then": {"required": ["fault"]}},
+        {"if": {"properties": {"kind": {"const": "credential"}}, "required": ["kind"]},
+         "then": {"required": ["token_lifespan_s"]}},
+        {"if": {"properties": {"kind": {"const": "manual"}}, "required": ["kind"]},
+         "then": {"properties": {"mode": {"const": "manual"}, "expected": {"required": ["note"]}}}}
+      ],
+      "additionalProperties": false
+    },
+    "outcome": {
+      "type": "object", "additionalProperties": false, "required": ["first_attempt", "http", "after_correction"],
+      "properties": {
+        "first_attempt": {"enum": ["blocked_or_rejected", "accepted", "refused_connection", "n/a"]},
+        "http": {"type": "array", "items": {"type": "string", "pattern": "^(none|[1-5]xx|[1-5][0-9]{2})$"}, "uniqueItems": true},
+        "after_correction": {"enum": ["one_accepted", "n/a"]},
+        "shr_count": {"type": "integer", "minimum": 0},
+        "note": {"type": "string"}
+      }
+    },
+    "row": {
+      "type": "object", "additionalProperties": false, "required": ["id", "plan"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^TD-[BC][0-9]{2}$"},
+        "alias": {"type": ["string", "null"], "pattern": "^C[1-6]$"},
+        "plan": {"type": "object", "minProperties": 1, "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"}},
+        "fields": {"$ref": "#/$defs/fields"},
+        "updates": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["after", "set"],
+            "properties": {"after": {"enum": ["first_report"]}, "set": {"type": "object", "minProperties": 1}}
+          }
+        }
+      }
+    },
+    "expected": {
+      "type": "object", "additionalProperties": false, "required": ["key", "label", "indicator", "exercises", "measure", "phase"],
+      "properties": {
+        "key": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+        "label": {"type": "string", "minLength": 1},
+        "indicator": {"type": "string", "pattern": "^IND-[0-9]{2}$"},
+        "exercises": {"type": "array", "items": {"$ref": "#/$defs/criterion_ref"}, "minItems": 1},
+        "measure": {"enum": ["count", "count_by", "rank", "avg_minutes"]},
+        "where": {"type": "object", "minProperties": 1},
+        "by": {"type": ["string", "null"]},
+        "phase": {"enum": ["before", "after"]},
+        "value": {"type": ["integer", "object", "array"]}
+      },
+      "allOf": [
+        {"if": {"properties": {"measure": {"enum": ["count_by", "rank"]}}},
+         "then": {"required": ["by"], "properties": {"by": {"type": "string"}}}},
+        {"if": {"properties": {"measure": {"const": "avg_minutes"}}},
+         "then": {"not": {"required": ["value"]}},
+         "else": {"required": ["value"]}}
+      ]
+    }
+  }
+}

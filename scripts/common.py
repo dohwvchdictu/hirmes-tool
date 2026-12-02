@@ -21,6 +21,7 @@ SHEETS_FILE = CRITERIA_DIR / "sheets.yaml"
 LEGACY_RETIRED_FILE = CRITERIA_DIR / "retired-legacy.yaml"
 SCORING_FILE = ROOT / "scoring.yaml"
 REGISTERS_DIR = ROOT / "registers"
+TESTDATA_DIR = ROOT / "testdata"
 TEMPLATE_XLSX = ROOT / "templates" / "scorecard-template.xlsx"
 CERTIFICATE_FILE = CRITERIA_DIR / "certificate.yaml"
 ISSUED_FILE = CRITERIA_DIR / "certificates-issued.yaml"
@@ -147,6 +148,19 @@ def load_scoring(root: Path = ROOT) -> dict:
 def load_legacy_retired(root: Path = ROOT) -> list[dict]:
     path = root / "criteria" / "retired-legacy.yaml"
     return (load_yaml(path) or {}).get("retired", []) if path.exists() else []
+
+
+def load_testdata(folder: Path = TESTDATA_DIR) -> dict:
+    """{"identifiers": {kind: {...}}, "sections": {"A": {..., "_file": "testdata/A.yaml"}, ...}}.
+
+    Sections whose file does not exist are left out."""
+    ident = folder / "identifiers.yaml"
+    out = {"identifiers": (load_yaml(ident) or {}).get("kinds", {}) if ident.exists() else {}, "sections": {}}
+    for letter in "ABCD":
+        path = folder / f"{letter}.yaml"
+        if path.exists():
+            out["sections"][letter] = {**load_yaml(path), "_file": str(path.relative_to(folder.parent)).replace("\\", "/")}
+    return out
 
 
 def load_criteria(root: Path = ROOT) -> dict[str, list[dict]]:

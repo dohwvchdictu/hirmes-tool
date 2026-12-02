@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -20,7 +21,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 
 from common import (CERTIFICATE_FILE, ISSUED_FILE, RESULT_KEYS, ROOT, active, active_subs, certificate_fingerprint, load_criteria, load_legacy_retired,
-                    load_scoring, load_sheets, load_yaml)
+                    load_scoring, load_sheets, load_testdata, load_yaml)
 
 errors: list[str] = []
 warnings: list[str] = []
@@ -251,6 +252,33 @@ def check_certificates(profile_doc, err):
             err(f"criteria/certificates-issued.yaml: certificate {n} is revoked without a reason")
 
 
+def testdata_context(ref_type: str = "", ref: str = "") -> dict:
+    """What check_testdata needs besides the test-data files: the TR- entries, the IG index, the IND- IDs and the git ref."""
+    index_path = ROOT / "ig" / "index.json"
+    return {"tr": {e["id"]: e for e in load_yaml(ROOT / "registers" / "traceability.yaml").get("entries", [])},
+            "index": json.loads(index_path.read_text(encoding="utf-8"))["igs"] if index_path.exists() else {},
+            "indicators": register_ids("indicators.yaml", "id"), "ref_type": ref_type, "ref": ref}
+
+
+def check_testdata(td: dict, criteria: dict, ctx: dict, err, warn) -> None:
+    """Rules of testdata/*.yaml that the JSON Schema cannot express."""
+    where = "testdata/identifiers.yaml"
+    release = ctx.get("ref_type") == "tag" and "-rc" not in ctx.get("ref", "")
+    for kind, k in td["identifiers"].items():
+        example, layout = str(k.get("example", "")), k.get("layout")
+        if not re.fullmatch(k["pattern"], example):
+            err(f"{where}: {kind}: example {example} does not match its pattern {k['pattern']}")
+        if layout:
+            if not example.startswith(layout["prefix"]):
+                err(f"{where}: {kind}: example {example} does not start with the test prefix {layout['prefix']}")
+            size = len(layout["prefix"]) + layout.get("org_digits", 0) + layout.get("serial_digits", 0) + (layout.get("check") == "luhn")
+            if len(example) != size:
+                err(f"{where}: {kind}: example {example} has {len(example)} characters, the layout gives {size}")
+        if k.get("placeholder"):
+            (err if release else warn)(f"{where}: {kind}: placeholder range, the DOH has not issued the test range yet"
+                                       + ("; a release tag MUST NOT carry a placeholder (an -rc tag MAY)" if release else ""))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--counts", action="store_true", help="print the Count Register")
@@ -390,6 +418,14 @@ def main():
 
     # ---- reference layer: form help and criterion `terms` must resolve to something the web tool can link
     check_reference(err, warn)
+
+    # ---- test-data rules (testdata/)
+    td = load_testdata()
+    td_v = validator("testdata.schema.json")
+    validate(td_v, {"kinds": td["identifiers"]}, "testdata/identifiers.yaml")
+    for letter, doc in td["sections"].items():
+        validate(td_v, {k: v for k, v in doc.items() if k != "_file"}, doc["_file"])
+    check_testdata(td, criteria, testdata_context(os.environ.get("GITHUB_REF_TYPE", ""), os.environ.get("GITHUB_REF_NAME", "")), err, warn)
 
     # ---- report
     for w in warnings:
