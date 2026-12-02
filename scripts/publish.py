@@ -98,7 +98,7 @@ def build_ref(pages: Path, ref: str, ref_type: str) -> dict:
     date = git("show", "-s", "--format=%cI", sha)
     subject = git("show", "-s", "--format=%s", sha)
     meta = {"ref": ref, "ref_type": ref_type, "kind": kind_for(ref, ref_type), "path": folder_for(ref, ref_type),
-            "commit": sha[:7], "commit_date": date, "subject": subject,
+            "commit": sha[:7], "sha": sha, "commit_date": date, "subject": subject,
             **now_stamp(), "ok": False, "files": {}}
     with tempfile.TemporaryDirectory() as tmp:
         wt = Path(tmp) / "src"

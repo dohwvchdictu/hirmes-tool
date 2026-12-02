@@ -33,6 +33,8 @@ jobs:
         run: python tests/test_content_rules.py
       - name: Scoring results match the recorded ones (tool/scoring.js, tests/scenarios.yaml)
         run: python tests/test_scoring.py
+      - name: Webhook to ACHIEVE (signature, headers, no secret in the log)
+        run: python tests/test_notify.py
       - name: Test-data rules (schema, identifier ranges, references)
         run: python tests/test_testdata.py
       - name: Automation block (evidence mode and kit mapping)

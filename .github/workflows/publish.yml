@@ -72,6 +72,16 @@ jobs:
           if git diff --cached --quiet; then echo "No changes to publish"; exit 0; fi
           git commit -q -m "publish: ${GITHUB_EVENT_NAME} ${GITHUB_REF_NAME} (${GITHUB_SHA::7})"
           git push origin gh-pages
+      - name: Tell ACHIEVE about the publish (optional)
+        # Skips quietly when the variable ACHIEVE_WEBHOOK_URL or the secret CRITERIA_WEBHOOK_SECRET is not set.
+        # It never fails the publish. It prints the HTTP status only.
+        if: github.event_name == 'push'
+        continue-on-error: true
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          CRITERIA_WEBHOOK_SECRET: ${{ secrets.CRITERIA_WEBHOOK_SECRET }}
+          ACHIEVE_WEBHOOK_URL: ${{ vars.ACHIEVE_WEBHOOK_URL }}
+        run: python scripts/notify_achieve.py --pages pages --ref "$GITHUB_REF_NAME" --ref-type "$GITHUB_REF_TYPE"
       - name: Links
         run: |
           owner="${GITHUB_REPOSITORY%%/*}"; repo="${GITHUB_REPOSITORY#*/}"

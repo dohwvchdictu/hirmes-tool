@@ -93,6 +93,10 @@ The release workflow builds the web scorecard, the change summary (compared with
 change log, and publishes them as a GitHub Release. Tags with `-rc` are marked as pre-releases.
 After Project Workstreams approval, tag the final version (`v1.0.0`) on the approved commit.
 
+After each push, the publish workflow can tell ACHIEVE (an HMAC-signed `POST`) that a version was published.
+It needs the repository variable `ACHIEVE_WEBHOOK_URL` and the secret `CRITERIA_WEBHOOK_SECRET`. Without them,
+it skips the step and the publish stays green (see `docs/maintainer-setup.md`, section 3a).
+
 ## Certificates
 
 The certificate proof of concept is retired. ACHIEVE issues and verifies certificates from its own template.
