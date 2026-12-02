@@ -57,9 +57,9 @@ sections:
     - Revalidation (major change)
     - Partial regression (minor change)
 - title: Evaluation team and schedule
-  note: Each person signs their own row in the sign-off of the Printed Report.
+  note: Each team member signs their own row in the sign-off of the Printed Report. A validator records the observer rows.
   team:
-    help: Name, agency and designation of each member of the Regional Validation Team, as printed on the sign-off.
+    help: Name, agency and designation of each member of the Regional Validation Team and of each observer, as printed on the sign-off.
     agencies:
     - DOH-CHD
     - DOH Central Office
@@ -92,16 +92,16 @@ sections:
     - key: administrator
       label: Administrator
       sign_as: Processed by
-      help: Receives applications, assigns numbers and keeps the records.
+      help: Optional row until the DOH decides otherwise. Receives applications, assigns numbers and keeps the records.
     - key: observer_1
       label: Observer 1
       required: true
       sign_as: Witnessed by
-      help: At least one observer is required.
+      help: At least one observer is required. The observer has no account. A validator records the observer's acknowledgement on this row.
     - key: observer_2
       label: Observer 2
       sign_as: Witnessed by
-      help: Optional second observer.
+      help: Optional second observer. A validator records this row.
     # order of the rows in the sign-off, as in the workbook's Printed Evaluation Report
     sign_off: [validator_1, validator_2, validator_3, observer_1, observer_2, administrator, technical_lead]
   fields:

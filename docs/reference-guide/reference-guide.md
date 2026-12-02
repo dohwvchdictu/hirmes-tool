@@ -53,9 +53,9 @@ comes from evidence, not from the opinion of the evaluator.
 
 | **Step** | **What happens** | **Level** |
 |---|---|---|
-| **1.0 Registration** | The vendor or developer submits the letter of application and the System Profile (sections A and B). The Administrator records the application. | 0 |
+| **1.0 Registration** | The vendor or developer fills in the System Profile in ACHIEVE and uploads the signed application form LHIE-AF-L0. The Administrator records the application. | 0 |
 | **2.0 Assessment of submitted documents** | Validators review the product documentation. | 1 |
-| **3.0 Validation** | Validators do scheduled tests on the sandbox. Observers witness the tests. Validators record the results and the evidence references, and recommend the results to the Technical Lead. | 2 to 4 |
+| **3.0 Validation** | Validators do scheduled tests on the sandbox. Observers witness the tests. An Observer has no account. Validators record the results and the evidence references, and recommend the results to the Technical Lead. | 2 to 4 |
 | **4.0 Issuance of certificate** | The Technical Lead approves the certificate when Level 3 is PASSED and no critical item is Not Met. Level 4 is the maturity target. System Profile section D records the certificate details. See Chapter 7. | (none) |
 
 ## 1.3 The levels
@@ -64,9 +64,9 @@ comes from evidence, not from the opinion of the evaluator.
 |---|---|---|
 | **0: Application & Commitment** | The vendor applied formally, identified the system and gave the names of the accountable contacts. | 90% |
 | **1: Product Documentation** | Process flows, user manual, supported FHIR interactions, architecture (integration level), security design, release management. | 85% |
-| **2A: TS0 Terminology & Registries** | Coded values and identifiers come from official sources. This part is a gate inside Level 2. Test it first. | 85% |
-| **2B: TS1 Submission** | A referral gets to the SHR complete and correct, and the patient is not duplicated. | 85% |
-| **2C: TS2 Retrieval** | The receiving facility finds, shows and updates the referral. Each status has a time stamp. | 85% |
+| **2A: TS0 Terminology & Registries** | Coded values and identifiers come from official sources. This part is a gate inside Level 2. Test it first. | 100% |
+| **2B: TS1 Submission** | A referral gets to the SHR complete and correct, and the patient is not duplicated. | 100% |
+| **2C: TS2 Retrieval** | The receiving facility finds, shows and updates the referral. Each status has a time stamp. | 100% |
 | **2D: Security, Reliability & Exception Handling** | Safeguards and access boundaries operate when a user uses the system (TEC-). Wrong, duplicated or interrupted exchanges fail safely and recover (TS3-). | 85% |
 | **3: Reports & Dashboard** | Reports give exactly the values of the known test referrals, with the Indicator Definitions (Chapter 6). | 85% |
 | **4: Advanced** | Core-track items (back-referral, multi-tier chain) and Maturity items. The Core-track items move to Level 2 when the IG models them. | 75% |
@@ -183,8 +183,8 @@ identifiers from the DOH.
 |---|---|
 | **Technical Lead** | Supervises the evaluation. Decides on equivalent controls. Approves the validation results and the conformance decision. |
 | **Validators (2 to 3)** | Come from the DOH-CHD or from partner agencies (for example, PhilHealth, DICT). Do the tests with the Validator's Guide. Record the results and the evidence references. Test corrected items again. Recommend approval. |
-| **Administrator** | Processes the application. Keeps the logbook and the evidence repository. Schedules the sessions. Invites Observers. Prepares the certificate for signature. |
-| **Observers (1 to 2)** | Come from an LGU, a hospital, an academic or research institution, or another agency. Witness the validation. Do not score. |
+| **Administrator** | Processes the application. Keeps the logbook and the evidence repository. Schedules the sessions. Adds the Observers to a formal session. Prepares the certificate for signature. |
+| **Observers (1 to 2)** | Come from an LGU, a hospital, an academic or research institution, or another agency. Witness the validation. Do not score. Have no account: a validator records their acknowledgement. |
 
 ## 1.10 Step by step
 
