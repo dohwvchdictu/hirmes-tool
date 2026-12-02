@@ -16,11 +16,11 @@ TOTAL       103       27      62   272     4     99
 
 0 error(s), 0 warning(s).
 
-$ scripts/build_web.py --out /tmp/tmp9lq14c7l/out
-Wrote web scorecard to /tmp/tmp9lq14c7l/out
+$ scripts/build_web.py --out /tmp/tmpqradp52i/out
+Wrote web scorecard to /tmp/tmpqradp52i/out
 
-$ scripts/build_xlsx.py --out /tmp/tmp9lq14c7l/out
-Wrote /tmp/tmp9lq14c7l/out/testing-criteria-scorecard-unreleased-draft.xlsx
+$ scripts/build_xlsx.py --out /tmp/tmpqradp52i/out
+Wrote /tmp/tmpqradp52i/out/testing-criteria-scorecard-unreleased-draft.xlsx
 
-$ scripts/change_summary.py --to ba52dc4f76115ebda335e71c31278988b9119396 --out /tmp/tmp9lq14c7l/out/CHANGE-SUMMARY.md --label branch main
-Wrote /tmp/tmp9lq14c7l/out/CHANGE-SUMMARY.md
+$ scripts/change_summary.py --to 53394ab0510a0841bea1740bfadcd6ad441881be --out /tmp/tmpqradp52i/out/CHANGE-SUMMARY.md --label branch main
+Wrote /tmp/tmpqradp52i/out/CHANGE-SUMMARY.md

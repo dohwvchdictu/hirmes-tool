@@ -2,18 +2,18 @@
  "meta": {
   "version": "unreleased draft",
   "branch": "main",
-  "commit": "ba52dc4",
-  "built": "2026-12-02 11:07 PHT",
-  "built_iso": "2026-12-02T03:07:00+00:00",
+  "commit": "53394ab",
+  "built": "2026-12-02 11:15 PHT",
+  "built_iso": "2026-12-02T03:15:59+00:00",
   "is_release": false,
-  "label": "unreleased draft · branch main · commit ba52dc4",
+  "label": "unreleased draft · branch main · commit 53394ab",
   "repository": "https://github.com/dohwvchdictu/hirmes-tool",
   "owner": "Department of Health – Western Visayas Center for Health Development",
   "content_license": "CC BY 4.0",
   "code_license": "GPL-3.0-or-later",
   "credit": "Healthcare Interoperability Readiness Matrix for EMR Systems, Department of Health – Western Visayas Center for Health Development, licensed under CC BY 4.0",
   "title": "Healthcare Interoperability Readiness Matrix for EMR Systems",
-  "sha": "ba52dc4f76115ebda335e71c31278988b9119396",
+  "sha": "53394ab0510a0841bea1740bfadcd6ad441881be",
   "default_branch": "main",
   "workbook": "testing-criteria-scorecard-unreleased-draft.xlsx",
   "show_license": false,
@@ -34,9 +34,9 @@
   "thresholds": {
    "L0": 0.9,
    "L1": 0.85,
-   "L2A": 0.85,
-   "L2B": 0.85,
-   "L2C": 0.85,
+   "L2A": 1.0,
+   "L2B": 1.0,
+   "L2C": 1.0,
    "L2D": 0.85,
    "L3": 0.85,
    "L4": 0.75
@@ -328,9 +328,9 @@
    },
    {
     "title": "Evaluation team and schedule",
-    "note": "Each person signs their own row in the sign-off of the Printed Report.",
+    "note": "Each team member signs their own row in the sign-off of the Printed Report. A validator records the observer rows.",
     "team": {
-     "help": "Name, agency and designation of each member of the Regional Validation Team, as printed on the sign-off.",
+     "help": "Name, agency and designation of each member of the Regional Validation Team and of each observer, as printed on the sign-off.",
      "agencies": [
       "DOH-CHD",
       "DOH Central Office",
@@ -462,7 +462,7 @@
        "key": "administrator",
        "label": "Administrator",
        "sign_as": "Processed by",
-       "help": "Receives applications, assigns numbers and keeps the records.",
+       "help": "Optional row until the DOH decides otherwise. Receives applications, assigns numbers and keeps the records.",
        "src": {
         "l": [
          92,
@@ -489,7 +489,7 @@
        "label": "Observer 1",
        "required": true,
        "sign_as": "Witnessed by",
-       "help": "At least one observer is required.",
+       "help": "At least one observer is required. The observer has no account. A validator records the observer's acknowledgement on this row.",
        "src": {
         "l": [
          96,
@@ -515,7 +515,7 @@
        "key": "observer_2",
        "label": "Observer 2",
        "sign_as": "Witnessed by",
-       "help": "Optional second observer.",
+       "help": "Optional second observer. A validator records this row.",
        "src": {
         "l": [
          101,
@@ -1299,14 +1299,14 @@
     {
      "id": "L0-01",
      "section": "Application",
-     "title": "Letter of application to have the EMR system tested for use in the HIE, signed by the authorized signatory of the vendor/developer",
+     "title": "Application form LHIE-AF-L0, generated in ACHIEVE and signed by the Head of the Office of the vendor or developer",
      "critical": "yes",
      "weight": 2,
      "scoring": "binary",
      "validation_role": "Validator",
-     "evidence": "Signed letter of application + proof of authority",
-     "developer_guide": "Submit a letter of application on official letterhead, signed by an authorized signatory. Attach proof of authority: a secretary's certificate / board resolution, or an office order for in-house systems.\n\nPurpose: The vendor or developer formally asks for an evaluation.\n",
-     "validator_guide": "Check that the letter is on official letterhead and has a date.\nCheck that an authorized signatory signed the letter.\nCheck the proof of authority (for example, a secretary's certificate, or an office order for in-house systems).\n",
+     "evidence": "Signed application form LHIE-AF-L0 (one PDF upload)",
+     "developer_guide": "Generate the application form LHIE-AF-L0 in ACHIEVE. ACHIEVE fills it from your System Profile.\nThe Head of the Office signs Part D. Use a digital signature on the PDF or a wet signature on paper.\nUpload the signed form as one PDF. You do not need a separate letter or other proof of the signatory's authority.\n\nPurpose: The vendor or developer formally asks for an evaluation.\n",
+     "validator_guide": "Check that the form hash in the footer of the upload is the hash of the form that ACHIEVE generated.\nCheck that the Head of the Office signed Part D and wrote the date.\nFor a digital signature, read the signature aid in ACHIEVE. The aid helps you. It does not give the result.\n",
      "traces": {
       "fhir_traceability": [],
       "technical_baseline": [],
@@ -1318,7 +1318,7 @@
       "p": "criteria/L0/L0-01.yaml",
       "l": [
        1,
-       22
+       24
       ],
       "f": {
        "title": [
@@ -1351,15 +1351,15 @@
        ],
        "developer_guide": [
         10,
-        13
+        15
        ],
        "validator_guide": [
-        14,
-        17
+        16,
+        19
        ],
        "traces": [
-        18,
-        22
+        20,
+        24
        ]
       },
       "s": {}
@@ -1368,13 +1368,13 @@
     {
      "id": "L0-02",
      "section": "Contacts",
-     "title": "Vendor/developer contact persons designated: (1) product/technical lead, (2) integration (FHIR) developer, (3) data privacy contact",
+     "title": "Vendor/developer contact persons designated: (1) product/technical lead, (2) integration developer, (3) data privacy contact",
      "critical": "yes",
      "weight": 2,
      "scoring": "count",
      "validation_role": "Validator",
      "evidence": "Designation / contact list",
-     "developer_guide": "Name three contact persons: the product/technical lead, the FHIR integration developer and the data privacy contact. Give the position, email and mobile number of each person.\n\nPurpose: The DOH knows who is accountable for the product, the integration and privacy questions during testing.\n",
+     "developer_guide": "Name three contact persons: the product/technical lead, the integration developer and the data privacy contact. Give the position, email and mobile number of each person.\n\nPurpose: The DOH knows who is accountable for the product, the integration and privacy questions during testing.\n",
      "validator_guide": "Count the roles that have a named person, position and contact details in the letter or designation.\nMark each sub-item (↳) below. The tool counts Achieved automatically.\n",
      "sub_items": [
       {
@@ -1384,7 +1384,7 @@
       },
       {
        "id": "L0-02.2",
-       "text": "Integration (FHIR) developer named (position, email, mobile)",
+       "text": "Integration developer named (position, email, mobile)",
        "critical": false
       },
       {
@@ -1466,14 +1466,14 @@
     {
      "id": "L0-03",
      "section": "System",
-     "title": "EMR system identified: product name, version/build under test, deployment model, facility types it is offered for",
+     "title": "EMR system identified: product name, version and build under test, deployment model, and a short system description",
      "critical": "yes",
      "weight": 2,
      "scoring": "binary",
      "validation_role": "Validator",
      "evidence": "Completed System Profile",
-     "developer_guide": "Complete the System Profile Sheet: product name, exact version/build for testing, deployment model, and the facility types that the system is offered for.\n\nPurpose: We know exactly which system and version we test. The results apply to that version only.\n",
-     "validator_guide": "Check that System Profile A.1 to A.7 and B.1 to B.2 are complete and agree with the letter.",
+     "developer_guide": "Complete Part B of the System Profile in ACHIEVE: the product name, the exact version and build for testing, the deployment model, and a short description of the system. The description has at most 600 characters. It tells what the system does, who uses it and where it runs. ACHIEVE prints Part B on the application form.\n\nPurpose: We know exactly which system and version we test. The results apply to that version and build only.\n",
+     "validator_guide": "Check that Part B of the signed application form is complete and agrees with the System Profile in ACHIEVE.",
      "traces": {
       "fhir_traceability": [],
       "technical_baseline": [],
@@ -1535,14 +1535,14 @@
     {
      "id": "L0-04",
      "section": "Commitment",
-     "title": "Signed undertaking to conform to the PH Core and PHeReF IGs, to be re-tested on IG version change or major system release, and to use only test data on the sandbox",
+     "title": "Signed Undertaking and Conformance Statement (Part D of the application form) to conform to the PH Core and PHeReF IGs, to apply for re-testing before a major system release, and to use only synthetic test data on the sandbox",
      "critical": "yes",
      "weight": 2,
      "scoring": "binary",
      "validation_role": "Validator",
-     "evidence": "Signed undertaking",
-     "developer_guide": "Sign the undertaking to: (1) conform to PH Core and PHeReF, (2) request re-testing on IG version change or major release, and (3) use only test data on the sandbox.\n\nPurpose: The IGs are drafts. Thus the vendor agrees to stay current with the IG updates. Testing uses no real patient data.\n",
-     "validator_guide": "Check that the signed undertaking names both IGs, the re-test clause and the test-data-only clause.",
+     "evidence": "Part D of the signed application form LHIE-AF-L0 (the same upload as L0-01)",
+     "developer_guide": "Part D of the application form is the undertaking. The Head of the Office signs it once, with the form for L0-01.\nIn Part D you agree to: (1) conform to PH Core and PHeReF, (2) test the system yourself in the sandbox when the DOH adopts a new IG version, and apply for re-testing before a major release, and (3) use only synthetic test data on the sandbox.\n\nPurpose: The IGs are drafts. Thus the vendor agrees to stay current with the IG updates. Testing uses no real patient data.\n",
+     "validator_guide": "Use the signed form of L0-01.\nCheck that Part D is signed, and that clause (b) names the PH Core and PHeReF versions of the release under test.\nCheck that Part D has the re-testing clause (b.2) and the synthetic-test-data clause (d).\n",
      "traces": {
       "fhir_traceability": [],
       "technical_baseline": [],
@@ -1554,7 +1554,7 @@
       "p": "criteria/L0/L0-04.yaml",
       "l": [
        1,
-       19
+       23
       ],
       "f": {
        "title": [
@@ -1587,15 +1587,15 @@
        ],
        "developer_guide": [
         10,
-        13
-       ],
-       "validator_guide": [
-        14,
         14
        ],
-       "traces": [
+       "validator_guide": [
         15,
-        19
+        18
+       ],
+       "traces": [
+        19,
+        23
        ]
       },
       "s": {}
@@ -1604,28 +1604,28 @@
     {
      "id": "L0-05",
      "section": "Coordination",
-     "title": "Contact persons (from L0-02) attended the initial coordination meeting with the Regional Validation Team (in person or virtual)",
+     "title": "Contact persons (from L0-02) took part in the initial coordination with the Regional Validation Team, in a meeting (virtual or face-to-face) or by a response letter",
      "critical": "no",
      "weight": 1,
      "scoring": "count",
      "validation_role": "Validator",
-     "evidence": "Attendance sheet or minutes of the coordination meeting",
-     "developer_guide": "Ensure that the three contact persons attend the initial coordination meeting with the Regional Validation Team (in person or virtual). At the meeting, they agree on the process and the schedule.\n\nPurpose: The vendor understands the process and the schedule before testing begins.\n",
-     "validator_guide": "Count the contact persons in the attendance sheet / minutes of the coordination meeting.\nMark each sub-item (↳) below. The tool counts Achieved automatically.\n",
+     "evidence": "Attendance sheet or minutes of the coordination meeting, or the response letter (PDF)",
+     "developer_guide": "The conducting office chooses a coordination meeting or a response letter.\nMeeting: make sure that the three contact persons attend the meeting, virtual or face-to-face. At the meeting, they agree on the process and the schedule.\nResponse letter: reply to the letter of the office. Name the three contact persons in your reply. Confirm the process and the schedule. Upload the reply as one PDF.\n\nPurpose: The vendor understands the process and the schedule before testing begins.\n",
+     "validator_guide": "Meeting: count the contact persons in the attendance sheet or the minutes of the meeting.\nResponse letter: count the contact persons that the letter names.\nMark each sub-item (↳) below. The tool counts Achieved automatically.\n",
      "sub_items": [
       {
        "id": "L0-05.1",
-       "text": "Product / technical lead attended the coordination meeting",
+       "text": "Product / technical lead attended the coordination meeting or is named in the response letter",
        "critical": false
       },
       {
        "id": "L0-05.2",
-       "text": "Integration (FHIR) developer attended the coordination meeting",
+       "text": "Integration developer attended the coordination meeting or is named in the response letter",
        "critical": false
       },
       {
        "id": "L0-05.3",
-       "text": "Data privacy contact attended the coordination meeting",
+       "text": "Data privacy contact attended the coordination meeting or is named in the response letter",
        "critical": false
       }
      ],
@@ -1639,7 +1639,7 @@
       "p": "criteria/L0/L0-05.yaml",
       "l": [
        1,
-       31
+       34
       ],
       "f": {
        "title": [
@@ -1672,29 +1672,29 @@
        ],
        "developer_guide": [
         10,
-        13
+        15
        ],
        "validator_guide": [
-        14,
-        16
+        16,
+        19
        ],
        "traces": [
-        27,
-        31
+        30,
+        34
        ]
       },
       "s": {
        "L0-05.1": [
-        18,
-        20
-       ],
-       "L0-05.2": [
         21,
         23
        ],
-       "L0-05.3": [
+       "L0-05.2": [
         24,
         26
+       ],
+       "L0-05.3": [
+        27,
+        29
        ]
       }
      }
@@ -2348,7 +2348,7 @@
    "title": "Level 2A — TS0 Terminology & Registry Validation (GATE)",
    "intro": "Before the EMR submits (TS1) or reads (TS2) an eReferral, every coded element MUST use the official terminology. Every registry value or patient identifier MUST follow the official registry. The Terminology & Registry Sources (Reference Guide, Ch. 4) name the exact server, registry or API for each concept (SRC-01 to SRC-15). The critical items MUST score 100%. They are the IG-required bindings (TS0-01, TS0-02) and invalid-code handling (TS0-03). They also include PSGC and NHFR (★ in TS0-06) and the PhilHealth / PhilSys identifiers (TS0-07). TS1, TS2 and Level 3 cannot work without them. Other items (display text, code-system validity, NHWR, DSWD) have normal weight but are not critical. The vendor MAY choose how to get the values (live look-up, scheduled sync or cached copy). Test this part first.",
    "note": "Count criteria: mark each sub-item (rows marked ↳). The tool calculates Required, Achieved, Result and Outstanding automatically.",
-   "threshold": 0.85,
+   "threshold": 1.0,
    "src": {
     "p": "criteria/sheets.yaml",
     "l": [
@@ -3182,7 +3182,7 @@
    "title": "Level 2B — TS1 eReferral Submission by Referring Facility",
    "intro": "The referring facility submits the Test Data referral to the Shared Health Record (SHR). The Validator verifies every item on the server with any one form of server-side evidence. Accepted forms: an Interoperability Layer log (for example, OpenHIM), an Inferno / FHIR validator report, or the raw request / response payload from the developer. Fields are grouped by FHIR resource. Open the resource once and tick its fields. ★ marks critical sub-items. The vendor MAY choose how to send the data (HTTP verbs, bundle style).",
    "note": "Count criteria: mark each sub-item (rows marked ↳). The tool calculates Required, Achieved, Result and Outstanding automatically.",
-   "threshold": 0.85,
+   "threshold": 1.0,
    "src": {
     "p": "criteria/sheets.yaml",
     "l": [
@@ -5215,7 +5215,7 @@
    "title": "Level 2C — TS2 eReferral Retrieval and Status Update by Receiving Facility",
    "intro": "The receiving facility retrieves the referral from the SHR, shows it, and updates the referral status. Compare every value with the Test Data sheet. Confirm with server-side evidence (IOL log, Inferno / validator report, or raw payload). Fields are grouped by screen area / FHIR resource. ★ marks critical sub-items. The vendor MAY choose the screen layout.",
    "note": "Count criteria: mark each sub-item (rows marked ↳). The tool calculates Required, Achieved, Result and Outstanding automatically.",
-   "threshold": 0.85,
+   "threshold": 1.0,
    "src": {
     "p": "criteria/sheets.yaml",
     "l": [
