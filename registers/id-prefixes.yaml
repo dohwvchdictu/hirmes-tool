@@ -58,6 +58,12 @@ entries:
 - prefix: TR-
   meaning: FHIR Traceability row
   where: Guide — Chapter 5
+- prefix: REF-
+  meaning: PHeReF data dictionary row of the forward referral (requirement key)
+  where: Guide — Chapter 5, PHeReF Data Dictionary
+- prefix: BREF-
+  meaning: PHeReF data dictionary row of the back-referral (requirement key, PHeReF 0.2.0)
+  where: Guide — Chapter 5, PHeReF Data Dictionary
 - prefix: IND-
   meaning: Level 3 indicator calculation rule
   where: Guide — Chapter 6

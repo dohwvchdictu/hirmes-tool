@@ -9,6 +9,7 @@ they edit registers/*.yaml, registers/form-help.yaml and docs/reference-guide/re
 from __future__ import annotations
 
 import html
+import json
 import re
 import sys
 from pathlib import Path
@@ -31,7 +32,7 @@ MARKER = re.compile(r"<!--\s*register:\s*([\w-]+)\s*-->")
 REGISTER_FILES = {"glossary": "registers/glossary.yaml", "abbreviations": "registers/abbreviations.yaml",
                   "prefixes": "registers/id-prefixes.yaml", "retired": "criteria/retired-legacy.yaml",
                   "TB": "registers/technical-baseline.yaml", "SRC": "registers/sources.yaml",
-                  "TR": "registers/traceability.yaml", "IND": "registers/indicators.yaml"}
+                  "TR": "registers/traceability.yaml", "IND": "registers/indicators.yaml", "REQ": "ig/index.json"}
 LABELS = {"card": "Cardinality", "fhir_source": "FHIR source", "notes_doh_decision": "Notes / DOH decision",
           "source_authority": "Source / authority", "resource_profile": "Resource / profile",
           "binding_fixed": "Binding / fixed value", "how_the_validators_verify": "How the Validators verify",
@@ -39,8 +40,9 @@ LABELS = {"card": "Cardinality", "fhir_source": "FHIR source", "notes_doh_decisi
           "formula_rounding": "Formula / rounding", "date_status_rule": "Date & status rule",
           "inclusions_exclusions": "Inclusions / exclusions", "expected": "Expected (submission)", "ig_trace": "IG trace"}
 # never auto-linked: ID prefixes (they link to their registers instead) and status words of the tool itself
-SKIP_KEYS = {"TS", "TB", "TR", "SRC", "IND", "TEC", "ID", "N/A", "PASSED", "NOT PASSED", "INCOMPLETE", "LOCKED", "Not Tested"}
-CRIT_ID = re.compile(r"\b(?:L[0-4]|TS[0-3]|TEC)-(?:T\.)?\d{2}(?:\.\d+)?\b")
+SKIP_KEYS = {"TS", "TB", "TR", "SRC", "IND", "TEC", "REF", "BREF", "ID", "N/A", "PASSED", "NOT PASSED", "INCOMPLETE", "LOCKED", "Not Tested"}
+CRIT_ID = re.compile(r"\b(?:L[0-4]|TS[0-4]|TEC)-(?:T\.)?\d{2}(?:\.\d+)?\b")
+REQ_ID = re.compile(r"\bB?REF-\d{1,3}\b")     # requirement keys of the PHeReF data dictionary (forward, back-referral)
 
 
 def slug(s: str) -> str:
@@ -163,6 +165,30 @@ def split_doc(path: Path, doc_id: str, title: str) -> dict:
     return {"id": doc_id, "title": title, "source": path.relative_to(ROOT).as_posix(), "chapters": out}
 
 
+def requirement_register(registers: list, crit: dict, cindex: dict) -> dict:
+    """The requirement keys of the pinned PHeReF data dictionary (REF-n, BREF-n) from ig/index.json, with the criteria that use
+    each key: through the TR- entries that trace it, and through the criteria that name it in their text."""
+    index = ROOT / "ig" / "index.json"
+    reqs = {k: v for ig in json.loads(index.read_text(encoding="utf-8"))["igs"].values()
+            for k, v in (ig.get("requirements") or {}).items()} if index.exists() else {}
+    tr_crit = {e["id"]: e["criteria"] for r in registers if r["key"] == "TR" for e in r["entries"]}
+    used: dict[str, set] = {}
+    for e in load_yaml(ROOT / "registers" / "traceability.yaml").get("entries", []):
+        for k in (e.get("ig_trace") or {}).get("requirements") or []:
+            used.setdefault(k, set()).update(tr_crit.get(e["id"], []))
+    for items in crit.values():
+        for c in active(items):
+            text = " ".join([c.get("title") or "", c.get("developer_guide") or "", c.get("validator_guide") or ""]
+                            + [s["text"] for s in c.get("sub_items") or []])
+            for k in REQ_ID.findall(text):
+                used.setdefault(k, set()).add(c["id"])
+    order = sorted(reqs, key=lambda k: (k.startswith("B"), int(k.split("-")[1])))
+    entries = [{"id": k, "title": reqs[k]["data_element"], "fields": [["FHIR element (data dictionary)", reqs[k]["fhir_element"]]],
+                "criteria": sorted(c for c in used.get(k, ()) if c in {v[1] for v in cindex.values()}), "src": None} for k in order]
+    return {"key": "REQ", "name": "PHeReF Data Dictionary", "title": "PHeReF Data Dictionary (REF-, BREF-)", "entries": entries,
+            "src": "ig/index.json"}
+
+
 def build_reference() -> dict:
     reg_dir = ROOT / "registers"
     cindex, crit = criteria_index()
@@ -212,6 +238,7 @@ def build_reference() -> dict:
             entries.append({"id": rid, "title": e.get(titlef) or "", "fields": fields,
                             "criteria": sorted(crits), "src": {"p": "registers/" + fname, "l": rl.get(("entries", ei))}})
         registers.append({"key": key, "name": name, "title": doc.get("title", name), "entries": entries, "src": "registers/" + fname})
+    registers.append(requirement_register(registers, crit, cindex))
     pl = yaml_lines(reg_dir / "id-prefixes.yaml")
     prefixes = [dict(p, src={"p": "registers/id-prefixes.yaml", "l": pl.get(("entries", i))})
                 for i, p in enumerate(load_yaml(reg_dir / "id-prefixes.yaml").get("entries", []))]

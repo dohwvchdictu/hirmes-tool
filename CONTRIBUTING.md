@@ -153,6 +153,7 @@ hand in the tool: it is generated from the files below, so editing one file upda
 | A term's meaning | `registers/glossary.yaml` | Underlined term in criteria text → popover; Reference › Glossary |
 | An abbreviation | `registers/abbreviations.yaml` | Dotted acronym → popover; Reference › Abbreviations |
 | A TB-, SRC-, TR- or IND- entry | the matching file in `registers/` | ID → popover with "Used by"; register page |
+| A REF- or BREF- key (PHeReF data dictionary) | nothing: `python scripts/ig_index.py` reads it from the pinned PHeReF | ID → popover with "Used by"; register page |
 | Help next to a control (ⓘ) | `registers/form-help.yaml` | ⓘ popover on Result, Scoring, Critical, Weight, Validation role, summary |
 | System Profile sections, field labels, help and choices; team roles, agencies and sign-off order | `criteria/profile.yaml` | System Profile page: hint under each field, ⓘ popover, ✎ Edit on each section; one row per person on the Printed Report sign-off (keep `key` unchanged; saved evaluations use it) |
 | Printed report: background and scope paragraphs | `criteria/report.yaml` | Printed report › Background, Scope and Coverage |

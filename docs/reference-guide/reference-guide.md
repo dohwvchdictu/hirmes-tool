@@ -277,6 +277,14 @@ Status values:
 
 <!-- register: TR -->
 
+## PHeReF Data Dictionary (REF-, BREF-)
+
+The requirement keys of the pinned PHeReF data dictionary: REF-n for the forward referral and BREF-n for the back-referral
+(PHeReF 0.2.0). The build reads them from `ig/index.json`, so they change only when the pin changes. Each key lists the
+criteria that use it, through a TR- entry or in the criterion text.
+
+<!-- register: REQ -->
+
 # Chapter 6: Indicator Definitions for Level 3 (IND-01 to IND-11) (PROPOSED)
 
 Each Level 3 indicator has one documented rule. Thus two conformant EMRs cannot calculate the same
