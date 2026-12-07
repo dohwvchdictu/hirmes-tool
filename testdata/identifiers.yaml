@@ -1,18 +1,18 @@
 # Identifier ranges for test data. ACHIEVE reads this file, never a value from an earlier run.
 # Different organisations get disjoint identifiers because org_digits hold the organisation number.
 kinds:
-  philsys:
+  philsys:                                      # PH Core 0.2.1 example: 1234-5678-9101-1213 (16 digits, 4-4-4-4)
     slice: Patient.identifier:PHCorePhilSysID   # the system URI is read from this slice in the pinned PH Core
-    pattern: "^[0-9]{12}$"
-    layout: {prefix: "9990", org_digits: 4, serial_digits: 4, check: none}
-    placeholder: true                           # the DOH has not issued the test range yet
-    example: "999000420017"
-  philhealth:
+    pattern: "^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{4}$"
+    layout: {prefix: "9990", org_digits: 4, serial_digits: 8, check: none, groups: [4, 4, 4, 4], separator: "-"}
+    placeholder: false                          # adopted for v1.0.0 (2026-12-08); the DOH has not issued a test range
+    example: "9990-0042-0000-0017"
+  philhealth:                                   # PH Core 0.2.1 example: 63-584789845-5 (12 digits, 2-9-1)
     slice: Patient.identifier:PHCorePhilHealthID
-    pattern: "^[0-9]{12}$"
-    layout: {prefix: "9991", org_digits: 4, serial_digits: 4, check: none}
-    placeholder: true
-    example: "999100420017"
+    pattern: "^[0-9]{2}-[0-9]{9}-[0-9]$"
+    layout: {prefix: "9991", org_digits: 4, serial_digits: 4, check: none, groups: [2, 9, 1], separator: "-"}
+    placeholder: false                          # adopted for v1.0.0 (2026-12-08)
+    example: "99-910042001-7"
   tag:                                          # per item; carried in a text field that the user types
     pattern: "^TD[0-9A-HJKMNP-TV-Z]{6}$"
     layout: {prefix: "TD", alphabet: "0123456789ABCDEFGHJKMNPQRSTVWXYZ", serial_digits: 6}

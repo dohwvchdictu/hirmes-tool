@@ -644,11 +644,20 @@ def check_testdata(td: dict, criteria: dict, ctx: dict, err, warn) -> None:
         if not re.fullmatch(k["pattern"], example):
             err(f"{where}: {kind}: example {example} does not match its pattern {k['pattern']}")
         if layout:
-            if not example.startswith(layout["prefix"]):
+            sep, groups = layout.get("separator"), layout.get("groups")
+            plain = example.replace(sep, "") if sep else example      # the characters without the separator
+            if not plain.startswith(layout["prefix"]):
                 err(f"{where}: {kind}: example {example} does not start with the test prefix {layout['prefix']}")
             size = len(layout["prefix"]) + layout.get("org_digits", 0) + layout.get("serial_digits", 0) + (layout.get("check") == "luhn")
-            if len(example) != size:
-                err(f"{where}: {kind}: example {example} has {len(example)} characters, the layout gives {size}")
+            if len(plain) != size:
+                err(f"{where}: {kind}: example {example} has {len(plain)} characters, the layout gives {size}")
+            if sep and not groups:
+                err(f"{where}: {kind}: separator needs groups")
+            if groups and sum(groups) != size:
+                err(f"{where}: {kind}: groups add up to {sum(groups)} digits, the layout gives {size}")
+            elif groups and sep and len(plain) == size and example != sep.join(
+                    plain[sum(groups[:i]):sum(groups[:i + 1])] for i in range(len(groups))):
+                err(f"{where}: {kind}: example {example} does not follow the groups {groups}")
         systems = {s for ig in ctx["index"].values() for s in ig.get("identifier_systems", {})}
         if k.get("slice") and ctx["index"] and k["slice"] not in systems:
             err(f"{where}: {kind}: slice {k['slice']} has no fixed system in ig/index.json (run python scripts/ig_index.py)")

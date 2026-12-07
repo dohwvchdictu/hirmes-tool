@@ -176,7 +176,8 @@ result shows the range of levels passed, for example "YES (Levels 0–4 passed)"
 All data are synthetic. ACHIEVE makes the values for each run from the rules in `testdata/`.
 The evaluation no longer uses the same values for each vendor. The rules do not hold values that a run
 sends. The expected results of Sections B and C are fixed in the rules and checked against the plan rows.
-The identifier ranges are placeholders until the DOH issues the test ranges.
+A test PhilSys ID starts with 9990 and a test PhilHealth ID starts with 99-91. The DOH has not issued
+test ranges, so this release adopts these ranges. A later release can change them.
 
 ## 1.9 Who does what: Regional Validation Team
 
