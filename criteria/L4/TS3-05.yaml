@@ -10,7 +10,7 @@ automation:
 validation_role: Validator + server-side check + Observer
 evidence: Screenshots + server-side evidence + fallback record (if manual)
 developer_guide: |
-  Queue referrals made during connection loss and resend them automatically, or provide a documented manual fallback (user manual L1-02.5). After recovery, the referral MUST arrive once, with the original date/time referred (absorbs Rev 6 TEC-06).
+  Queue referrals made during connection loss and resend them automatically, or provide a documented manual fallback (user manual L1-02.5). After recovery, the referral MUST arrive once, with the original date/time referred.
 
   Purpose: Referrals continue during outages without loss or duplication.
 validator_guide: |

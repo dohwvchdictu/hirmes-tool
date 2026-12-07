@@ -1,7 +1,7 @@
 id: TS1-T.03
 status: active
 section: Transaction
-title: 'Each resource declares its PH Core / PHeReF profile (meta.profile) (Connectathon Issue #25)'
+title: 'Each resource declares its PH Core / PHeReF profile (meta.profile)'
 critical: 'no'
 weight: 1
 scoring: count
@@ -56,6 +56,8 @@ sub_items:
 - id: TS1-T.03.13
   text: Encounter declares its PH Core / PHeReF profile
   critical: false
+origin:
+- connectathon-issue-25
 traces:
   fhir_traceability:
   - TR-050

@@ -1,7 +1,7 @@
 id: TS4-01
 status: active
 section: Back-referral
-title: Receiving facility sends a back-referral that arrives at the original referring facility (moved from L4-01)
+title: Receiving facility sends a back-referral that arrives at the original referring facility
 critical: 'yes'
 weight: 2
 scoring: binary

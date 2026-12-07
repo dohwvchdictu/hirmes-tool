@@ -1,7 +1,7 @@
 id: TS4-02
 status: active
 section: Back-referral
-title: Back-referral contains every item that PHeReF 0.2.0 requires (final diagnosis, management, recommendations, home instructions, follow-up date and facility, admission and discharge dates, attending physician) (moved from L4-02)
+title: Back-referral contains every item that PHeReF 0.2.0 requires (final diagnosis, management, recommendations, home instructions, follow-up date and facility, admission and discharge dates, attending physician)
 critical: subs
 weight: 2
 scoring: count

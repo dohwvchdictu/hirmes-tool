@@ -1,7 +1,7 @@
 id: L4-05
 status: active
 section: Maturity · Attachments
-title: 'Attachments (for example, laboratory result PDF) sent with the referral can be opened at the receiving facility (Connectathon Issue #23)'
+title: 'Attachments (for example, laboratory result PDF) sent with the referral can be opened at the receiving facility'
 critical: 'no'
 weight: 1
 scoring: binary
@@ -14,6 +14,8 @@ developer_guide: |
 
   Purpose: Lab results travel with the patient.
 validator_guide: Attach the Test Data lab file (TS1-09). Met if it opens correctly at the receiving EMR.
+origin:
+- connectathon-issue-23
 traces:
   fhir_traceability:
   - TR-034

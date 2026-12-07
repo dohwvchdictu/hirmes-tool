@@ -1,7 +1,7 @@
 id: L1-03
 status: active
 section: Interfaces
-title: 'Supported FHIR interactions documented per resource (which resources are created, read, updated, searched), for example a CapabilityStatement (Connectathon Issue #3)'
+title: 'Supported FHIR interactions documented per resource (which resources are created, read, updated, searched), for example a CapabilityStatement'
 critical: 'yes'
 weight: 2
 scoring: binary
@@ -14,6 +14,8 @@ developer_guide: |
 
   Purpose: Removes ambiguity about what the system actually sends and receives.
 validator_guide: Check that the document lists each resource used in TS1/TS2 with its interactions (POST/PUT/GET/search).
+origin:
+- connectathon-issue-3
 traces:
   fhir_traceability: []
   technical_baseline:

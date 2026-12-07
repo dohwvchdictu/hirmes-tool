@@ -1,7 +1,7 @@
 id: TS0-03
 status: active
 section: Terminology
-title: 'Invalid codes are handled gracefully: the system prevents a code outside the bound value set, or it clearly shows the SHR''s rejection to the user and lets the user correct and resend (Connectathon Issue #25)'
+title: 'Invalid codes are handled gracefully: the system prevents a code outside the bound value set, or it clearly shows the SHR''s rejection to the user and lets the user correct and resend'
 critical: 'yes'
 weight: 2
 scoring: binary
@@ -20,6 +20,8 @@ validator_guide: |
   Met if the EMR blocks / flags the code before sending.
   Also Met if the EMR shows the SHR's rejection in understandable terms, and the user can correct and resend successfully.
   Not Met if the EMR does not show the error to the user, or if the code is accepted.
+origin:
+- connectathon-issue-25
 traces:
   fhir_traceability: []
   technical_baseline: []

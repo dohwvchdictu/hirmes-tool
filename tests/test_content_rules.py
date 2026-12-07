@@ -4,6 +4,7 @@
 
     python tests/test_content_rules.py
 """
+import re
 import sys
 from pathlib import Path
 
@@ -100,7 +101,6 @@ def test_l2d_is_back_referral():
     assert sheet("L2D")["order"] == ["TS4-01", "TS4-02", "TS4-03", "TS4-04", "TS4-05"]
     for cid in sheet("L2D")["order"]:
         assert (ROOT / "criteria" / "L2D" / f"{cid}.yaml").exists()
-        assert load_yaml(ROOT / "criteria" / "L2D" / f"{cid}.yaml")["title"].endswith(")")
 
 
 def l2d(cid):
@@ -143,7 +143,25 @@ def test_back_referral_ids_are_moved_in_retired_legacy():
     for old, new in {"L4-01": "TS4-01", "L4-02": "TS4-02", "L4-10": "TS4-03"}.items():
         assert retired[old]["action"] == "Moved" and retired[old]["replaced_by"] == new, old
         assert retired[old]["reason"]
-        assert load_yaml(ROOT / "criteria" / "L2D" / f"{new}.yaml")["title"].endswith(f"(moved from {old})")
+        assert {"moved_from": old}.items() <= load_yaml(ROOT / "criteria" / "L2D" / f"{new}.yaml")["history"][0].items()   # kept as data
+
+
+PROVENANCE = re.compile(r"moved from|connectathon issue|absorbs rev", re.I)   # ACHIEVE shows titles and sub-items to its users
+
+
+def test_titles_guides_and_sub_items_carry_no_provenance_notes():
+    hits = []
+    for p in sorted((ROOT / "criteria").glob("*/*.yaml")):
+        c = load_yaml(p)
+        if c.get("status", "active") != "active":
+            continue
+        texts = [(k, c.get(k) or "") for k in ("title", "developer_guide", "validator_guide")]
+        for where, text in texts + [(s["id"], s["text"]) for s in c.get("sub_items") or []]:
+            if PROVENANCE.search(text):
+                hits.append(f"{c['id']} {where}: {text}")
+    assert not hits, hits
+    sources = {cid: load_yaml(next((ROOT / "criteria").glob(f"*/{cid}.yaml"))).get("origin") or [] for cid in ("TS1-16", "TS2-13", "L1-03")}
+    assert "connectathon-issue-8" in sources["TS1-16"] and "connectathon-issue-26" in sources["TS2-13"] and "connectathon-issue-3" in sources["L1-03"]
 
 
 TEAM_KEYS = ["technical_lead", "validator_1", "validator_2", "validator_3", "administrator", "observer_1", "observer_2"]

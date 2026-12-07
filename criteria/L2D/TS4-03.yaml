@@ -1,7 +1,7 @@
 id: TS4-03
 status: active
 section: Referral chain
-title: 'Multi-tier referral: primary → district → apex preserves the chain (each step linked to the previous) (moved from L4-10)'
+title: 'Multi-tier referral: primary → district → apex preserves the chain (each step linked to the previous)'
 critical: 'no'
 weight: 1
 scoring: binary
