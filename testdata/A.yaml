@@ -11,8 +11,8 @@
 # Identifiers: the registrant's EMR assigns the identifiers of a referral and a Task that it sends. A scenario that the registrant
 # sends has no referral.identifier and no task.identifier. The tag stays in the chief complaint text (TR-030). A `same` value that
 # points to an item that the registrant sends (a field of its referral, Task or chief complaint) means the SHR resource that ACHIEVE
-# matched by the tag of that item. The resource type follows the linking element: ServiceRequest.basedOn is the ServiceRequest,
-# and Task.partOf is the Task.
+# matched by the tag of that item. The resource type follows the linking element: ServiceRequest.replaces, ServiceRequest.basedOn
+# and Encounter.basedOn give the ServiceRequest, and Task.identifier gives the Task.
 # after: <scenario id> names an earlier scenario of this file. The scenario is due only when the step of that scenario is done. For
 # send and update, done means that the registrant transaction is matched. For none and receive, done means that the write of ACHIEVE
 # to the SHR succeeded. A scenario with a `same` value that points to an item of a scenario that has `after`, that the registrant
@@ -30,14 +30,18 @@
 # The story: an adult with type 2 diabetes and a foot ulcer. Primary care sends the patient to the district hospital, then to
 # the provincial hospital (ankle-brachial index), then to the apex hospital (arterial duplex). The apex hospital sends a
 # back-referral to the first facility, and the patient has a follow-up visit there. Each arc puts the registrant at one place
-# of the chain, and each arc has its own patient. Each hop links to the previous one with ServiceRequest.basedOn and Task.partOf
-# (the elements of the Level 2D introduction). A `same` value of a referral or Task identifier is that business identifier.
+# of the chain, and each arc has its own patient. The links follow PHeReF 0.2.0 (page Capturing Referral State, decision D-009):
+# an onward hop replaces the previous one (ServiceRequest.replaces, TS1-T.04), and the forwarded Task is rejected with
+# businessStatus referred-onward. A back-referral is a ServiceRequest on ERefBackReferralServiceRequest whose basedOn is the
+# referral that it answers. Its Task has code back-referral and goes from requested to received (BREF-34), and the Task of the
+# referral that it answers is completed, with output to the back-referral. A `same` value of a referral or Task identifier is
+# that business identifier.
 #   Arc 1, home facility (the registrant is the primary care facility): TD-A03 send hop 1, TD-A04 and TD-A05 seeded hops 2 and 3,
-#     TD-A06 receive the back-referral, TD-A07 update: the follow-up visit completes the Task of the back-referral.
-#   Arc 2, middle hospital (the registrant is the district hospital): TD-A13 receive hop 1, TD-A14 update: accept it, TD-A15 send
+#     TD-A06 receive the back-referral, TD-A07 update: the registrant receives the back-referral and sees the patient again.
+#   Arc 2, middle hospital (the registrant is the district hospital): TD-A13 receive hop 1, TD-A14 update: forward it, TD-A15 send
 #     hop 2 onward.
 #   Arc 3, apex hospital (the registrant is the apex hospital): TD-A16 and TD-A17 seeded hops 1 and 2, TD-A18 receive hop 3,
-#     TD-A19 update: complete it, TD-A20 send the back-referral to the first facility of the arc.
+#     TD-A19 update: accept it, TD-A20 send the back-referral to the first facility of the arc and complete hop 3.
 # TD-A08 to TD-A12 are variants (declined, redirected, cancelled, a returning patient, a recorded identity check). TD-A21 and
 # TD-A22 are the updates of TD-A08 (reject) and TD-A10 (cancel).
 # A resource declares its profile in a profile.<resource> field (the meta element). The text of a chief complaint (TR-030) has
@@ -210,7 +214,7 @@ scenarios:
   - {distinct: [complaint.text]}
 - id: TD-A03
   status: active
-  purpose: Arc 1 (the registrant is the primary care facility), hop 1. The registrant sends an adult with type 2 diabetes and a foot ulcer to the district hospital for further assessment. This hop has the lab-result PDF. A counterpart facility is the receiving side and changes the Task after the send.
+  purpose: Arc 1 (the registrant is the primary care facility), hop 1. The registrant sends an adult with type 2 diabetes and a foot ulcer to the district hospital for further assessment. This hop has the lab-result PDF. The district hospital, a counterpart, receives it and forwards it (Task rejected, businessStatus referred-onward).
   exercises: ["TS0-07", "TS1-02", "TS1-03", "TS1-04", "TS1-06", "TS1-07", "TS1-08", "TS1-09", "TS1-12"]
   repeat: 1
   awaits: send
@@ -276,12 +280,8 @@ scenarios:
     task.authored: {"element": "Task.authoredOn", "trace": "TR-041", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT2H", "-PT30M"]}}}
     task.status_received: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "received"}}}
     task.received_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "action", "offset": ["PT0S", "PT1M"]}}}
-    task.status_accepted: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "accepted"}}}
-    task.accepted_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "action", "offset": ["PT1M", "PT3M"]}}}
-    task.status_completed: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "completed"}}}
-    task.completed_at: {"element": "Task.executionPeriod", "gen": {"datetime": {"anchor": "action", "offset": ["PT3M", "PT5M"]}}}
-    task.output_type: {"element": "Task.output.type", "gen": {"const": {"system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow", "code": "consultation-summary", "display": "Consultation summary"}}}
-    task.output_text: {"element": "Task.output.value[x]", "gen": {"const": "Assessment at the district hospital is done. The foot pulses are weak. The patient goes on to the provincial hospital for a circulation test."}}
+    task.status_rejected: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "rejected"}}}
+    task.rejected_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "action", "offset": ["PT1M", "PT3M"]}}}
     task.business_status: {"element": "Task.businessStatus", "trace": "TR-047", "gen": {"const": {"system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow", "code": "referred-onward", "display": "Referred onward"}}}
     signature.recorded: {"element": "Provenance.recorded", "trace": "TR-037", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT29M", "-PT5M"]}}}
     lab.code: {"element": "DiagnosticReport.code", "gen": {"const": {"system": "http://loinc.org", "code": "11502-2", "display": "Laboratory report"}}}
@@ -291,11 +291,10 @@ scenarios:
   - {"before": ["encounter.end", "referral.authored"]}
   - {"before": ["referral.authored", "signature.recorded"]}
   - {"before": ["referral.authored", "task.received_at"]}
-  - {"before": ["task.received_at", "task.accepted_at"]}
-  - {"before": ["task.accepted_at", "task.completed_at"]}
+  - {"before": ["task.received_at", "task.rejected_at"]}
 - id: TD-A04
   status: active
-  purpose: Arc 1, hop 2. After the send of TD-A03, ACHIEVE seeds the referral of the district hospital to the provincial hospital (ankle-brachial index). The registrant is not a party. The referral links to hop 1.
+  purpose: Arc 1, hop 2. After the send of TD-A03, ACHIEVE seeds the onward referral of the district hospital to the provincial hospital (ankle-brachial index). The registrant is not a party. It replaces hop 1. The provincial hospital receives it and forwards it.
   exercises: ["TS4-03"]
   repeat: 1
   awaits: none
@@ -324,8 +323,7 @@ scenarios:
     referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
     referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["165197003"]}}}
     referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "action", "offset": ["PT1M", "PT90S"]}}}
-    referral.based_on: {"element": "ServiceRequest.basedOn", "trace": "TR-049", "gen": {"same": "TD-A03:complaint.text"}}
-    task.part_of: {"element": "Task.partOf", "gen": {"same": "TD-A03:complaint.text"}}
+    referral.replaces: {"element": "ServiceRequest.replaces", "trace": "TR-049", "gen": {"same": "TD-A03:complaint.text"}}
     encounter.status: {"element": "Encounter.status", "trace": "TR-042", "gen": {"const": {"system": "http://hl7.org/fhir/encounter-status", "code": "finished"}}}
     encounter.class: {"element": "Encounter.class", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "AMB", "display": "ambulatory"}}}
     encounter.start: {"element": "Encounter.period", "gen": {"datetime": {"anchor": "action", "offset": ["PT0S", "PT30S"]}}}
@@ -358,12 +356,8 @@ scenarios:
     task.authored: {"element": "Task.authoredOn", "trace": "TR-041", "gen": {"datetime": {"anchor": "action", "offset": ["PT1M", "PT90S"]}}}
     task.status_received: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "received"}}}
     task.received_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "action", "offset": ["PT2M", "PT3M"]}}}
-    task.status_accepted: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "accepted"}}}
-    task.accepted_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "action", "offset": ["PT3M", "PT4M"]}}}
-    task.status_completed: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "completed"}}}
-    task.completed_at: {"element": "Task.executionPeriod", "gen": {"datetime": {"anchor": "action", "offset": ["PT4M", "PT5M"]}}}
-    task.output_type: {"element": "Task.output.type", "gen": {"const": {"system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow", "code": "consultation-summary", "display": "Consultation summary"}}}
-    task.output_text: {"element": "Task.output.value[x]", "gen": {"const": "Wound care done. Peripheral arterial disease is suspected. The patient goes on for an ankle-brachial index."}}
+    task.status_rejected: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "rejected"}}}
+    task.rejected_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "action", "offset": ["PT3M", "PT4M"]}}}
     task.business_status: {"element": "Task.businessStatus", "trace": "TR-047", "gen": {"const": {"system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow", "code": "referred-onward", "display": "Referred onward"}}}
     signature.recorded: {"element": "Provenance.recorded", "trace": "TR-037", "gen": {"datetime": {"anchor": "action", "offset": ["PT90S", "PT2M"]}}}
   invariants:
@@ -371,11 +365,10 @@ scenarios:
   - {"before": ["encounter.end", "referral.authored"]}
   - {"before": ["referral.authored", "signature.recorded"]}
   - {"before": ["referral.authored", "task.received_at"]}
-  - {"before": ["task.received_at", "task.accepted_at"]}
-  - {"before": ["task.accepted_at", "task.completed_at"]}
+  - {"before": ["task.received_at", "task.rejected_at"]}
 - id: TD-A05
   status: active
-  purpose: Arc 1, hop 3. ACHIEVE seeds the referral of the provincial hospital to the apex hospital (arterial duplex). The registrant is not a party. The referral links to hop 2.
+  purpose: Arc 1, hop 3. ACHIEVE seeds the onward referral of the provincial hospital to the apex hospital (arterial duplex). The registrant is not a party. It replaces hop 2. The apex hospital receives it and accepts it.
   exercises: ["TS4-03"]
   repeat: 1
   awaits: none
@@ -404,8 +397,7 @@ scenarios:
     referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
     referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["165197003"]}}}
     referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "action", "offset": ["PT1M", "PT90S"]}}}
-    referral.based_on: {"element": "ServiceRequest.basedOn", "trace": "TR-049", "gen": {"same": "TD-A04:referral.identifier"}}
-    task.part_of: {"element": "Task.partOf", "gen": {"same": "TD-A04:task.identifier"}}
+    referral.replaces: {"element": "ServiceRequest.replaces", "trace": "TR-049", "gen": {"same": "TD-A04:referral.identifier"}}
     encounter.status: {"element": "Encounter.status", "trace": "TR-042", "gen": {"const": {"system": "http://hl7.org/fhir/encounter-status", "code": "finished"}}}
     encounter.class: {"element": "Encounter.class", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "AMB", "display": "ambulatory"}}}
     encounter.start: {"element": "Encounter.period", "gen": {"datetime": {"anchor": "action", "offset": ["PT0S", "PT30S"]}}}
@@ -440,11 +432,6 @@ scenarios:
     task.received_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "action", "offset": ["PT2M", "PT3M"]}}}
     task.status_accepted: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "accepted"}}}
     task.accepted_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "action", "offset": ["PT3M", "PT4M"]}}}
-    task.status_completed: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "completed"}}}
-    task.completed_at: {"element": "Task.executionPeriod", "gen": {"datetime": {"anchor": "action", "offset": ["PT4M", "PT5M"]}}}
-    task.output_type: {"element": "Task.output.type", "gen": {"const": {"system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow", "code": "consultation-summary", "display": "Consultation summary"}}}
-    task.output_text: {"element": "Task.output.value[x]", "gen": {"const": "The ankle-brachial index confirms reduced blood flow in the left leg. The patient goes on for an arterial duplex study."}}
-    task.business_status: {"element": "Task.businessStatus", "trace": "TR-047", "gen": {"const": {"system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow", "code": "referred-onward", "display": "Referred onward"}}}
     signature.recorded: {"element": "Provenance.recorded", "trace": "TR-037", "gen": {"datetime": {"anchor": "action", "offset": ["PT90S", "PT2M"]}}}
   invariants:
   - {"before": ["encounter.start", "encounter.end"]}
@@ -452,18 +439,17 @@ scenarios:
   - {"before": ["referral.authored", "signature.recorded"]}
   - {"before": ["referral.authored", "task.received_at"]}
   - {"before": ["task.received_at", "task.accepted_at"]}
-  - {"before": ["task.accepted_at", "task.completed_at"]}
 - id: TD-A06
   status: active
-  purpose: Arc 1, hop 4. The back-referral of the apex hospital arrives at the registrant, the first facility of the arc. It states the final diagnosis, the treatment given and the follow-up instructions. It links to hop 3, the referral that it answers.
+  purpose: Arc 1, hop 4. The back-referral of the apex hospital arrives at the registrant, the first facility of the arc. It is based on hop 3, the referral that it answers. It states the final diagnosis, the treatment given and the follow-up instructions. The apex hospital sets the Task of hop 3 to completed, with output to the back-referral.
   exercises: ["TS4-01", "TS4-02", "TS4-03", "TS2-02", "TS2-04"]
   repeat: 1
   awaits: receive
   after: TD-A05
   fields:
-    profile.service_request: {"element": "ServiceRequest.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-service-request"}}
+    profile.service_request: {"element": "ServiceRequest.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-back-referral-service-request"}}
     profile.task: {"element": "Task.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task"}}
-    profile.encounter: {"element": "Encounter.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-encounter"}}
+    profile.encounter: {"element": "Encounter.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-back-referral-encounter"}}
     profile.observation: {"element": "Observation.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-observation"}}
     profile.condition: {"element": "Condition.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-condition"}}
     profile.procedure: {"element": "Procedure.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-procedure"}}
@@ -483,8 +469,8 @@ scenarios:
     referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
     referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["3457005"]}}}
     referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "action", "offset": ["PT1M", "PT90S"]}}}
-    referral.based_on: {"element": "ServiceRequest.basedOn", "trace": "TR-049", "gen": {"same": "TD-A05:referral.identifier"}}
-    task.part_of: {"element": "Task.partOf", "gen": {"same": "TD-A05:task.identifier"}}
+    referral.based_on: {"element": "ServiceRequest.basedOn", "trace": "TR-051", "gen": {"same": "TD-A05:referral.identifier"}}
+    encounter.based_on: {"element": "Encounter.basedOn", "trace": "TR-056", "gen": {"same": "TD-A05:referral.identifier"}}
     encounter.status: {"element": "Encounter.status", "trace": "TR-042", "gen": {"const": {"system": "http://hl7.org/fhir/encounter-status", "code": "finished"}}}
     encounter.class: {"element": "Encounter.class", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "AMB", "display": "ambulatory"}}}
     encounter.start: {"element": "Encounter.period", "gen": {"datetime": {"anchor": "action", "offset": ["PT0S", "PT30S"]}}}
@@ -510,22 +496,30 @@ scenarios:
     impression.code: {"element": "Condition.code", "trace": "TR-031", "gen": {"const": {"system": "http://hl7.org/fhir/sid/icd-10", "code": "I70.2", "display": "Atherosclerosis of arteries of the extremities"}}}
     impression.category: {"element": "Condition.category", "trace": "TR-031", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}}}
     treatment.procedure: {"element": "Procedure.code", "gen": {"const": {"system": "http://snomed.info/sct", "code": "225358003", "display": "Wound care"}}}
-    treatment.note: {"element": "Procedure.note", "gen": {"const": "The wound was cleaned and dressed. A plan for blood-flow care was started and explained to the patient."}}
+    treatment.note: {"element": "Procedure.note", "trace": "TR-054", "gen": {"const": "The wound was cleaned and dressed. A plan for blood-flow care was started and explained to the patient."}}
     treatment.performed: {"element": "Procedure.performed[x]", "gen": {"datetime": {"anchor": "action", "offset": ["PT30S", "PT1M"]}}}
     task.identifier: {"element": "Task.identifier", "gen": {"identifier": {"kind": "referral"}}}
     task.status_requested: {"element": "Task.status", "trace": "TR-038", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "requested"}}}
     task.authored: {"element": "Task.authoredOn", "trace": "TR-041", "gen": {"datetime": {"anchor": "action", "offset": ["PT1M", "PT90S"]}}}
+    task.code: {"element": "Task.code", "gen": {"const": {"system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow", "code": "back-referral", "display": "Back referral"}}}
+    backref.final_diagnosis: {"element": "Condition.code", "trace": "TR-053", "gen": {"const": {"system": "http://hl7.org/fhir/sid/icd-10", "code": "E11.5", "display": "Type 2 diabetes mellitus with peripheral circulatory complications"}}}
+    backref.final_status: {"element": "Condition.verificationStatus", "trace": "TR-053", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed", "display": "Confirmed"}}}
+    backref.follow_up: {"element": "ServiceRequest.patientInstruction", "trace": "TR-055", "gen": {"const": "Recommendations: continue the blood-flow care plan and the diabetes medicines; check the blood sugar at each visit.\nHome instructions: dress the wound twice a week, check both feet each day, and keep weight off the affected foot.\nFollow-up visit date: one week after discharge.\nFollow-up facility: the primary care facility that sent the first referral. Send the patient back to the apex hospital if the wound gets worse."}}
+    forward.task: {"element": "Task.identifier", "gen": {"same": "TD-A05:task.identifier"}}
+    forward.status_completed: {"element": "Task.status", "trace": "TR-058", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "completed"}}}
+    forward.completed_at: {"element": "Task.executionPeriod", "gen": {"datetime": {"anchor": "action", "offset": ["PT4M", "PT5M"]}}}
+    forward.output_type: {"element": "Task.output.type", "gen": {"const": {"system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow", "code": "back-referral", "display": "Back referral"}}}
+    forward.output: {"element": "Task.output.value[x]", "trace": "TR-058", "gen": {"same": "referral.identifier"}}
     signature.recorded: {"element": "Provenance.recorded", "trace": "TR-037", "gen": {"datetime": {"anchor": "action", "offset": ["PT90S", "PT2M"]}}}
-    backref.final_diagnosis: {"element": "Condition.code", "trace": "TR-031", "gen": {"const": {"system": "http://hl7.org/fhir/sid/icd-10", "code": "E11.5", "display": "Type 2 diabetes mellitus with peripheral circulatory complications"}}}
-    backref.follow_up: {"element": "ServiceRequest.note", "gen": {"const": "Dress the wound twice a week. Check both feet at each visit. Keep weight off the left foot. Return to the primary care facility in one week. Send the patient back to the apex hospital if the wound gets worse."}}
   invariants:
   - {"before": ["encounter.start", "encounter.end"]}
   - {"before": ["encounter.end", "referral.authored"]}
   - {"before": ["referral.authored", "signature.recorded"]}
+  - {"before": ["referral.authored", "forward.completed_at"]}
 - id: TD-A07
   status: active
-  purpose: Arc 1, follow-up visit. The registrant sees the patient again, and the visit completes the Task of the back-referral (TD-A06). The registrant changes the Task from received to accepted to completed.
-  exercises: ["TS2-11.1", "TS2-11.2", "TS2-11.4", "TS2-13"]
+  purpose: Arc 1, follow-up visit. The registrant changes the Task of the back-referral (TD-A06) to received (BREF-34) and sees the patient again. The visit is based on the back-referral.
+  exercises: ["TS4-01", "TS2-11.1", "TS2-13"]
   repeat: 1
   awaits: update
   after: TD-A06
@@ -576,17 +570,9 @@ scenarios:
     task.identifier: {"element": "Task.identifier", "gen": {"same": "TD-A06:task.identifier"}}
     task.status_received: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "received"}}}
     task.received_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "action", "offset": ["PT2M", "PT3M"]}}}
-    task.status_accepted: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "accepted"}}}
-    task.accepted_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "action", "offset": ["PT3M", "PT4M"]}}}
-    task.status_completed: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "completed"}}}
-    task.completed_at: {"element": "Task.executionPeriod", "gen": {"datetime": {"anchor": "action", "offset": ["PT4M", "PT5M"]}}}
-    task.output_type: {"element": "Task.output.type", "gen": {"const": {"system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow", "code": "consultation-summary", "display": "Consultation summary"}}}
-    task.output_text: {"element": "Task.output.value[x]", "gen": {"const": "The follow-up visit is done. The wound is smaller. Primary care continues the foot care plan."}}
   invariants:
   - {"before": ["encounter.start", "encounter.end"]}
   - {"before": ["encounter.end", "signature.recorded"]}
-  - {"before": ["task.received_at", "task.accepted_at"]}
-  - {"before": ["task.accepted_at", "task.completed_at"]}
 - id: TD-A08
   status: active
   purpose: Declined, the referral. A counterpart facility sends a referral to the registrant. The registrant rejects it in TD-A21. Section B row TD-B07 follows this scenario.
@@ -954,8 +940,8 @@ scenarios:
   - {"before": ["referral.authored", "signature.recorded"]}
 - id: TD-A14
   status: active
-  purpose: Arc 2, hop 1 response. The registrant receives the referral of TD-A13 and accepts it. It changes the Task from received to accepted.
-  exercises: ["TS2-11.1", "TS2-11.2", "TS2-13"]
+  purpose: Arc 2, hop 1 response. The registrant receives the referral of TD-A13 and forwards it to the provincial hospital. It changes the Task from received to rejected, with businessStatus referred-onward (REF-18).
+  exercises: ["TS2-11.1", "TS1-T.04", "TS2-13"]
   repeat: 1
   awaits: update
   fields:
@@ -963,13 +949,14 @@ scenarios:
     task.identifier: {"element": "Task.identifier", "gen": {"same": "TD-A13:task.identifier"}}
     task.status_received: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "received"}}}
     task.received_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "action", "offset": ["PT0S", "PT1M"]}}}
-    task.status_accepted: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "accepted"}}}
-    task.accepted_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "action", "offset": ["PT1M", "PT2M"]}}}
+    task.status_rejected: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "rejected"}}}
+    task.rejected_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "action", "offset": ["PT1M", "PT2M"]}}}
+    task.business_status: {"element": "Task.businessStatus", "trace": "TR-047", "gen": {"const": {"system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow", "code": "referred-onward", "display": "Referred onward"}}}
   invariants:
-  - {"before": ["task.received_at", "task.accepted_at"]}
+  - {"before": ["task.received_at", "task.rejected_at"]}
 - id: TD-A15
   status: active
-  purpose: Arc 2, hop 2. After it accepts hop 1, the registrant sends the patient onward to the provincial hospital (ankle-brachial index). The referral links to hop 1.
+  purpose: Arc 2, hop 2. After it forwards hop 1, the registrant sends the onward referral to the provincial hospital (ankle-brachial index). It replaces hop 1. The provincial hospital receives it and accepts it.
   exercises: ["TS1-T.04", "TS4-03", "TS1-02", "TS1-06", "TS1-12"]
   repeat: 1
   awaits: send
@@ -995,8 +982,7 @@ scenarios:
     referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
     referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["165197003"]}}}
     referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "action", "offset": ["PT1M", "PT90S"]}}}
-    referral.based_on: {"element": "ServiceRequest.basedOn", "trace": "TR-049", "gen": {"same": "TD-A13:referral.identifier"}}
-    task.part_of: {"element": "Task.partOf", "gen": {"same": "TD-A13:task.identifier"}}
+    referral.replaces: {"element": "ServiceRequest.replaces", "trace": "TR-049", "gen": {"same": "TD-A13:referral.identifier"}}
     encounter.status: {"element": "Encounter.status", "trace": "TR-042", "gen": {"const": {"system": "http://hl7.org/fhir/encounter-status", "code": "finished"}}}
     encounter.class: {"element": "Encounter.class", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "AMB", "display": "ambulatory"}}}
     encounter.start: {"element": "Encounter.period", "gen": {"datetime": {"anchor": "action", "offset": ["PT0S", "PT30S"]}}}
@@ -1030,10 +1016,6 @@ scenarios:
     task.received_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "action", "offset": ["PT2M", "PT3M"]}}}
     task.status_accepted: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "accepted"}}}
     task.accepted_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "action", "offset": ["PT3M", "PT4M"]}}}
-    task.status_completed: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "completed"}}}
-    task.completed_at: {"element": "Task.executionPeriod", "gen": {"datetime": {"anchor": "action", "offset": ["PT4M", "PT5M"]}}}
-    task.output_type: {"element": "Task.output.type", "gen": {"const": {"system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow", "code": "consultation-summary", "display": "Consultation summary"}}}
-    task.output_text: {"element": "Task.output.value[x]", "gen": {"const": "The provincial hospital measured the ankle-brachial index. The result is low in the left leg."}}
     signature.recorded: {"element": "Provenance.recorded", "trace": "TR-037", "gen": {"datetime": {"anchor": "action", "offset": ["PT90S", "PT2M"]}}}
   invariants:
   - {"before": ["encounter.start", "encounter.end"]}
@@ -1041,10 +1023,9 @@ scenarios:
   - {"before": ["referral.authored", "signature.recorded"]}
   - {"before": ["referral.authored", "task.received_at"]}
   - {"before": ["task.received_at", "task.accepted_at"]}
-  - {"before": ["task.accepted_at", "task.completed_at"]}
 - id: TD-A16
   status: active
-  purpose: Arc 3 (the registrant is the apex hospital), hop 1. ACHIEVE seeds the referral of a primary care facility to the district hospital as history, some days in the past. This facility is the first facility of the arc.
+  purpose: Arc 3 (the registrant is the apex hospital), hop 1. ACHIEVE seeds the referral of a primary care facility to the district hospital as history, some days in the past. The district hospital forwarded it. The primary care facility is the first facility of the arc.
   exercises: ["TS4-03"]
   repeat: 1
   awaits: none
@@ -1112,12 +1093,8 @@ scenarios:
     task.authored: {"element": "Task.authoredOn", "trace": "TR-041", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P5D", "-P4D"]}}}
     task.status_received: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "received"}}}
     task.received_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P4D", "-P3D"]}}}
-    task.status_accepted: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "accepted"}}}
-    task.accepted_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P3D", "-P2D"]}}}
-    task.status_completed: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "completed"}}}
-    task.completed_at: {"element": "Task.executionPeriod", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P2D", "-P1D"]}}}
-    task.output_type: {"element": "Task.output.type", "gen": {"const": {"system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow", "code": "consultation-summary", "display": "Consultation summary"}}}
-    task.output_text: {"element": "Task.output.value[x]", "gen": {"const": "The district hospital assessed the foot. The pulses are weak. The patient goes on to the provincial hospital."}}
+    task.status_rejected: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "rejected"}}}
+    task.rejected_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P3D", "-P2D"]}}}
     task.business_status: {"element": "Task.businessStatus", "trace": "TR-047", "gen": {"const": {"system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow", "code": "referred-onward", "display": "Referred onward"}}}
     signature.recorded: {"element": "Provenance.recorded", "trace": "TR-037", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P5D", "-P4D"]}}}
   invariants:
@@ -1125,11 +1102,10 @@ scenarios:
   - {"before": ["encounter.end", "referral.authored"]}
   - {"before": ["referral.authored", "signature.recorded"]}
   - {"before": ["referral.authored", "task.received_at"]}
-  - {"before": ["task.received_at", "task.accepted_at"]}
-  - {"before": ["task.accepted_at", "task.completed_at"]}
+  - {"before": ["task.received_at", "task.rejected_at"]}
 - id: TD-A17
   status: active
-  purpose: Arc 3, hop 2. ACHIEVE seeds the referral of the district hospital to the provincial hospital as history, about one day in the past, after the seed of TD-A16. It links to hop 1.
+  purpose: Arc 3, hop 2. ACHIEVE seeds the onward referral of the district hospital to the provincial hospital as history, about one day in the past, after the seed of TD-A16. It replaces hop 1. The provincial hospital forwarded it.
   exercises: ["TS4-03"]
   repeat: 1
   awaits: none
@@ -1158,8 +1134,7 @@ scenarios:
     referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
     referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["165197003"]}}}
     referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT22H", "-PT21H"]}}}
-    referral.based_on: {"element": "ServiceRequest.basedOn", "trace": "TR-049", "gen": {"same": "TD-A16:referral.identifier"}}
-    task.part_of: {"element": "Task.partOf", "gen": {"same": "TD-A16:task.identifier"}}
+    referral.replaces: {"element": "ServiceRequest.replaces", "trace": "TR-049", "gen": {"same": "TD-A16:referral.identifier"}}
     encounter.status: {"element": "Encounter.status", "trace": "TR-042", "gen": {"const": {"system": "http://hl7.org/fhir/encounter-status", "code": "finished"}}}
     encounter.class: {"element": "Encounter.class", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "AMB", "display": "ambulatory"}}}
     encounter.start: {"element": "Encounter.period", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT23H", "-PT22H"]}}}
@@ -1192,12 +1167,8 @@ scenarios:
     task.authored: {"element": "Task.authoredOn", "trace": "TR-041", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT22H", "-PT21H"]}}}
     task.status_received: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "received"}}}
     task.received_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT21H", "-PT20H"]}}}
-    task.status_accepted: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "accepted"}}}
-    task.accepted_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT20H", "-PT19H"]}}}
-    task.status_completed: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "completed"}}}
-    task.completed_at: {"element": "Task.executionPeriod", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT19H", "-PT18H"]}}}
-    task.output_type: {"element": "Task.output.type", "gen": {"const": {"system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow", "code": "consultation-summary", "display": "Consultation summary"}}}
-    task.output_text: {"element": "Task.output.value[x]", "gen": {"const": "The ankle-brachial index is low in the right leg. The patient goes on to the apex hospital."}}
+    task.status_rejected: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "rejected"}}}
+    task.rejected_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT20H", "-PT19H"]}}}
     task.business_status: {"element": "Task.businessStatus", "trace": "TR-047", "gen": {"const": {"system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow", "code": "referred-onward", "display": "Referred onward"}}}
     signature.recorded: {"element": "Provenance.recorded", "trace": "TR-037", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT22H", "-PT21H"]}}}
   invariants:
@@ -1205,11 +1176,10 @@ scenarios:
   - {"before": ["encounter.end", "referral.authored"]}
   - {"before": ["referral.authored", "signature.recorded"]}
   - {"before": ["referral.authored", "task.received_at"]}
-  - {"before": ["task.received_at", "task.accepted_at"]}
-  - {"before": ["task.accepted_at", "task.completed_at"]}
+  - {"before": ["task.received_at", "task.rejected_at"]}
 - id: TD-A18
   status: active
-  purpose: Arc 3, hop 3. The referral of the provincial hospital arrives at the registrant, the apex hospital (arterial duplex). It links to hop 2.
+  purpose: Arc 3, hop 3. The onward referral of the provincial hospital arrives at the registrant, the apex hospital (arterial duplex). It replaces hop 2.
   exercises: ["TS2-02", "TS2-05", "TS2-07", "TS4-03"]
   repeat: 1
   awaits: receive
@@ -1237,8 +1207,7 @@ scenarios:
     referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
     referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["165197003"]}}}
     referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT4H", "-PT3H"]}}}
-    referral.based_on: {"element": "ServiceRequest.basedOn", "trace": "TR-049", "gen": {"same": "TD-A17:referral.identifier"}}
-    task.part_of: {"element": "Task.partOf", "gen": {"same": "TD-A17:task.identifier"}}
+    referral.replaces: {"element": "ServiceRequest.replaces", "trace": "TR-049", "gen": {"same": "TD-A17:referral.identifier"}}
     encounter.status: {"element": "Encounter.status", "trace": "TR-042", "gen": {"const": {"system": "http://hl7.org/fhir/encounter-status", "code": "finished"}}}
     encounter.class: {"element": "Encounter.class", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "AMB", "display": "ambulatory"}}}
     encounter.start: {"element": "Encounter.period", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT6H", "-PT5H"]}}}
@@ -1276,8 +1245,8 @@ scenarios:
   - {"before": ["referral.authored", "signature.recorded"]}
 - id: TD-A19
   status: active
-  purpose: Arc 3, hop 3 response. The registrant does the arterial duplex study and completes the Task of TD-A18. It changes the Task from received to accepted to completed, with the output.
-  exercises: ["TS2-11.1", "TS2-11.2", "TS2-11.4", "TS2-13"]
+  purpose: Arc 3, hop 3 response. The registrant receives the referral of TD-A18 and accepts it. It changes the Task from received to accepted. It completes the Task in TD-A20, with the back-referral.
+  exercises: ["TS2-11.1", "TS2-11.2", "TS2-13"]
   repeat: 1
   awaits: update
   after: TD-A18
@@ -1288,24 +1257,19 @@ scenarios:
     task.received_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "action", "offset": ["PT0S", "PT1M"]}}}
     task.status_accepted: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "accepted"}}}
     task.accepted_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "action", "offset": ["PT1M", "PT2M"]}}}
-    task.status_completed: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "completed"}}}
-    task.completed_at: {"element": "Task.executionPeriod", "gen": {"datetime": {"anchor": "action", "offset": ["PT2M", "PT5M"]}}}
-    task.output_type: {"element": "Task.output.type", "gen": {"const": {"system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow", "code": "consultation-summary", "display": "Consultation summary"}}}
-    task.output_text: {"element": "Task.output.value[x]", "gen": {"const": "The arterial duplex study shows narrowing of the arteries of the right leg. The study report is in the back-referral."}}
   invariants:
   - {"before": ["task.received_at", "task.accepted_at"]}
-  - {"before": ["task.accepted_at", "task.completed_at"]}
 - id: TD-A20
   status: active
-  purpose: Arc 3, hop 4. After it completes hop 3, the registrant sends the back-referral to the first facility of the arc (the primary care facility of TD-A16). It states the final diagnosis, the treatment given and the follow-up instructions. It links to hop 3, the referral that it answers.
-  exercises: ["TS4-01", "TS4-02", "TS4-03", "TS1-06"]
+  purpose: Arc 3, hop 4. After the arterial duplex study, the registrant sends the back-referral to the first facility of the arc (the primary care facility of TD-A16). It is based on hop 3, the referral that it answers. It states the final diagnosis, the treatment given and the follow-up instructions. The registrant sets the Task of TD-A18 to completed, with output to the back-referral. The primary care facility, a counterpart, changes the Task of the back-referral to received.
+  exercises: ["TS4-01", "TS4-02", "TS4-03", "TS1-06", "TS2-11.4"]
   repeat: 1
   awaits: send
   after: TD-A19
   fields:
-    profile.service_request: {"element": "ServiceRequest.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-service-request"}}
+    profile.service_request: {"element": "ServiceRequest.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-back-referral-service-request"}}
     profile.task: {"element": "Task.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task"}}
-    profile.encounter: {"element": "Encounter.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-encounter"}}
+    profile.encounter: {"element": "Encounter.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-back-referral-encounter"}}
     profile.observation: {"element": "Observation.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-observation"}}
     profile.condition: {"element": "Condition.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-condition"}}
     profile.procedure: {"element": "Procedure.meta", "gen": {"const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-procedure"}}
@@ -1319,13 +1283,13 @@ scenarios:
     practitioner.family: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "family"}}}
     practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
     referral.requester: {"element": "ServiceRequest.requester", "trace": "TR-012", "gen": {"registry": {"name": "nhwr"}}}
-    referral.performer: {"element": "ServiceRequest.performer", "trace": "TR-028", "gen": {"same": "TD-A16:facility.referring"}}
+    referral.performer: {"element": "ServiceRequest.performer", "trace": "TR-052", "gen": {"same": "TD-A16:facility.referring"}}
     referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
     referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
     referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["3457005"]}}}
     referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "action", "offset": ["PT1M", "PT90S"]}}}
-    referral.based_on: {"element": "ServiceRequest.basedOn", "trace": "TR-049", "gen": {"same": "TD-A18:referral.identifier"}}
-    task.part_of: {"element": "Task.partOf", "gen": {"same": "TD-A18:task.identifier"}}
+    referral.based_on: {"element": "ServiceRequest.basedOn", "trace": "TR-051", "gen": {"same": "TD-A18:referral.identifier"}}
+    encounter.based_on: {"element": "Encounter.basedOn", "trace": "TR-056", "gen": {"same": "TD-A18:referral.identifier"}}
     encounter.status: {"element": "Encounter.status", "trace": "TR-042", "gen": {"const": {"system": "http://hl7.org/fhir/encounter-status", "code": "finished"}}}
     encounter.class: {"element": "Encounter.class", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "AMB", "display": "ambulatory"}}}
     encounter.start: {"element": "Encounter.period", "gen": {"datetime": {"anchor": "action", "offset": ["PT0S", "PT30S"]}}}
@@ -1351,28 +1315,28 @@ scenarios:
     impression.code: {"element": "Condition.code", "trace": "TR-031", "gen": {"const": {"system": "http://hl7.org/fhir/sid/icd-10", "code": "I73.9", "display": "Peripheral vascular disease, unspecified"}}}
     impression.category: {"element": "Condition.category", "trace": "TR-031", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/condition-category", "code": "encounter-diagnosis"}}}
     treatment.procedure: {"element": "Procedure.code", "gen": {"const": {"system": "http://snomed.info/sct", "code": "225358003", "display": "Wound care"}}}
-    treatment.note: {"element": "Procedure.note", "gen": {"const": "The wound was cleaned and dressed. A plan for blood-flow care was started and explained to the patient."}}
+    treatment.note: {"element": "Procedure.note", "trace": "TR-054", "gen": {"const": "The wound was cleaned and dressed. A plan for blood-flow care was started and explained to the patient."}}
     treatment.performed: {"element": "Procedure.performed[x]", "gen": {"datetime": {"anchor": "action", "offset": ["PT30S", "PT1M"]}}}
     task.status_requested: {"element": "Task.status", "trace": "TR-038", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "requested"}}}
     task.authored: {"element": "Task.authoredOn", "trace": "TR-041", "gen": {"datetime": {"anchor": "action", "offset": ["PT1M", "PT90S"]}}}
+    task.code: {"element": "Task.code", "gen": {"const": {"system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow", "code": "back-referral", "display": "Back referral"}}}
     task.status_received: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "received"}}}
     task.received_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "action", "offset": ["PT2M", "PT3M"]}}}
-    task.status_accepted: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "accepted"}}}
-    task.accepted_at: {"element": "Task.lastModified", "trace": "TR-048", "gen": {"datetime": {"anchor": "action", "offset": ["PT3M", "PT4M"]}}}
-    task.status_completed: {"element": "Task.status", "trace": "TR-047", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "completed"}}}
-    task.completed_at: {"element": "Task.executionPeriod", "gen": {"datetime": {"anchor": "action", "offset": ["PT4M", "PT5M"]}}}
-    task.output_type: {"element": "Task.output.type", "gen": {"const": {"system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow", "code": "consultation-summary", "display": "Consultation summary"}}}
-    task.output_text: {"element": "Task.output.value[x]", "gen": {"const": "The back-referral to the primary care facility is done. Primary care continues the care."}}
+    backref.final_diagnosis: {"element": "Condition.code", "trace": "TR-053", "gen": {"const": {"system": "http://hl7.org/fhir/sid/icd-10", "code": "E11.5", "display": "Type 2 diabetes mellitus with peripheral circulatory complications"}}}
+    backref.final_status: {"element": "Condition.verificationStatus", "trace": "TR-053", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed", "display": "Confirmed"}}}
+    backref.follow_up: {"element": "ServiceRequest.patientInstruction", "trace": "TR-055", "gen": {"const": "Recommendations: continue the blood-flow care plan and the diabetes medicines; check the blood sugar at each visit.\nHome instructions: dress the wound twice a week, check both feet each day, and keep weight off the affected foot.\nFollow-up visit date: one week after discharge.\nFollow-up facility: the primary care facility that sent the first referral. Send the patient back to the apex hospital if the wound gets worse."}}
+    forward.task: {"element": "Task.identifier", "gen": {"same": "TD-A18:task.identifier"}}
+    forward.status_completed: {"element": "Task.status", "trace": "TR-058", "gen": {"const": {"system": "http://hl7.org/fhir/task-status", "code": "completed"}}}
+    forward.completed_at: {"element": "Task.executionPeriod", "gen": {"datetime": {"anchor": "action", "offset": ["PT4M", "PT5M"]}}}
+    forward.output_type: {"element": "Task.output.type", "gen": {"const": {"system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow", "code": "back-referral", "display": "Back referral"}}}
+    forward.output: {"element": "Task.output.value[x]", "trace": "TR-058", "gen": {"same": "complaint.text"}}
     signature.recorded: {"element": "Provenance.recorded", "trace": "TR-037", "gen": {"datetime": {"anchor": "action", "offset": ["PT90S", "PT2M"]}}}
-    backref.final_diagnosis: {"element": "Condition.code", "trace": "TR-031", "gen": {"const": {"system": "http://hl7.org/fhir/sid/icd-10", "code": "E11.5", "display": "Type 2 diabetes mellitus with peripheral circulatory complications"}}}
-    backref.follow_up: {"element": "ServiceRequest.note", "gen": {"const": "Dress the wound twice a week. Check both feet at each visit. Keep weight off the left foot. Return to the primary care facility in one week. Send the patient back to the apex hospital if the wound gets worse."}}
   invariants:
   - {"before": ["encounter.start", "encounter.end"]}
   - {"before": ["encounter.end", "referral.authored"]}
   - {"before": ["referral.authored", "signature.recorded"]}
   - {"before": ["referral.authored", "task.received_at"]}
-  - {"before": ["task.received_at", "task.accepted_at"]}
-  - {"before": ["task.accepted_at", "task.completed_at"]}
+  - {"before": ["referral.authored", "forward.completed_at"]}
 - id: TD-A21
   status: active
   purpose: Declined, the response. The registrant receives the referral of TD-A08 and rejects it with a reason (capacity is full).

@@ -481,7 +481,7 @@ entries:
   expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
   status_notes: |
     IG discrepancy — TDG to confirm
-    Rev 6 used EReferralPriority (routine | urgent | stat), which exists only in the workflow-branch build. The 9 Sep 2026 v0.1.0 main build does not profile priority: only the base FHIR required binding applies (RequestPriority: routine | urgent | asap | stat) and it is not Must Support. TDG to confirm the value set and whether priority stays critical.
+    Rev 6 used EReferralPriority (routine | urgent | stat), which exists only in the workflow-branch build. PHeReF 0.2.0, like the 0.1.0 build, does not profile priority: only the base FHIR required binding applies (RequestPriority: routine | urgent | asap | stat) and it is not Must Support. TDG to confirm the value set and whether priority stays critical.
   ig_trace:
     status: partial
     requirements: []
@@ -502,7 +502,7 @@ entries:
   expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
   status_notes: |
     Confirmed
-    Now a REQUIRED binding in v0.1.0 (Rev 6 noted 'example').
+    A REQUIRED binding since PHeReF 0.1.0, and still in 0.2.0 (Rev 6 noted 'example').
   ig_trace:
     status: mapped
     requirements: [REF-16]
@@ -832,7 +832,8 @@ entries:
   expected: Info only
   status_notes: |
     TDG to confirm
-    IG v0.1.0 comments map Time Called to occurrence[x]; Rev 6 recorded 'no IG element'. Remains info-only until confirmed.
+    The comments of ERefServiceRequest (PHeReF 0.1.0 and 0.2.0) map Time Called to occurrence[x]. The data dictionary and the
+    PHeReF 0.2.0 page Capturing Referral State map it to Task.authoredOn (REF-15). Remains info-only until confirmed.
   ig_trace:
     status: mapped
     requirements: [REF-15]
@@ -937,21 +938,23 @@ entries:
   resource_profile: |
     ServiceRequest
     ereferral-service-request
-  element: ServiceRequest.replaces / basedOn + Task businessStatus 'referred-onward'
+  element: ServiceRequest.replaces + previous Task status 'rejected', businessStatus 'referred-onward'
   card: 0..*
   binding_fixed: null
   source: —
   expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
-  status_notes: TDG to confirm
+  status_notes: |
+    Confirmed for Task.status (PHeReF 0.2.0, Capturing Referral State).
+    businessStatus has no data dictionary row yet (PHeReF issue #189).
   ig_trace:
     status: mapped
     requirements: [REF-18]
     targets:
     - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-service-request
-      elements: [ServiceRequest.replaces, ServiceRequest.basedOn]
+      elements: [ServiceRequest.replaces]
     - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task
-      elements: [Task.businessStatus]
-    note: REF-18 (Referred / forwarded) uses Task.status rejected + businessStatus referred-onward in the IG examples.
+      elements: [Task.status, Task.businessStatus]
+    note: REF-18 (Referred / forwarded) is Task.status rejected + businessStatus referred-onward. ServiceRequest.basedOn is the back-referral link (D-009), so an onward referral uses ServiceRequest.replaces.
 - id: TR-050
   data_requirement: Profile declaration (all resources)
   criteria: TS1 TS1-T.03 · TS1-T.02
@@ -969,3 +972,153 @@ entries:
     requirements: []
     targets: []
     reason: meta.profile applies to every resource; it is not one profile element and has no requirement key.
+- id: TR-051
+  data_requirement: Back-referral link to the forward referral ★
+  criteria: TS4 TS4-01 · TS4-03
+  resource_profile: |
+    ServiceRequest
+    ereferral-back-referral-service-request
+  element: ServiceRequest.basedOn → forward referral ServiceRequest (D-009)
+  card: 1..1 MS
+  binding_fixed: null
+  source: —
+  expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
+  status_notes: Confirmed (PHeReF 0.2.0)
+  ig_trace:
+    status: partial
+    requirements: []
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-back-referral-service-request
+      elements: [ServiceRequest.basedOn]
+    reason: Decision D-009 of PHeReF defines the link. The data dictionary has no row for it.
+- id: TR-052
+  data_requirement: Back-referral destination facility and date
+  criteria: TS4 TS4-01
+  resource_profile: |
+    ServiceRequest
+    ereferral-back-referral-service-request
+  element: ServiceRequest.performer (destination facility), ServiceRequest.authoredOn (date of back-referral)
+  card: 1..* MS / 1..1
+  binding_fixed: null
+  source: —
+  expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
+  status_notes: Confirmed (PHeReF 0.2.0)
+  ig_trace:
+    status: mapped
+    requirements: [BREF-11, BREF-14, BREF-33]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-back-referral-service-request
+      elements: [ServiceRequest.performer, ServiceRequest.authoredOn]
+- id: TR-053
+  data_requirement: Back-referral final diagnosis
+  criteria: TS4 TS4-02.1
+  resource_profile: |
+    ServiceRequest, Condition
+    ereferral-back-referral-service-request, ereferral-condition
+  element: ServiceRequest.reasonReference → Condition (category encounter-diagnosis, verificationStatus confirmed)
+  card: 1..*
+  binding_fixed: null
+  source: —
+  expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
+  status_notes: Confirmed (PHeReF 0.2.0)
+  ig_trace:
+    status: mapped
+    requirements: [BREF-18]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-back-referral-service-request
+      elements: [ServiceRequest.reasonReference]
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-condition
+      elements: [Condition.code, Condition.verificationStatus]
+- id: TR-054
+  data_requirement: Back-referral treatment given (action taken / management)
+  criteria: TS4 TS4-02.2
+  resource_profile: |
+    ServiceRequest, Procedure
+    ereferral-back-referral-service-request, ereferral-procedure
+  element: ServiceRequest.supportingInfo → Procedure.note
+  card: 0..* MS
+  binding_fixed: null
+  source: —
+  expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
+  status_notes: Confirmed (PHeReF 0.2.0)
+  ig_trace:
+    status: mapped
+    requirements: [BREF-19]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-back-referral-service-request
+      elements: [ServiceRequest.supportingInfo]
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-procedure
+      elements: [Procedure.note]
+- id: TR-055
+  data_requirement: Back-referral recommendations and follow-up instructions
+  criteria: TS4 TS4-02.3
+  resource_profile: |
+    ServiceRequest
+    ereferral-back-referral-service-request
+  element: ServiceRequest.patientInstruction (recommendations, home instructions, follow-up date, follow-up facility)
+  card: 1..1 MS
+  binding_fixed: null
+  source: —
+  expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
+  status_notes: Confirmed (PHeReF 0.2.0)
+  ig_trace:
+    status: mapped
+    requirements: [BREF-22, BREF-29, BREF-30, BREF-31]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-back-referral-service-request
+      elements: [ServiceRequest.patientInstruction]
+- id: TR-056
+  data_requirement: Back-referral encounter (admission and discharge)
+  criteria: TS4 TS4-01
+  resource_profile: |
+    Encounter
+    ereferral-back-referral-encounter
+  element: Encounter.basedOn → forward referral, Encounter.period (admission, discharge)
+  card: 1..* MS / 1..1 MS
+  binding_fixed: null
+  source: —
+  expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
+  status_notes: Confirmed (PHeReF 0.2.0)
+  ig_trace:
+    status: mapped
+    requirements: [BREF-01, BREF-02]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-back-referral-encounter
+      elements: [Encounter.basedOn, Encounter.period]
+- id: TR-057
+  data_requirement: Back-referral received at the destination facility
+  criteria: TS4 TS4-01
+  resource_profile: |
+    Task
+    ereferral-task
+  element: Task (focus = back-referral) status 'received', Task.lastModified
+  card: 1..1 MS
+  binding_fixed: null
+  source: —
+  expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
+  status_notes: Confirmed (PHeReF 0.2.0)
+  ig_trace:
+    status: mapped
+    requirements: [BREF-34]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task
+      elements: [Task.focus, Task.status, Task.lastModified]
+- id: TR-058
+  data_requirement: Forward referral closed by the back-referral
+  criteria: TS2 TS2-11.4 · TS4 TS4-01
+  resource_profile: |
+    Task
+    ereferral-task
+  element: Forward Task status 'completed', Task.output → back-referral ServiceRequest
+  card: 0..*
+  binding_fixed: null
+  source: —
+  expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
+  status_notes: Task.output has no data dictionary row yet (PHeReF issue #189)
+  ig_trace:
+    status: partial
+    requirements: []
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task
+      elements: [Task.status, Task.output]
+    reason: The page Capturing Referral State of PHeReF 0.2.0 defines it. The data dictionary has no row for Task.output.

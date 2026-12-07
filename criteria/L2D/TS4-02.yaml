@@ -10,11 +10,14 @@ automation:
 validation_role: Validator + server-side check + Observer
 evidence: Screenshot
 developer_guide: |
-  Include final diagnosis/outcome, treatment given and follow-up instructions in the back-referral of TS4-01.
+  Include final diagnosis/outcome, treatment given and follow-up instructions in the back-referral of TS4-01, as PHeReF 0.2.0 specifies:
+  (1) final diagnosis: ServiceRequest.reasonReference to an ERefCondition with category encounter-diagnosis and verificationStatus confirmed (BREF-18);
+  (2) treatment given: the action taken or management, an ERefProcedure in ServiceRequest.supportingInfo with Procedure.note (BREF-19);
+  (3) follow-up instructions: ServiceRequest.patientInstruction, with the recommendations, the home instructions, the follow-up visit date and the follow-up facility, each on its own labelled line (BREF-22, BREF-29 to BREF-31).
 
   Purpose: The home facility has what it needs to continue care.
 validator_guide: |
-  Count the 3 elements that are present and correct. Check the back-referral TD-A20 on the SHR (the registrant sends it) and the back-referral TD-A06 at the EMR of the registrant (the registrant gets it). The elements are the final diagnosis, the treatment given (treatment.procedure and treatment.note) and the follow-up instructions (backref.follow_up).
+  Count the 3 elements that are present and correct. Check the back-referral TD-A20 on the SHR (the registrant sends it) and the back-referral TD-A06 at the EMR of the registrant (the registrant gets it). The elements are the final diagnosis (ServiceRequest.reasonReference), the treatment given (Procedure.note of the action taken) and the follow-up instructions (ServiceRequest.patientInstruction).
   Mark each sub-item (↳) below. The tool counts Achieved automatically.
 sub_items:
 - id: TS4-02.1
@@ -30,7 +33,10 @@ history:
 - moved_from: L4-02
   decision: ACHIEVE decision C5 (2 Dec 2026)
 traces:
-  fhir_traceability: []
+  fhir_traceability:
+  - TR-053
+  - TR-054
+  - TR-055
   technical_baseline: []
   sources: []
   ig_requirements: []

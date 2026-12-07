@@ -11,15 +11,15 @@ validation_role: Validator (server-side check)
 evidence: Server-side evidence for both ServiceRequests
 developer_guide: |
   For an onward referral, do these three steps:
-  1. Set the Task outcome to referred-onward.
-  2. Create a new ServiceRequest that references the previous one (ServiceRequest.replaces, in accordance with the IG).
+  1. Set the Task of the previous referral to status rejected, with businessStatus referred-onward (REF-18, PHeReF page Capturing Referral State).
+  2. Create a new ServiceRequest that references the previous one with ServiceRequest.replaces. Do not use ServiceRequest.basedOn: in PHeReF 0.2.0, basedOn links a back-referral to its forward referral.
   3. Update the status of the previous ServiceRequest.
 
   Purpose: This prevents a patient from appearing as referred to two places at the same time.
 validator_guide: |
-  Do one onward referral. Use arc 2 of the vascular chain. The referral TD-A13 arrives at the registrant, the district hospital. The registrant accepts it (TD-A14) and sends hop 2 (TD-A15) to the provincial hospital. TD-A15 links to TD-A13. Use TD-A09 for a referral that the receiving facility redirects. Met if the server-side evidence shows these three items:
-  (1) Task = referred-onward.
-  (2) The new ServiceRequest references the earlier one.
+  Do one onward referral. Use arc 2 of the vascular chain. The referral TD-A13 arrives at the registrant, the district hospital. The registrant receives it and forwards it (TD-A14), and sends hop 2 (TD-A15) to the provincial hospital. TD-A15 links to TD-A13. Use TD-A09 for a referral that the receiving facility redirects. Met if the server-side evidence shows these three items:
+  (1) The Task of the previous referral has status rejected and businessStatus referred-onward.
+  (2) The new ServiceRequest references the earlier one with ServiceRequest.replaces.
   (3) The status of the earlier ServiceRequest changed.
   Server-side evidence is any one of these items:
   (a) The Interoperability Layer transaction log (for example, OpenHIM).
