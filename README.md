@@ -385,6 +385,8 @@ TS2-2.xx and TS2-T.xx ranges (audit §10, item 1).
 
 ### Text and guides
 
+- Remove provenance notes such as "(moved from L4-01)", "(Connectathon Issue #3)" and "(absorbs Rev 6 …)" from criterion titles, sub-items and guides, because ACHIEVE shows that text to its users. The Connectathon issue is kept in the `origin` field of the criterion, and the moves are in the Retired / Moved IDs table
+- The web scorecard links the PHeReF data dictionary keys (REF-n, BREF-n) and the TS4 criterion IDs. Reference › Chapter 5 lists every key with the criteria that use it
 - **L0-01**: Change "use in the LHIE" to "use in the HIE"
 - **L0-02, L1-01, L3-02, L3-10, L3-13**: Change CHD to DOH in the criterion text and purpose
 - **L0-05, L0-06**: Change "Regional SCIV Team" to "Regional Validation Team"
