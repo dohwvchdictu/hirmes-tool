@@ -1,8 +1,6 @@
 $ -m pip install --quiet --disable-pip-version-check -r requirements.txt
 
 $ scripts/check.py
-WARNING  testdata/identifiers.yaml: philsys: placeholder range, the DOH has not issued the test range yet
-WARNING  testdata/identifiers.yaml: philhealth: placeholder range, the DOH has not issued the test range yet
 
 Count Register
 Sheet  Criteria Critical  ★ subs  Subs  Info Scored
@@ -16,10 +14,10 @@ L3           21        4       0    52     1     20
 L4           26        7      12    71     0     26
 TOTAL       105       28      65   280     4    101
 
-0 error(s), 2 warning(s).
+0 error(s), 0 warning(s).
 
-$ scripts/build_web.py --out /tmp/tmp4b0a17op/out
-Wrote web scorecard to /tmp/tmp4b0a17op/out
+$ scripts/build_web.py --out /tmp/tmpoqs9p84r/out
+Wrote web scorecard to /tmp/tmpoqs9p84r/out
 
-$ scripts/change_summary.py --to 3293e6ec8318cc33aa15b27fbf910427cea3183a --out /tmp/tmp4b0a17op/out/CHANGE-SUMMARY.md --label branch main
-Wrote /tmp/tmp4b0a17op/out/CHANGE-SUMMARY.md
+$ scripts/change_summary.py --to a5e56e649b6197fd2ee0214220c2dce19f044528 --out /tmp/tmpoqs9p84r/out/CHANGE-SUMMARY.md --label branch main
+Wrote /tmp/tmpoqs9p84r/out/CHANGE-SUMMARY.md
