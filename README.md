@@ -243,6 +243,9 @@ In this list, "affects scoring" marks a change that can change the score of an e
 
 ### Criteria added
 
+- **TS4**: Add TS4-04, the back-referral passes validation against ERefBackReferralServiceRequest and ERefBackReferralEncounter with 0 errors (Binary, W2, critical) *(affects scoring)*
+- **TS4**: Add TS4-05, the destination facility retrieves the back-referral, shows its content and records it as received, BREF-34 ★ (Count 3, W2) *(affects scoring)*
+- **TS4**: Expand TS4-02 to the 8 back-referral items that the PHeReF 0.2.0 data dictionary marks as required: final diagnosis ★, management, recommendations, home instructions, follow-up date ★, follow-up facility, admission and discharge dates, attending physician (Count 8, W2; was Count 3, W1) *(affects scoring)*
 - **TS0**: Add TS0-05, international code systems (SNOMED CT, LOINC, ICD-10) valid on the DOH terminology server (Count 3, W2) *(affects scoring)*
 - **TS0**: Add TS0-06, national registries PSGC ★, NHFR ★ and NHWR. They come from rev2 TS0-01.1 to TS0-01.3. NHFR also contains L4-09. (Count 3, critical through ★, W2) *(affects scoring)*
 - **TS0**: Add TS0-07, patient identifiers PhilHealth ID ★ and PhilSys ★. The EMR validates the format and rejects malformed values. Moved from L4-07, Connectathon Issue #5. (Count 2, critical, W2) *(affects scoring)*
