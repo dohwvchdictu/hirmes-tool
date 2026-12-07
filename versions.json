@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07T16:41:47+00:00",
+ "generated": "2026-12-07T17:04:58+00:00",
  "repository": "https://github.com/dohwvchdictu/hirmes-tool",
  "latest": "v1.0.0-rc2",
  "releases": [],
@@ -59,22 +59,22 @@
    "ref_type": "branch",
    "kind": "branch",
    "path": "preview/chore-pheref-0.2.0",
-   "commit": "62051e3",
-   "sha": "62051e3ad36d78710c14a7644a85f2a461de2896",
-   "commit_date": "2026-12-08T00:41:25+08:00",
-   "subject": "docs: follow PHeReF 0.2.0 in the reference guide, the source register, the profile help, TS1-14 and the release notes",
-   "built": "2026-12-08 00:41 PHT",
-   "built_iso": "2026-12-07T16:41:43+00:00",
+   "commit": "e97f813",
+   "sha": "e97f81350e1c66bef05db992bc248dd179a50ed8",
+   "commit_date": "2026-12-08T01:04:33+08:00",
+   "subject": "docs: list TS4-04, TS4-05 and the TS4-02 expansion in the release notes and the reference guide",
+   "built": "2026-12-08 01:04 PHT",
+   "built_iso": "2026-12-07T17:04:51+00:00",
    "ok": true,
    "files": {
     "change_summary": "CHANGE-SUMMARY.md",
     "scorecard": "index.html"
    },
    "version": "v1.0.0-rc2+dev",
-   "label": "v1.0.0-rc2+dev \u00b7 branch chore/pheref-0.2.0 \u00b7 commit 62051e3",
+   "label": "v1.0.0-rc2+dev \u00b7 branch chore/pheref-0.2.0 \u00b7 commit e97f813",
    "counts": {
-    "criteria": 103,
-    "sub_items": 272
+    "criteria": 105,
+    "sub_items": 280
    }
   },
   {

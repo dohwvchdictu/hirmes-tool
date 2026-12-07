@@ -11,15 +11,15 @@ L1            6        1       0    12     0      6
 L2A           8        4      13    20     1      7
 L2B          20        3      18    58     2     18
 L2C          13        3      19    50     0     13
-L2D           3        1       0     3     0      3
+L2D           5        2       3    11     0      5
 L3           21        4       0    52     1     20
 L4           26        7      12    71     0     26
-TOTAL       103       27      62   272     4     99
+TOTAL       105       28      65   280     4    101
 
 0 error(s), 2 warning(s).
 
-$ scripts/build_web.py --out /tmp/tmpjk15dgts/out
-Wrote web scorecard to /tmp/tmpjk15dgts/out
+$ scripts/build_web.py --out /tmp/tmprwye0b88/out
+Wrote web scorecard to /tmp/tmprwye0b88/out
 
-$ scripts/change_summary.py --to 62051e3ad36d78710c14a7644a85f2a461de2896 --out /tmp/tmpjk15dgts/out/CHANGE-SUMMARY.md --label branch chore/pheref-0.2.0
-Wrote /tmp/tmpjk15dgts/out/CHANGE-SUMMARY.md
+$ scripts/change_summary.py --to e97f81350e1c66bef05db992bc248dd179a50ed8 --out /tmp/tmprwye0b88/out/CHANGE-SUMMARY.md --label branch chore/pheref-0.2.0
+Wrote /tmp/tmprwye0b88/out/CHANGE-SUMMARY.md

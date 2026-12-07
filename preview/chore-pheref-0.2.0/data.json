@@ -2,18 +2,18 @@
  "meta": {
   "version": "v1.0.0-rc2+dev",
   "branch": "chore/pheref-0.2.0",
-  "commit": "62051e3",
-  "built": "2026-12-08 00:41 PHT",
-  "built_iso": "2026-12-07T16:41:45+00:00",
+  "commit": "e97f813",
+  "built": "2026-12-08 01:04 PHT",
+  "built_iso": "2026-12-07T17:04:55+00:00",
   "is_release": false,
-  "label": "v1.0.0-rc2+dev · branch chore/pheref-0.2.0 · commit 62051e3",
+  "label": "v1.0.0-rc2+dev · branch chore/pheref-0.2.0 · commit e97f813",
   "repository": "https://github.com/dohwvchdictu/hirmes-tool",
   "owner": "Department of Health – Western Visayas Center for Health Development",
   "content_license": "CC BY 4.0",
   "code_license": "GPL-3.0-or-later",
   "credit": "Healthcare Interoperability Readiness Matrix for EMR Systems, Department of Health – Western Visayas Center for Health Development, licensed under CC BY 4.0",
   "title": "Healthcare Interoperability Readiness Matrix for EMR Systems",
-  "sha": "62051e3ad36d78710c14a7644a85f2a461de2896",
+  "sha": "e97f81350e1c66bef05db992bc248dd179a50ed8",
   "default_branch": "main",
   "show_license": false,
   "verify_url": "",
@@ -6562,14 +6562,14 @@
    "key": "L2D",
    "tab": "L2-D TS4-Back-referral",
    "title": "Level 2D — TS4 Back-referral & Referral Chain",
-   "intro": "These criteria are required for Level 2. PHeReF 0.2.0 models the back-referral (ERefBackReferralServiceRequest, ERefBackReferralEncounter). The receiving facility sends a new ServiceRequest on the back-referral profile and a Task with status requested. ServiceRequest.basedOn MUST reference the forward referral that it answers. ServiceRequest.performer is the destination facility, usually the facility that sent the forward referral. The final diagnosis is ServiceRequest.reasonReference. The follow-up instructions are ServiceRequest.patientInstruction. The destination facility changes the Task of the back-referral to received. In a referral chain, each onward referral links to the previous one with ServiceRequest.replaces (TS1-T.04), because PHeReF uses ServiceRequest.basedOn for the back-referral only. The Validator verifies every item with server-side evidence and with screenshots at both EMRs.",
+   "intro": "These criteria are required for Level 2. PHeReF 0.2.0 models the back-referral (ERefBackReferralServiceRequest, ERefBackReferralEncounter). The receiving facility sends a new ServiceRequest on the back-referral profile and a Task with status requested. ServiceRequest.basedOn MUST reference the forward referral that it answers. ServiceRequest.performer is the destination facility, usually the facility that sent the forward referral. The final diagnosis is ServiceRequest.reasonReference. The follow-up instructions are ServiceRequest.patientInstruction. The destination facility changes the Task of the back-referral to received. TS4-02 checks every back-referral item that the PHeReF 0.2.0 data dictionary marks as required, TS4-04 checks the profile validation and TS4-05 checks the destination side. In a referral chain, each onward referral links to the previous one with ServiceRequest.replaces (TS1-T.04), because PHeReF uses ServiceRequest.basedOn for the back-referral only. The Validator verifies every item with server-side evidence and with screenshots at both EMRs.",
    "note": "Count criteria: mark each sub-item (rows marked ↳). The tool calculates Required, Achieved, Result and Outstanding automatically.",
    "threshold": 1.0,
    "src": {
     "p": "criteria/sheets.yaml",
     "l": [
      90,
-     99
+     101
     ],
     "f": {
      "title": [
@@ -6603,7 +6603,7 @@
      "validation_role": "Validator + server-side check + Observer",
      "evidence": "Screenshots at both EMRs + SHR resource IDs",
      "developer_guide": "Send the back-referral as PHeReF 0.2.0 specifies (decision D-009, page Capturing Referral State). Create a new ServiceRequest on the ERefBackReferralServiceRequest profile: basedOn references the forward referral that it answers, performer is the destination facility, authoredOn is the date of the back-referral, and encounter references the stay at the receiving facility (ERefBackReferralEncounter, with the date of admission and the date of discharge). Create a Task with status requested and focus on the back-referral. Set the Task of the forward referral to completed, with output that references the back-referral. The destination facility changes the Task of the back-referral to received (BREF-34).\n\nPurpose: This closes the care loop: the patient's home facility knows what happened.\n",
-     "validator_guide": "Use arc 3 of the vascular chain. The registrant is the apex hospital. ACHIEVE seeds hops 1 and 2 (TD-A16, TD-A17). Hop 3 (TD-A18) arrives at the registrant. The registrant completes it (TD-A19) and sends the back-referral TD-A20. For the receiving side, use arc 1: the back-referral TD-A06 arrives at the registrant, which is the first facility of that arc. Met if all of these are true:\n(a) The back-referral TD-A20 is on the SHR, it declares the ERefBackReferralServiceRequest profile, and it is addressed to the first facility of arc 3 (ServiceRequest.performer is the referring facility of TD-A16).\n(b) ServiceRequest.basedOn references the referral that it answers, TD-A18. The Task of TD-A18 is completed, with output that references the back-referral.\n(c) In arc 1, the back-referral TD-A06 appears at the EMR of the registrant, and the registrant changes its Task to received. The follow-up visit TD-A07 links to it.\n",
+     "validator_guide": "Use arc 3 of the vascular chain. The registrant is the apex hospital. ACHIEVE seeds hops 1 and 2 (TD-A16, TD-A17). Hop 3 (TD-A18) arrives at the registrant. The registrant accepts it (TD-A19) and sends the back-referral TD-A20. TS4-05 tests the destination side, TS4-02 the content and TS4-04 the profile validation. Met if all of these are true:\n(a) The back-referral TD-A20 is on the SHR, it declares the ERefBackReferralServiceRequest profile, and it is addressed to the first facility of arc 3 (ServiceRequest.performer is the referring facility of TD-A16).\n(b) ServiceRequest.basedOn references the referral that it answers, TD-A18. The Task of TD-A18 is completed, with output that references the back-referral.\n(c) The Task of the back-referral has code back-referral, status requested and focus on the back-referral.\n",
      "history": [
       {
        "moved_from": "L4-01",
@@ -6615,7 +6615,6 @@
        "TR-051",
        "TR-052",
        "TR-056",
-       "TR-057",
        "TR-058"
       ],
       "technical_baseline": [],
@@ -6627,7 +6626,7 @@
       "p": "criteria/L2D/TS4-01.yaml",
       "l": [
        1,
-       33
+       32
       ],
       "f": {
        "title": [
@@ -6668,7 +6667,7 @@
        ],
        "traces": [
         24,
-        33
+        32
        ]
       },
       "s": {}
@@ -6677,31 +6676,56 @@
     {
      "id": "TS4-02",
      "section": "Back-referral",
-     "title": "Back-referral contains: (1) final diagnosis/outcome, (2) treatment given, (3) follow-up instructions/recommendations (moved from L4-02)",
-     "critical": "no",
-     "weight": 1,
+     "title": "Back-referral contains every item that PHeReF 0.2.0 requires (final diagnosis, management, recommendations, home instructions, follow-up date and facility, admission and discharge dates, attending physician) (moved from L4-02)",
+     "critical": "subs",
+     "weight": 2,
      "scoring": "count",
      "automation": {
       "mode_default": "manual"
      },
      "validation_role": "Validator + server-side check + Observer",
-     "evidence": "Screenshot",
-     "developer_guide": "Include final diagnosis/outcome, treatment given and follow-up instructions in the back-referral of TS4-01, as PHeReF 0.2.0 specifies:\n(1) final diagnosis: ServiceRequest.reasonReference to an ERefCondition with category encounter-diagnosis and verificationStatus confirmed (BREF-18);\n(2) treatment given: the action taken or management, an ERefProcedure in ServiceRequest.supportingInfo with Procedure.note (BREF-19);\n(3) follow-up instructions: ServiceRequest.patientInstruction, with the recommendations, the home instructions, the follow-up visit date and the follow-up facility, each on its own labelled line (BREF-22, BREF-29 to BREF-31).\n\nPurpose: The home facility has what it needs to continue care.\n",
-     "validator_guide": "Count the 3 elements that are present and correct. Check the back-referral TD-A20 on the SHR (the registrant sends it) and the back-referral TD-A06 at the EMR of the registrant (the registrant gets it). The elements are the final diagnosis (ServiceRequest.reasonReference), the treatment given (Procedure.note of the action taken) and the follow-up instructions (ServiceRequest.patientInstruction).\nMark each sub-item (↳) below. The tool counts Achieved automatically.\n",
+     "evidence": "SHR resources of the back-referral + screenshot",
+     "developer_guide": "Include in the back-referral of TS4-01 every item that the PHeReF 0.2.0 data dictionary marks as required (rows BREF-01 to BREF-34):\n(1) final diagnosis: ServiceRequest.reasonReference to an ERefCondition with category encounter-diagnosis and verificationStatus confirmed (BREF-18);\n(2) action taken or management: an ERefProcedure in ServiceRequest.supportingInfo, with Procedure.note (BREF-19);\n(3) to (6) ServiceRequest.patientInstruction, with one labelled line for each item: the recommendations for further care (BREF-22), the home instructions (BREF-29), the follow-up visit date (BREF-30) and the follow-up facility (BREF-31);\n(7) the date of admission and the date of discharge: Encounter.period.start and Encounter.period.end of the ERefBackReferralEncounter (BREF-01, BREF-02);\n(8) the back-referring attending physician and role: ServiceRequest.requester, an ERefPractitionerRole with the Practitioner and the role code (BREF-04, BREF-05).\nThe optional items (physical examination findings, initial impression, tests and results, discharge medications, treatment regimen, remarks) MAY be sent. They are not scored.\n\nPurpose: The home facility has what it needs to continue care.\n",
+     "validator_guide": "Count the 8 items that are present and correct. Check the back-referral TD-A20 on the SHR (the registrant sends it) and the back-referral TD-A06 at the EMR of the registrant (the registrant gets it). The follow-up items are the labelled lines of ServiceRequest.patientInstruction.\nMark each sub-item (↳) below. The tool counts Achieved automatically. ★ = critical sub-item. If a ★ sub-item is Not Met (or N/A), the criterion counts as a critical failure.\n",
      "sub_items": [
       {
        "id": "TS4-02.1",
-       "text": "Final diagnosis / outcome",
-       "critical": false
+       "text": "Final diagnosis: a confirmed encounter-diagnosis Condition in ServiceRequest.reasonReference (BREF-18)",
+       "critical": true
       },
       {
        "id": "TS4-02.2",
-       "text": "Treatment given",
+       "text": "Action taken / management: Procedure.note of a Procedure in ServiceRequest.supportingInfo (BREF-19)",
        "critical": false
       },
       {
        "id": "TS4-02.3",
-       "text": "Follow-up instructions / recommendations",
+       "text": "Recommendations for further care: a line of ServiceRequest.patientInstruction (BREF-22)",
+       "critical": false
+      },
+      {
+       "id": "TS4-02.4",
+       "text": "Home instructions: a line of ServiceRequest.patientInstruction (BREF-29)",
+       "critical": false
+      },
+      {
+       "id": "TS4-02.5",
+       "text": "Follow-up visit date: a line of ServiceRequest.patientInstruction (BREF-30)",
+       "critical": true
+      },
+      {
+       "id": "TS4-02.6",
+       "text": "Follow-up facility: a line of ServiceRequest.patientInstruction (BREF-31)",
+       "critical": false
+      },
+      {
+       "id": "TS4-02.7",
+       "text": "Date of admission and date of discharge: Encounter.period of the ERefBackReferralEncounter (BREF-01, BREF-02)",
+       "critical": false
+      },
+      {
+       "id": "TS4-02.8",
+       "text": "Back-referring attending physician and role: the ERefPractitionerRole in ServiceRequest.requester (BREF-04, BREF-05)",
        "critical": false
       }
      ],
@@ -6715,7 +6739,9 @@
       "fhir_traceability": [
        "TR-053",
        "TR-054",
-       "TR-055"
+       "TR-055",
+       "TR-056",
+       "TR-059"
       ],
       "technical_baseline": [],
       "sources": [],
@@ -6725,7 +6751,7 @@
       "p": "criteria/L2D/TS4-02.yaml",
       "l": [
        1,
-       42
+       62
       ],
       "f": {
        "title": [
@@ -6758,29 +6784,49 @@
        ],
        "developer_guide": [
         12,
-        18
-       ],
-       "validator_guide": [
-        19,
         21
        ],
+       "validator_guide": [
+        22,
+        24
+       ],
        "traces": [
-        35,
-        42
+        53,
+        62
        ]
       },
       "s": {
        "TS4-02.1": [
-        23,
-        25
-       ],
-       "TS4-02.2": [
         26,
         28
        ],
-       "TS4-02.3": [
+       "TS4-02.2": [
         29,
         31
+       ],
+       "TS4-02.3": [
+        32,
+        34
+       ],
+       "TS4-02.4": [
+        35,
+        37
+       ],
+       "TS4-02.5": [
+        38,
+        40
+       ],
+       "TS4-02.6": [
+        41,
+        43
+       ],
+       "TS4-02.7": [
+        44,
+        46
+       ],
+       "TS4-02.8": [
+        47,
+        49
        ]
       }
      }
@@ -6864,6 +6910,193 @@
       },
       "s": {}
      }
+    },
+    {
+     "id": "TS4-04",
+     "section": "Back-referral",
+     "title": "The back-referral passes validation against ERefBackReferralServiceRequest and ERefBackReferralEncounter with 0 errors (PHeReF 0.2.0)",
+     "critical": "yes",
+     "weight": 2,
+     "scoring": "binary",
+     "automation": {
+      "mode_default": "automated"
+     },
+     "validation_role": "Validator (server-side check)",
+     "evidence": "Validator report showing 0 errors",
+     "developer_guide": "Validate the back-referral against the PHeReF 0.2.0 profiles ($validate, the HL7 validator or Inferno) until there are 0 errors. The ServiceRequest declares ERefBackReferralServiceRequest and the Encounter declares ERefBackReferralEncounter in meta.profile. The other resources declare the PHeReF / PH Core profiles, as for the forward referral (TS1-T.02).\n\nPurpose: Every facility can read the back-referral, because it follows the national standard.\n",
+     "validator_guide": "Run $validate / the official validator / Inferno on the back-referral TD-A20 that the registrant sends. As an alternative, accept the developer's validator report produced on the same payload during the session. Met only if 0 errors and the ServiceRequest and the Encounter declare the back-referral profiles.",
+     "traces": {
+      "fhir_traceability": [
+       "TR-050",
+       "TR-051",
+       "TR-056"
+      ],
+      "technical_baseline": [
+       "TB-10"
+      ],
+      "sources": [],
+      "ig_requirements": []
+     },
+     "sub_items": [],
+     "src": {
+      "p": "criteria/L2D/TS4-04.yaml",
+      "l": [
+       1,
+       25
+      ],
+      "f": {
+       "title": [
+        4,
+        4
+       ],
+       "section": [
+        3,
+        3
+       ],
+       "critical": [
+        5,
+        5
+       ],
+       "weight": [
+        6,
+        6
+       ],
+       "scoring": [
+        7,
+        7
+       ],
+       "validation_role": [
+        10,
+        10
+       ],
+       "evidence": [
+        11,
+        11
+       ],
+       "developer_guide": [
+        12,
+        15
+       ],
+       "validator_guide": [
+        16,
+        16
+       ],
+       "traces": [
+        17,
+        25
+       ]
+      },
+      "s": {}
+     }
+    },
+    {
+     "id": "TS4-05",
+     "section": "Back-referral",
+     "title": "The destination facility retrieves the back-referral, shows its content and records it as received (BREF-34)",
+     "critical": "subs",
+     "weight": 2,
+     "scoring": "count",
+     "automation": {
+      "mode_default": "observed"
+     },
+     "validation_role": "Validator + server-side check + Observer",
+     "evidence": "Screenshot of the destination EMR + server-side evidence / resource ID",
+     "developer_guide": "At the destination facility, find the back-referrals of your referrals on the SHR (for example ServiceRequest?based-on with the identifier of your referral, as the PHeReF 0.2.0 page Capturing Referral State shows). Show the back-referral with its forward referral, and show its content to the user. Then change the Task of the back-referral from requested to received, and set Task.lastModified to the date received (BREF-34).\n\nPurpose: The home facility sees what happened to its patient and confirms that the back-referral arrived.\n",
+     "validator_guide": "Use arc 1 of the vascular chain. The registrant is the primary care facility, the first facility of the arc. The back-referral TD-A06 arrives at the registrant, and the registrant changes its Task to received in the follow-up visit TD-A07.\n1. Confirm that the registrant EMR lists TD-A06 with the referral TD-A03 that it answers.\n2. Confirm that the EMR shows the final diagnosis, the action taken and the follow-up instructions.\n3. Confirm on the SHR that the Task of TD-A06 is received, with Task.lastModified.\nMark each sub-item (↳) below. The tool counts Achieved automatically. ★ = critical sub-item. If a ★ sub-item is Not Met (or N/A), the criterion counts as a critical failure.\nServer-side evidence is any one of these items:\n(a) The Interoperability Layer transaction log (for example, OpenHIM).\n(b) An Inferno / official FHIR validator report.\n(c) The raw FHIR request / response payload that the developer provides and that is captured during the session.\n",
+     "sub_items": [
+      {
+       "id": "TS4-05.1",
+       "text": "Retrieves the back-referral and shows it with the forward referral that it answers (ServiceRequest.basedOn)",
+       "critical": false
+      },
+      {
+       "id": "TS4-05.2",
+       "text": "Shows the final diagnosis, the action taken and the follow-up instructions to the user",
+       "critical": false
+      },
+      {
+       "id": "TS4-05.3",
+       "text": "Changes the Task of the back-referral to received, with Task.lastModified (BREF-34)",
+       "critical": true,
+       "automation": {
+        "mode_default": "automated"
+       }
+      }
+     ],
+     "traces": {
+      "fhir_traceability": [
+       "TR-051",
+       "TR-053",
+       "TR-055",
+       "TR-057"
+      ],
+      "technical_baseline": [],
+      "sources": [],
+      "ig_requirements": []
+     },
+     "src": {
+      "p": "criteria/L2D/TS4-05.yaml",
+      "l": [
+       1,
+       46
+      ],
+      "f": {
+       "title": [
+        4,
+        4
+       ],
+       "section": [
+        3,
+        3
+       ],
+       "critical": [
+        5,
+        5
+       ],
+       "weight": [
+        6,
+        6
+       ],
+       "scoring": [
+        7,
+        7
+       ],
+       "validation_role": [
+        10,
+        10
+       ],
+       "evidence": [
+        11,
+        11
+       ],
+       "developer_guide": [
+        12,
+        15
+       ],
+       "validator_guide": [
+        16,
+        25
+       ],
+       "traces": [
+        38,
+        46
+       ]
+      },
+      "s": {
+       "TS4-05.1": [
+        27,
+        29
+       ],
+       "TS4-05.2": [
+        30,
+        32
+       ],
+       "TS4-05.3": [
+        33,
+        37
+       ]
+      }
+     }
     }
    ]
   },
@@ -6877,17 +7110,17 @@
    "src": {
     "p": "criteria/sheets.yaml",
     "l": [
-     100,
-     127
+     102,
+     129
     ],
     "f": {
      "title": [
-      102,
-      102
+      104,
+      104
      ],
      "intro": [
-      103,
-      103
+      105,
+      105
      ]
     },
     "threshold": {
@@ -8929,17 +9162,17 @@
    "src": {
     "p": "criteria/sheets.yaml",
     "l": [
-     128,
-     160
+     130,
+     162
     ],
     "f": {
      "title": [
-      130,
-      130
+      132,
+      132
      ],
      "intro": [
-      131,
-      131
+      133,
+      133
      ]
     },
     "threshold": {
@@ -14254,9 +14487,10 @@
       "status": "active",
       "purpose": "Arc 1, hop 4. The back-referral of the apex hospital arrives at the registrant, the first facility of the arc. It is based on hop 3, the referral that it answers. It states the final diagnosis, the treatment given and the follow-up instructions. The apex hospital sets the Task of hop 3 to completed, with output to the back-referral.",
       "exercises": [
-       "TS4-01",
        "TS4-02",
        "TS4-03",
+       "TS4-05.1",
+       "TS4-05.2",
        "TS2-02",
        "TS2-04"
       ],
@@ -14928,7 +15162,7 @@
       "status": "active",
       "purpose": "Arc 1, follow-up visit. The registrant changes the Task of the back-referral (TD-A06) to received (BREF-34) and sees the patient again. The visit is based on the back-referral.",
       "exercises": [
-       "TS4-01",
+       "TS4-05.3",
        "TS2-11.1",
        "TS2-13"
       ],
@@ -21581,6 +21815,7 @@
        "TS4-01",
        "TS4-02",
        "TS4-03",
+       "TS4-04",
        "TS1-06",
        "TS2-11.4"
       ],
