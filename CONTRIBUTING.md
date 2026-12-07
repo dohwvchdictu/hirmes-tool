@@ -195,7 +195,7 @@ the published site (they need the repository address that GitHub Actions provide
 - `critical: subs` has at least one ★ sub-item
 - retired criteria have `retired_in` and `reason`; `replaced_by` points to an existing ID
 - trace IDs (TR-, TB-, SRC-) exist in the registers
-- every TR- entry has an `ig_trace` whose requirement keys (REF-n), profiles and elements exist in the
+- every TR- entry has an `ig_trace` whose requirement keys (REF-n for the forward referral, BREF-n for the back-referral), profiles and elements exist in the
   PH Core and PHeReF versions pinned in `dependencies.yaml` (read from `ig/index.json`; after changing a
   pin, run `python scripts/ig_index.py`); every criterion a TR- entry cites exists and is active; every
   critical criterion of sheets L2B and L2C has a TR- entry or is listed under `coverage_exempt` with a reason

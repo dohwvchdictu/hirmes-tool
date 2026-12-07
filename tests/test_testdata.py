@@ -173,6 +173,19 @@ def test_ig_index_has_valuesets_and_identifier_systems():
     assert igs["ph_core"]["valuesets"] and igs["pheref"]["valuesets"]
 
 
+def test_ig_index_has_the_back_referral_of_pheref_0_2_0():
+    pheref = json.loads((ROOT / "ig/index.json").read_text(encoding="utf-8"))["igs"]["pheref"]
+    assert pheref["version"] == "0.2.0" and pheref["git_commit"].startswith("430b03e")    # the commit of tag 0.2.0
+    base = "https://fhir.doh.gov.ph/pheref/StructureDefinition/"
+    for p in ("ereferral-back-referral-service-request", "ereferral-back-referral-encounter",
+              "ereferral-medication-request", "ereferral-medication-statement"):
+        assert base + p in pheref["profiles"], p
+    reqs = pheref["requirements"]
+    assert "REF-18" in reqs and "BREF-18" in reqs and "BREF-34" in reqs    # the data dictionary has forward and back-referral rows
+    assert reqs["BREF-22"]["fhir_element"] == "ServiceRequest.patientInstruction"
+    assert all(re.fullmatch(r"B?REF-[0-9]+", k) for k in reqs)
+
+
 # ---- Task 3: Sections B and C with expected results
 def section(letter):
     td = load_testdata()
@@ -338,9 +351,9 @@ CODES = {
     WORKFLOW_CS: {"received", "accepted", "rejected", "referred-onward", "capacity-full", "onward-referral-request", "consultation-summary"},
 }
 VALUESET_CODES = {   # PHeReF value sets that Sections A and B narrow with `codes` (SNOMED CT; ERefValueSets at da85c90)
-    "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category": {"73770003", "440655000"},
-    "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type": {"11429006", "165197003", "71388002", "3457005"},
-    "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role": {"158965000", "265937000", "309453006"},
+    "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category": {"73770003", "440655000"},
+    "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type": {"11429006", "165197003", "71388002", "3457005"},
+    "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role": {"158965000", "265937000", "309453006"},
 }
 CODED = {"ServiceRequest.category", "ServiceRequest.reasonCode", "ServiceRequest.priority", "ServiceRequest.status", "Condition.code",
          "Condition.category", "Observation.code", "Observation.category", "Procedure.code", "Task.status", "Task.businessStatus",

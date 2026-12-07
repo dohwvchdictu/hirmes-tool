@@ -584,7 +584,8 @@ entries:
     requirements: [REF-31]
     targets:
     - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-condition
-      elements: [Condition.code.text, Condition.category]
+      elements: [Condition.code, Condition.category]
+    note: The chief complaint is Condition.code.text. The PHeReF 0.2.0 snapshot leaves out the children of Condition.code, so the target is Condition.code.
 - id: TR-031
   data_requirement: Working impression ★
   criteria: TS1 TS1-07.2 · TS2 TS2-06.2 · TS0-05.3, IND-10

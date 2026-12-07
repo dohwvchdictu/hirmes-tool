@@ -17,12 +17,12 @@ section: B
 title: Reconciliation set
 used_in: [L3]
 slots:
-  CONSULT: {gen: {valueset: {url: "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", codes: ["11429006"]}}}
-  DIAG: {gen: {valueset: {url: "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", codes: ["165197003"]}}}
-  PROC: {gen: {valueset: {url: "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", codes: ["71388002"]}}}
-  OTHER: {gen: {valueset: {url: "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", codes: ["3457005"]}}}
-  EMERGENCY: {gen: {valueset: {url: "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", codes: ["73770003"]}}}
-  OUTPATIENT: {gen: {valueset: {url: "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", codes: ["440655000"]}}}
+  CONSULT: {gen: {valueset: {url: "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", codes: ["11429006"]}}}
+  DIAG: {gen: {valueset: {url: "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", codes: ["165197003"]}}}
+  PROC: {gen: {valueset: {url: "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", codes: ["71388002"]}}}
+  OTHER: {gen: {valueset: {url: "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", codes: ["3457005"]}}}
+  EMERGENCY: {gen: {valueset: {url: "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category", codes: ["73770003"]}}}
+  OUTPATIENT: {gen: {valueset: {url: "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category", codes: ["440655000"]}}}
   PNEUMONIA: {gen: {const: {system: "http://hl7.org/fhir/sid/icd-10", code: "J18.9", display: "Pneumonia, unspecified"}}}
   DM2_CIRC: {gen: {const: {system: "http://hl7.org/fhir/sid/icd-10", code: "E11.5", display: "Type 2 diabetes mellitus with peripheral circulatory complications"}}}
   PAD: {gen: {const: {system: "http://hl7.org/fhir/sid/icd-10", code: "I73.9", display: "Peripheral vascular disease, unspecified"}}}

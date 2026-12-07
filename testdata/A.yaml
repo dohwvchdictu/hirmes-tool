@@ -71,7 +71,7 @@ scenarios:
     practitioner.role:
       element: PractitionerRole.code
       trace: TR-010
-      gen: {valueset: {url: "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role"}}
+      gen: {valueset: {url: "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role"}}
     referral.requester:
       element: ServiceRequest.requester
       trace: TR-012
@@ -127,7 +127,7 @@ scenarios:
     referral.category:
       element: ServiceRequest.category
       trace: TR-024
-      gen: {valueset: {url: "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category"}}
+      gen: {valueset: {url: "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category"}}
     referral.priority:
       element: ServiceRequest.priority
       trace: TR-025
@@ -135,7 +135,7 @@ scenarios:
     referral.reason:
       element: ServiceRequest.reasonCode
       trace: TR-026
-      gen: {valueset: {url: "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type"}}
+      gen: {valueset: {url: "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type"}}
     referral.time_called:
       element: ServiceRequest.occurrence[x]
       trace: TR-043
@@ -238,12 +238,12 @@ scenarios:
     patient.contact_name: {"element": "Patient.contact.name", "trace": "TR-022", "gen": {"name": {"part": "given"}}}
     practitioner.given: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "given"}}}
     practitioner.family: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "family"}}}
-    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
+    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
     referral.requester: {"element": "ServiceRequest.requester", "trace": "TR-012", "gen": {"registry": {"name": "nhwr"}}}
     referral.performer: {"element": "ServiceRequest.performer", "trace": "TR-028", "gen": {"registry": {"name": "nhfr", "where": {"ownership": "government", "capability": "level1", "sandbox": true}}}}
-    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
+    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
     referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
-    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["11429006"]}}}
+    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["11429006"]}}}
     referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT2H", "-PT30M"]}}}
     encounter.status: {"element": "Encounter.status", "trace": "TR-042", "gen": {"const": {"system": "http://hl7.org/fhir/encounter-status", "code": "finished"}}}
     encounter.class: {"element": "Encounter.class", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "AMB", "display": "ambulatory"}}}
@@ -315,14 +315,14 @@ scenarios:
     patient.philhealth: {"element": "Patient.identifier:PHCorePhilHealthID", "trace": "TR-045", "gen": {"same": "TD-A03:patient.philhealth"}}
     practitioner.given: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "given"}}}
     practitioner.family: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "family"}}}
-    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
+    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
     referral.requester: {"element": "ServiceRequest.requester", "trace": "TR-012", "gen": {"registry": {"name": "nhwr"}}}
     facility.referring: {"element": "Task.requester", "trace": "TR-040", "gen": {"same": "TD-A03:referral.performer"}}
     referral.performer: {"element": "ServiceRequest.performer", "trace": "TR-028", "gen": {"registry": {"name": "nhfr", "where": {"ownership": "government", "capability": "level2", "sandbox": true}}}}
     referral.identifier: {"element": "ServiceRequest.identifier", "gen": {"identifier": {"kind": "referral"}}}
-    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
+    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
     referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
-    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["165197003"]}}}
+    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["165197003"]}}}
     referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "action", "offset": ["PT1M", "PT90S"]}}}
     referral.based_on: {"element": "ServiceRequest.basedOn", "trace": "TR-049", "gen": {"same": "TD-A03:complaint.text"}}
     task.part_of: {"element": "Task.partOf", "gen": {"same": "TD-A03:complaint.text"}}
@@ -395,14 +395,14 @@ scenarios:
     patient.philhealth: {"element": "Patient.identifier:PHCorePhilHealthID", "trace": "TR-045", "gen": {"same": "TD-A03:patient.philhealth"}}
     practitioner.given: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "given"}}}
     practitioner.family: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "family"}}}
-    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
+    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
     referral.requester: {"element": "ServiceRequest.requester", "trace": "TR-012", "gen": {"registry": {"name": "nhwr"}}}
     facility.referring: {"element": "Task.requester", "trace": "TR-040", "gen": {"same": "TD-A04:referral.performer"}}
     referral.performer: {"element": "ServiceRequest.performer", "trace": "TR-028", "gen": {"registry": {"name": "nhfr", "where": {"ownership": "government", "capability": "level3", "sandbox": true}}}}
     referral.identifier: {"element": "ServiceRequest.identifier", "gen": {"identifier": {"kind": "referral"}}}
-    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
+    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
     referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
-    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["165197003"]}}}
+    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["165197003"]}}}
     referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "action", "offset": ["PT1M", "PT90S"]}}}
     referral.based_on: {"element": "ServiceRequest.basedOn", "trace": "TR-049", "gen": {"same": "TD-A04:referral.identifier"}}
     task.part_of: {"element": "Task.partOf", "gen": {"same": "TD-A04:task.identifier"}}
@@ -475,13 +475,13 @@ scenarios:
     patient.philhealth: {"element": "Patient.identifier:PHCorePhilHealthID", "trace": "TR-045", "gen": {"same": "TD-A03:patient.philhealth"}}
     practitioner.given: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "given"}}}
     practitioner.family: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "family"}}}
-    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
+    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
     referral.requester: {"element": "ServiceRequest.requester", "trace": "TR-012", "gen": {"registry": {"name": "nhwr"}}}
     facility.referring: {"element": "Task.requester", "trace": "TR-040", "gen": {"same": "TD-A05:referral.performer"}}
     referral.identifier: {"element": "ServiceRequest.identifier", "gen": {"identifier": {"kind": "referral"}}}
-    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
+    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
     referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
-    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["3457005"]}}}
+    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["3457005"]}}}
     referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "action", "offset": ["PT1M", "PT90S"]}}}
     referral.based_on: {"element": "ServiceRequest.basedOn", "trace": "TR-049", "gen": {"same": "TD-A05:referral.identifier"}}
     task.part_of: {"element": "Task.partOf", "gen": {"same": "TD-A05:task.identifier"}}
@@ -543,7 +543,7 @@ scenarios:
     patient.philhealth: {"element": "Patient.identifier:PHCorePhilHealthID", "trace": "TR-045", "gen": {"same": "TD-A03:patient.philhealth"}}
     practitioner.given: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "given"}}}
     practitioner.family: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "family"}}}
-    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
+    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
     encounter.based_on: {"element": "Encounter.basedOn", "gen": {"same": "TD-A06:referral.identifier"}}
     encounter.status: {"element": "Encounter.status", "trace": "TR-042", "gen": {"const": {"system": "http://hl7.org/fhir/encounter-status", "code": "finished"}}}
     encounter.class: {"element": "Encounter.class", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "AMB", "display": "ambulatory"}}}
@@ -614,13 +614,13 @@ scenarios:
     patient.contact_name: {"element": "Patient.contact.name", "trace": "TR-022", "gen": {"name": {"part": "given"}}}
     practitioner.given: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "given"}}}
     practitioner.family: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "family"}}}
-    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
+    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
     referral.requester: {"element": "ServiceRequest.requester", "trace": "TR-012", "gen": {"registry": {"name": "nhwr"}}}
     facility.referring: {"element": "Task.requester", "trace": "TR-040", "gen": {"registry": {"name": "nhfr", "where": {"sandbox": true}}}}
     referral.identifier: {"element": "ServiceRequest.identifier", "gen": {"identifier": {"kind": "referral"}}}
-    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["73770003"]}}}
+    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["73770003"]}}}
     referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
-    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["71388002"]}}}
+    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["71388002"]}}}
     referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT4H", "-PT3H"]}}}
     vitals.category: {"element": "Observation.category", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/observation-category", "code": "vital-signs"}}}
     vitals.bp_panel_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "85354-9", "display": "Blood pressure panel"}}}
@@ -675,12 +675,12 @@ scenarios:
     patient.contact_name: {"element": "Patient.contact.name", "trace": "TR-022", "gen": {"name": {"part": "given"}}}
     practitioner.given: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "given"}}}
     practitioner.family: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "family"}}}
-    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
+    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
     referral.requester: {"element": "ServiceRequest.requester", "trace": "TR-012", "gen": {"registry": {"name": "nhwr"}}}
     referral.performer: {"element": "ServiceRequest.performer", "trace": "TR-028", "gen": {"registry": {"name": "nhfr", "where": {"sandbox": true}}}}
-    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["73770003"]}}}
+    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["73770003"]}}}
     referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
-    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["165197003"]}}}
+    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["165197003"]}}}
     referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT2H", "-PT30M"]}}}
     vitals.category: {"element": "Observation.category", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/observation-category", "code": "vital-signs"}}}
     vitals.bp_panel_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "85354-9", "display": "Blood pressure panel"}}}
@@ -740,12 +740,12 @@ scenarios:
     patient.contact_name: {"element": "Patient.contact.name", "trace": "TR-022", "gen": {"name": {"part": "given"}}}
     practitioner.given: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "given"}}}
     practitioner.family: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "family"}}}
-    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
+    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
     referral.requester: {"element": "ServiceRequest.requester", "trace": "TR-012", "gen": {"registry": {"name": "nhwr"}}}
     referral.performer: {"element": "ServiceRequest.performer", "trace": "TR-028", "gen": {"registry": {"name": "nhfr", "where": {"sandbox": true}}}}
-    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
+    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
     referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
-    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["11429006"]}}}
+    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["11429006"]}}}
     referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT2H", "-PT30M"]}}}
     vitals.category: {"element": "Observation.category", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/observation-category", "code": "vital-signs"}}}
     vitals.bp_panel_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "85354-9", "display": "Blood pressure panel"}}}
@@ -791,12 +791,12 @@ scenarios:
     patient.philhealth: {"element": "Patient.identifier:PHCorePhilHealthID", "trace": "TR-045", "gen": {"same": "TD-A03:patient.philhealth"}}
     practitioner.given: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "given"}}}
     practitioner.family: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "family"}}}
-    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
+    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
     referral.requester: {"element": "ServiceRequest.requester", "trace": "TR-012", "gen": {"registry": {"name": "nhwr"}}}
     referral.performer: {"element": "ServiceRequest.performer", "trace": "TR-028", "gen": {"registry": {"name": "nhfr", "where": {"sandbox": true}}}}
-    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
+    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
     referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
-    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["11429006"]}}}
+    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["11429006"]}}}
     referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT2H", "-PT30M"]}}}
     vitals.category: {"element": "Observation.category", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/observation-category", "code": "vital-signs"}}}
     vitals.bp_panel_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "85354-9", "display": "Blood pressure panel"}}}
@@ -844,12 +844,12 @@ scenarios:
     patient.philhealth: {"element": "Patient.identifier:PHCorePhilHealthID", "trace": "TR-045", "gen": {"same": "TD-A03:patient.philhealth"}}
     practitioner.given: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "given"}}}
     practitioner.family: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "family"}}}
-    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
+    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
     referral.requester: {"element": "ServiceRequest.requester", "trace": "TR-012", "gen": {"registry": {"name": "nhwr"}}}
     referral.performer: {"element": "ServiceRequest.performer", "trace": "TR-028", "gen": {"registry": {"name": "nhfr", "where": {"sandbox": true}}}}
-    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["73770003"]}}}
+    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["73770003"]}}}
     referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
-    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["11429006"]}}}
+    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["11429006"]}}}
     referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT2H", "-PT30M"]}}}
     vitals.category: {"element": "Observation.category", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/observation-category", "code": "vital-signs"}}}
     vitals.bp_panel_code: {"element": "Observation.code", "trace": "TR-033", "gen": {"const": {"system": "http://loinc.org", "code": "85354-9", "display": "Blood pressure panel"}}}
@@ -909,13 +909,13 @@ scenarios:
     patient.contact_name: {"element": "Patient.contact.name", "trace": "TR-022", "gen": {"name": {"part": "given"}}}
     practitioner.given: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "given"}}}
     practitioner.family: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "family"}}}
-    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
+    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
     referral.requester: {"element": "ServiceRequest.requester", "trace": "TR-012", "gen": {"registry": {"name": "nhwr"}}}
     facility.referring: {"element": "Task.requester", "trace": "TR-040", "gen": {"registry": {"name": "nhfr", "where": {"ownership": "government", "capability": "rhu", "sandbox": true}}}}
     referral.identifier: {"element": "ServiceRequest.identifier", "gen": {"identifier": {"kind": "referral"}}}
-    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
+    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
     referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
-    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["11429006"]}}}
+    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["11429006"]}}}
     referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT4H", "-PT3H"]}}}
     encounter.status: {"element": "Encounter.status", "trace": "TR-042", "gen": {"const": {"system": "http://hl7.org/fhir/encounter-status", "code": "finished"}}}
     encounter.class: {"element": "Encounter.class", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "AMB", "display": "ambulatory"}}}
@@ -988,12 +988,12 @@ scenarios:
     patient.philhealth: {"element": "Patient.identifier:PHCorePhilHealthID", "trace": "TR-045", "gen": {"same": "TD-A13:patient.philhealth"}}
     practitioner.given: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "given"}}}
     practitioner.family: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "family"}}}
-    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
+    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
     referral.requester: {"element": "ServiceRequest.requester", "trace": "TR-012", "gen": {"registry": {"name": "nhwr"}}}
     referral.performer: {"element": "ServiceRequest.performer", "trace": "TR-028", "gen": {"registry": {"name": "nhfr", "where": {"ownership": "government", "capability": "level2", "sandbox": true}}}}
-    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
+    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
     referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
-    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["165197003"]}}}
+    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["165197003"]}}}
     referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "action", "offset": ["PT1M", "PT90S"]}}}
     referral.based_on: {"element": "ServiceRequest.basedOn", "trace": "TR-049", "gen": {"same": "TD-A13:referral.identifier"}}
     task.part_of: {"element": "Task.partOf", "gen": {"same": "TD-A13:task.identifier"}}
@@ -1071,14 +1071,14 @@ scenarios:
     patient.contact_name: {"element": "Patient.contact.name", "trace": "TR-022", "gen": {"name": {"part": "given"}}}
     practitioner.given: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "given"}}}
     practitioner.family: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "family"}}}
-    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
+    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
     referral.requester: {"element": "ServiceRequest.requester", "trace": "TR-012", "gen": {"registry": {"name": "nhwr"}}}
     facility.referring: {"element": "Task.requester", "trace": "TR-040", "gen": {"registry": {"name": "nhfr", "where": {"ownership": "government", "capability": "rhu", "sandbox": true}}}}
     referral.performer: {"element": "ServiceRequest.performer", "trace": "TR-028", "gen": {"registry": {"name": "nhfr", "where": {"ownership": "government", "capability": "level1", "sandbox": true}}}}
     referral.identifier: {"element": "ServiceRequest.identifier", "gen": {"identifier": {"kind": "referral"}}}
-    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
+    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
     referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
-    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["11429006"]}}}
+    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["11429006"]}}}
     referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-P5D", "-P4D"]}}}
     encounter.status: {"element": "Encounter.status", "trace": "TR-042", "gen": {"const": {"system": "http://hl7.org/fhir/encounter-status", "code": "finished"}}}
     encounter.class: {"element": "Encounter.class", "gen": {"const": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "AMB", "display": "ambulatory"}}}
@@ -1149,14 +1149,14 @@ scenarios:
     patient.philhealth: {"element": "Patient.identifier:PHCorePhilHealthID", "trace": "TR-045", "gen": {"same": "TD-A16:patient.philhealth"}}
     practitioner.given: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "given"}}}
     practitioner.family: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "family"}}}
-    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
+    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
     referral.requester: {"element": "ServiceRequest.requester", "trace": "TR-012", "gen": {"registry": {"name": "nhwr"}}}
     facility.referring: {"element": "Task.requester", "trace": "TR-040", "gen": {"same": "TD-A16:referral.performer"}}
     referral.performer: {"element": "ServiceRequest.performer", "trace": "TR-028", "gen": {"registry": {"name": "nhfr", "where": {"ownership": "government", "capability": "level2", "sandbox": true}}}}
     referral.identifier: {"element": "ServiceRequest.identifier", "gen": {"identifier": {"kind": "referral"}}}
-    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
+    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
     referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
-    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["165197003"]}}}
+    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["165197003"]}}}
     referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT22H", "-PT21H"]}}}
     referral.based_on: {"element": "ServiceRequest.basedOn", "trace": "TR-049", "gen": {"same": "TD-A16:referral.identifier"}}
     task.part_of: {"element": "Task.partOf", "gen": {"same": "TD-A16:task.identifier"}}
@@ -1229,13 +1229,13 @@ scenarios:
     patient.philhealth: {"element": "Patient.identifier:PHCorePhilHealthID", "trace": "TR-045", "gen": {"same": "TD-A16:patient.philhealth"}}
     practitioner.given: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "given"}}}
     practitioner.family: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "family"}}}
-    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
+    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
     referral.requester: {"element": "ServiceRequest.requester", "trace": "TR-012", "gen": {"registry": {"name": "nhwr"}}}
     facility.referring: {"element": "Task.requester", "trace": "TR-040", "gen": {"same": "TD-A17:referral.performer"}}
     referral.identifier: {"element": "ServiceRequest.identifier", "gen": {"identifier": {"kind": "referral"}}}
-    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
+    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
     referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
-    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["165197003"]}}}
+    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["165197003"]}}}
     referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "reveal", "offset": ["-PT4H", "-PT3H"]}}}
     referral.based_on: {"element": "ServiceRequest.basedOn", "trace": "TR-049", "gen": {"same": "TD-A17:referral.identifier"}}
     task.part_of: {"element": "Task.partOf", "gen": {"same": "TD-A17:task.identifier"}}
@@ -1317,12 +1317,12 @@ scenarios:
     patient.philhealth: {"element": "Patient.identifier:PHCorePhilHealthID", "trace": "TR-045", "gen": {"same": "TD-A16:patient.philhealth"}}
     practitioner.given: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "given"}}}
     practitioner.family: {"element": "Practitioner.name", "trace": "TR-009", "gen": {"name": {"part": "family"}}}
-    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
+    practitioner.role: {"element": "PractitionerRole.code", "trace": "TR-010", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role", "codes": ["158965000", "265937000"]}}}
     referral.requester: {"element": "ServiceRequest.requester", "trace": "TR-012", "gen": {"registry": {"name": "nhwr"}}}
     referral.performer: {"element": "ServiceRequest.performer", "trace": "TR-028", "gen": {"same": "TD-A16:facility.referring"}}
-    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
+    referral.category: {"element": "ServiceRequest.category", "trace": "TR-024", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category", "codes": ["440655000"]}}}
     referral.priority: {"element": "ServiceRequest.priority", "trace": "TR-025", "gen": {"valueset": {"url": "http://hl7.org/fhir/ValueSet/request-priority", "codes": ["routine"]}}}
-    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["3457005"]}}}
+    referral.reason: {"element": "ServiceRequest.reasonCode", "trace": "TR-026", "gen": {"valueset": {"url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", "codes": ["3457005"]}}}
     referral.authored: {"element": "ServiceRequest.authoredOn", "trace": "TR-023", "gen": {"datetime": {"anchor": "action", "offset": ["PT1M", "PT90S"]}}}
     referral.based_on: {"element": "ServiceRequest.basedOn", "trace": "TR-049", "gen": {"same": "TD-A18:referral.identifier"}}
     task.part_of: {"element": "Task.partOf", "gen": {"same": "TD-A18:task.identifier"}}

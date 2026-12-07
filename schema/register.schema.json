@@ -41,8 +41,8 @@
         },
         "requirements": {
           "type": "array",
-          "items": {"type": "string", "pattern": "^REF-[0-9]+$"},
-          "description": "Element IDs (REF-n) of the PHeReF data dictionary."
+          "items": {"type": "string", "pattern": "^B?REF-[0-9]+$"},
+          "description": "Element IDs of the PHeReF data dictionary: REF-n (forward referral) and BREF-n (back-referral)."
         },
         "targets": {
           "type": "array",

@@ -57,13 +57,13 @@ def profiles(tgz: bytes) -> tuple[dict, dict, list, dict]:
 
 
 def requirements(dep: dict) -> dict:
-    """{REF-n: {"data_element", "fhir_element"}} from the data dictionary at the pinned commit."""
+    """{REF-n or BREF-n: {"data_element", "fhir_element"}} from the data dictionary at the pinned commit (forward and back-referral rows)."""
     repo = dep["repository"].removeprefix("https://github.com/")
     text = fetch(RAW.format(repo=repo, commit=dep["git_commit"], path=dep["requirements"])).decode("utf-8-sig")
     out = {}
     for row in csv.DictReader(io.StringIO(text)):
         key = (row.get("Element ID") or "").strip()
-        if key.startswith("REF-"):
+        if key.startswith(("REF-", "BREF-")):
             out[key] = {"data_element": row["Data Element"].strip(),
                         "fhir_element": " ".join(row["[FINAL] FHIR Element (R4)"].split())}
     return out
