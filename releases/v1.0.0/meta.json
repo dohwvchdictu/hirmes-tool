@@ -1,0 +1,23 @@
+{
+ "ref": "v1.0.0",
+ "ref_type": "tag",
+ "kind": "release",
+ "path": "releases/v1.0.0",
+ "commit": "a5e56e6",
+ "sha": "a5e56e649b6197fd2ee0214220c2dce19f044528",
+ "commit_date": "2026-12-08T05:29:55+08:00",
+ "subject": "Merge pull request #15 from dohwvchdictu/fix/identifier-formats",
+ "built": "2026-12-08 05:30 PHT",
+ "built_iso": "2026-12-07T21:30:34+00:00",
+ "ok": true,
+ "files": {
+  "change_summary": "CHANGE-SUMMARY.md",
+  "scorecard": "index.html"
+ },
+ "version": "v1.0.0",
+ "label": "v1.0.0 \u00b7 commit a5e56e6",
+ "counts": {
+  "criteria": 105,
+  "sub_items": 280
+ }
+}
