@@ -133,8 +133,14 @@ def test_identifier_groups_must_add_up_to_the_layout():
     assert any("philsys: separator needs groups" in m for m in msgs), msgs
 
 
-def test_placeholder_warns_on_branch_and_fails_on_release_tag():
+def test_shipped_ranges_are_adopted():
+    # v1.0.0 adopts 9990 (PhilSys) and 9991 (PhilHealth) as the test ranges, so a release tag passes
     td = load_testdata()
+    assert not any(k.get("placeholder") for k in td["identifiers"].values())
+    assert not run_check(td, "tag", "v1.0.0")[0]
+
+def test_placeholder_warns_on_branch_and_fails_on_release_tag():
+    td = td_with(philsys={"placeholder": True})
     assert any("placeholder" in w for w in run_check(td, "branch", "main")[1])
     assert not run_check(td, "branch", "main")[0]
     assert any("placeholder" in e for e in run_check(td, "tag", "v1.1.0")[0])
