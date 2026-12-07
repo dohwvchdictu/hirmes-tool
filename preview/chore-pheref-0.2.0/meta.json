@@ -3,19 +3,19 @@
  "ref_type": "branch",
  "kind": "branch",
  "path": "preview/chore-pheref-0.2.0",
- "commit": "e97f813",
- "sha": "e97f81350e1c66bef05db992bc248dd179a50ed8",
- "commit_date": "2026-12-08T01:04:33+08:00",
- "subject": "docs: list TS4-04, TS4-05 and the TS4-02 expansion in the release notes and the reference guide",
- "built": "2026-12-08 01:04 PHT",
- "built_iso": "2026-12-07T17:04:51+00:00",
+ "commit": "b179c9c",
+ "sha": "b179c9c67e33660a97d0dc26065cd1c40387912f",
+ "commit_date": "2026-12-08T01:16:21+08:00",
+ "subject": "docs: note the removed provenance notes and the linked data dictionary keys in the release notes",
+ "built": "2026-12-08 01:16 PHT",
+ "built_iso": "2026-12-07T17:16:50+00:00",
  "ok": true,
  "files": {
   "change_summary": "CHANGE-SUMMARY.md",
   "scorecard": "index.html"
  },
  "version": "v1.0.0-rc2+dev",
- "label": "v1.0.0-rc2+dev \u00b7 branch chore/pheref-0.2.0 \u00b7 commit e97f813",
+ "label": "v1.0.0-rc2+dev \u00b7 branch chore/pheref-0.2.0 \u00b7 commit b179c9c",
  "counts": {
   "criteria": 105,
   "sub_items": 280

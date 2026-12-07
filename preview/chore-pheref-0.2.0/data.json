@@ -2,18 +2,18 @@
  "meta": {
   "version": "v1.0.0-rc2+dev",
   "branch": "chore/pheref-0.2.0",
-  "commit": "e97f813",
-  "built": "2026-12-08 01:04 PHT",
-  "built_iso": "2026-12-07T17:04:55+00:00",
+  "commit": "b179c9c",
+  "built": "2026-12-08 01:16 PHT",
+  "built_iso": "2026-12-07T17:16:53+00:00",
   "is_release": false,
-  "label": "v1.0.0-rc2+dev · branch chore/pheref-0.2.0 · commit e97f813",
+  "label": "v1.0.0-rc2+dev · branch chore/pheref-0.2.0 · commit b179c9c",
   "repository": "https://github.com/dohwvchdictu/hirmes-tool",
   "owner": "Department of Health – Western Visayas Center for Health Development",
   "content_license": "CC BY 4.0",
   "code_license": "GPL-3.0-or-later",
   "credit": "Healthcare Interoperability Readiness Matrix for EMR Systems, Department of Health – Western Visayas Center for Health Development, licensed under CC BY 4.0",
   "title": "Healthcare Interoperability Readiness Matrix for EMR Systems",
-  "sha": "e97f81350e1c66bef05db992bc248dd179a50ed8",
+  "sha": "b179c9c67e33660a97d0dc26065cd1c40387912f",
   "default_branch": "main",
   "show_license": false,
   "verify_url": "",
@@ -1762,7 +1762,7 @@
     {
      "id": "L1-03",
      "section": "Interfaces",
-     "title": "Supported FHIR interactions documented per resource (which resources are created, read, updated, searched), for example a CapabilityStatement (Connectathon Issue #3)",
+     "title": "Supported FHIR interactions documented per resource (which resources are created, read, updated, searched), for example a CapabilityStatement",
      "critical": "yes",
      "weight": 2,
      "scoring": "binary",
@@ -1773,6 +1773,9 @@
      "evidence": "CapabilityStatement or equivalent document",
      "developer_guide": "Submit a CapabilityStatement (or equivalent) that lists each FHIR resource used, with its supported interactions (POST, PUT, GET, search) and search parameters.\n\nPurpose: Removes ambiguity about what the system actually sends and receives.\n",
      "validator_guide": "Check that the document lists each resource used in TS1/TS2 with its interactions (POST/PUT/GET/search).",
+     "origin": [
+      "connectathon-issue-3"
+     ],
      "traces": {
       "fhir_traceability": [],
       "technical_baseline": [
@@ -1786,7 +1789,7 @@
       "p": "criteria/L1/L1-03.yaml",
       "l": [
        1,
-       22
+       24
       ],
       "f": {
        "title": [
@@ -1826,8 +1829,8 @@
         16
        ],
        "traces": [
-        17,
-        22
+        19,
+        24
        ]
       },
       "s": {}
@@ -2392,7 +2395,7 @@
     {
      "id": "TS0-03",
      "section": "Terminology",
-     "title": "Invalid codes are handled gracefully: the system prevents a code outside the bound value set, or it clearly shows the SHR's rejection to the user and lets the user correct and resend (Connectathon Issue #25)",
+     "title": "Invalid codes are handled gracefully: the system prevents a code outside the bound value set, or it clearly shows the SHR's rejection to the user and lets the user correct and resend",
      "critical": "yes",
      "weight": 2,
      "scoring": "binary",
@@ -2403,6 +2406,9 @@
      "evidence": "Screenshot of the block / error message + server-side evidence of the rejected and corrected submission",
      "developer_guide": "Use approach (a) or approach (b). The vendor MAY choose the approach.\n(a) Validate coded fields before saving / sending (for example, pick-lists built from the value set, $validate-code). Then a user cannot enter an out-of-value-set code.\n(b) When the SHR rejects the referral, show the user a clear error that names the field. Let the user correct the referral and resend it.\n\nPurpose: Wrong codes never silently enter the referral or the dashboards. Users never have a failed referral that they cannot see.\n",
      "validator_guide": "The Validator (server-side) tries to submit one code outside the value set (for example, for Reason for Referral).\nMet if the EMR blocks / flags the code before sending.\nAlso Met if the EMR shows the SHR's rejection in understandable terms, and the user can correct and resend successfully.\nNot Met if the EMR does not show the error to the user, or if the code is accepted.\n",
+     "origin": [
+      "connectathon-issue-25"
+     ],
      "traces": {
       "fhir_traceability": [],
       "technical_baseline": [],
@@ -2414,7 +2420,7 @@
       "p": "criteria/L2A/TS0-03.yaml",
       "l": [
        1,
-       27
+       29
       ],
       "f": {
        "title": [
@@ -2454,8 +2460,8 @@
         22
        ],
        "traces": [
-        23,
-        27
+        25,
+        29
        ]
       },
       "s": {}
@@ -2691,7 +2697,7 @@
      "validation_role": "Validator + server-side check + Observer",
      "evidence": "Screenshot of each field + registry / server response",
      "developer_guide": "Take PSGC codes from the PSA PSGC release that the DOH announced (SRC-10). Take facility codes from the NHFR (SRC-11). Take practitioner identifiers from the NHWR / PRC (SRC-12). The vendor MAY choose how to access the registry (API, scheduled sync or official download). The release MUST match the DOH server.\n\nPurpose: PSGC and NHFR are critical. The receiving facility finds its referrals by NHFR code (TS2-01). The Level 3 reports group by facility and municipality.\n",
-     "validator_guide": "1. Open each field listed as a sub-item.\n2. Compare the values with the source named in the Terminology & Registry Sources (Reference Guide, Ch. 4).\n3. Server-side check: confirm that the submitted codes exist in that registry / the DOH terminology server.\n4. For NHFR (TS0-06.2): try to type a facility that is not in the NHFR. The system MUST allow the user to select only NHFR facilities (absorbs Rev 6 L4-09).\nMark each sub-item (↳) below. The tool counts Achieved automatically. ★ = critical sub-item. If a ★ sub-item is Not Met (or N/A), the criterion counts as a critical failure.\n",
+     "validator_guide": "1. Open each field listed as a sub-item.\n2. Compare the values with the source named in the Terminology & Registry Sources (Reference Guide, Ch. 4).\n3. Server-side check: confirm that the submitted codes exist in that registry / the DOH terminology server.\n4. For NHFR (TS0-06.2): try to type a facility that is not in the NHFR. The system MUST allow the user to select only NHFR facilities.\nMark each sub-item (↳) below. The tool counts Achieved automatically. ★ = critical sub-item. If a ★ sub-item is Not Met (or N/A), the criterion counts as a critical failure.\n",
      "sub_items": [
       {
        "id": "TS0-06.1",
@@ -2700,7 +2706,7 @@
       },
       {
        "id": "TS0-06.2",
-       "text": "NHFR code: National Health Facility Registry. Facilities are selected only from the NHFR, not free-typed (absorbs Rev 6 L4-09)",
+       "text": "NHFR code: National Health Facility Registry. Facilities are selected only from the NHFR, not free-typed",
        "critical": true
       },
       {
@@ -4536,7 +4542,7 @@
     {
      "id": "TS1-16",
      "section": "Patient matching",
-     "title": "Submitting a referral for an existing patient reuses the existing Patient record: no duplicate patient is created (moved from L4-08, Connectathon Issue #8)",
+     "title": "Submitting a referral for an existing patient reuses the existing Patient record: no duplicate patient is created",
      "critical": "yes",
      "weight": 2,
      "scoring": "count",
@@ -4564,6 +4570,9 @@
        "critical": true
       }
      ],
+     "origin": [
+      "connectathon-issue-8"
+     ],
      "traces": {
       "fhir_traceability": [
        "TR-014",
@@ -4578,7 +4587,7 @@
       "p": "criteria/L2B/TS1-16.yaml",
       "l": [
        1,
-       40
+       42
       ],
       "f": {
        "title": [
@@ -4618,8 +4627,8 @@
         22
        ],
        "traces": [
-        33,
-        40
+        35,
+        42
        ]
       },
       "s": {
@@ -4791,7 +4800,7 @@
     {
      "id": "TS1-T.03",
      "section": "Transaction",
-     "title": "Each resource declares its PH Core / PHeReF profile (meta.profile) (Connectathon Issue #25)",
+     "title": "Each resource declares its PH Core / PHeReF profile (meta.profile)",
      "critical": "no",
      "weight": 1,
      "scoring": "count",
@@ -4869,6 +4878,9 @@
        "critical": false
       }
      ],
+     "origin": [
+      "connectathon-issue-25"
+     ],
      "traces": {
       "fhir_traceability": [
        "TR-050"
@@ -4883,7 +4895,7 @@
       "p": "criteria/L2B/TS1-T.03.yaml",
       "l": [
        1,
-       65
+       67
       ],
       "f": {
        "title": [
@@ -4923,8 +4935,8 @@
         18
        ],
        "traces": [
-        59,
-        65
+        61,
+        67
        ]
       },
       "s": {
@@ -6444,7 +6456,7 @@
     {
      "id": "TS2-13",
      "section": "Status history",
-     "title": "Every status change of the referral is time-stamped and kept: requested, received, accepted / rejected, completed (moved from L4-06, Connectathon Issue #26)",
+     "title": "Every status change of the referral is time-stamped and kept: requested, received, accepted / rejected, completed",
      "critical": "yes",
      "weight": 2,
      "scoring": "count",
@@ -6463,7 +6475,7 @@
       },
       {
        "id": "TS2-13.2",
-       "text": "Received: date/time recorded and kept (absorbs Rev 6 TS2-11.5)",
+       "text": "Received: date/time recorded and kept",
        "critical": true
       },
       {
@@ -6476,6 +6488,9 @@
        "text": "Completed: date/time recorded and kept",
        "critical": true
       }
+     ],
+     "origin": [
+      "connectathon-issue-26"
      ],
      "traces": {
       "fhir_traceability": [
@@ -6492,7 +6507,7 @@
       "p": "criteria/L2C/TS2-13.yaml",
       "l": [
        1,
-       44
+       46
       ],
       "f": {
        "title": [
@@ -6532,8 +6547,8 @@
         22
        ],
        "traces": [
-        36,
-        44
+        38,
+        46
        ]
       },
       "s": {
@@ -6593,7 +6608,7 @@
     {
      "id": "TS4-01",
      "section": "Back-referral",
-     "title": "Receiving facility sends a back-referral that arrives at the original referring facility (moved from L4-01)",
+     "title": "Receiving facility sends a back-referral that arrives at the original referring facility",
      "critical": "yes",
      "weight": 2,
      "scoring": "binary",
@@ -6676,7 +6691,7 @@
     {
      "id": "TS4-02",
      "section": "Back-referral",
-     "title": "Back-referral contains every item that PHeReF 0.2.0 requires (final diagnosis, management, recommendations, home instructions, follow-up date and facility, admission and discharge dates, attending physician) (moved from L4-02)",
+     "title": "Back-referral contains every item that PHeReF 0.2.0 requires (final diagnosis, management, recommendations, home instructions, follow-up date and facility, admission and discharge dates, attending physician)",
      "critical": "subs",
      "weight": 2,
      "scoring": "count",
@@ -6834,7 +6849,7 @@
     {
      "id": "TS4-03",
      "section": "Referral chain",
-     "title": "Multi-tier referral: primary → district → apex preserves the chain (each step linked to the previous) (moved from L4-10)",
+     "title": "Multi-tier referral: primary → district → apex preserves the chain (each step linked to the previous)",
      "critical": "no",
      "weight": 1,
      "scoring": "binary",
@@ -10867,7 +10882,7 @@
      },
      "validation_role": "Validator + server-side check + Observer",
      "evidence": "Screenshots + server-side evidence + fallback record (if manual)",
-     "developer_guide": "Queue referrals made during connection loss and resend them automatically, or provide a documented manual fallback (user manual L1-02.5). After recovery, the referral MUST arrive once, with the original date/time referred (absorbs Rev 6 TEC-06).\n\nPurpose: Referrals continue during outages without loss or duplication.\n",
+     "developer_guide": "Queue referrals made during connection loss and resend them automatically, or provide a documented manual fallback (user manual L1-02.5). After recovery, the referral MUST arrive once, with the original date/time referred.\n\nPurpose: Referrals continue during outages without loss or duplication.\n",
      "validator_guide": "1. TD-D10: disconnect the network. Create and send a referral. Then reconnect.\n2. TD-D11: interrupt the connection while a send is in progress (for example, disable the network adapter immediately after Send).\n3. Met per sub-item if both conditions are true after recovery:\n(a) exactly one copy is on the SHR with the original authoredOn.\n(b) the user was told the status (queued / failed / sent).\nMark each sub-item (↳) below. The tool counts Achieved automatically. ★ = critical sub-item. If a ★ sub-item is Not Met (or N/A), the criterion counts as a critical failure.\nServer-side evidence is any one of these items:\n(a) The Interoperability Layer transaction log (for example, OpenHIM).\n(b) An Inferno / official FHIR validator report.\n(c) The raw FHIR request / response payload that the developer provides and that is captured during the session.\n",
      "sub_items": [
       {
@@ -11666,7 +11681,7 @@
     {
      "id": "L4-05",
      "section": "Maturity · Attachments",
-     "title": "Attachments (for example, laboratory result PDF) sent with the referral can be opened at the receiving facility (Connectathon Issue #23)",
+     "title": "Attachments (for example, laboratory result PDF) sent with the referral can be opened at the receiving facility",
      "critical": "no",
      "weight": 1,
      "scoring": "binary",
@@ -11677,6 +11692,9 @@
      "evidence": "Screenshot of opened file",
      "developer_guide": "Store and retrieve attachments (for example, laboratory result PDF) so that they open at the receiving facility.\n\nPurpose: Lab results travel with the patient.\n",
      "validator_guide": "Attach the Test Data lab file (TS1-09). Met if it opens correctly at the receiving EMR.",
+     "origin": [
+      "connectathon-issue-23"
+     ],
      "traces": {
       "fhir_traceability": [
        "TR-034"
@@ -11690,7 +11708,7 @@
       "p": "criteria/L4/L4-05.yaml",
       "l": [
        1,
-       22
+       24
       ],
       "f": {
        "title": [
@@ -11730,8 +11748,8 @@
         16
        ],
        "traces": [
-        17,
-        22
+        19,
+        24
        ]
       },
       "s": {}
@@ -11740,7 +11758,7 @@
     {
      "id": "L4-11",
      "section": "Maturity · Workflow",
-     "title": "Referral can be cancelled/revoked by the referring facility, and the receiving facility sees the cancellation (Connectathon Issue #19)",
+     "title": "Referral can be cancelled/revoked by the referring facility, and the receiving facility sees the cancellation",
      "critical": "no",
      "weight": 1,
      "scoring": "binary",
@@ -11751,6 +11769,9 @@
      "evidence": "Screenshots at both EMRs",
      "developer_guide": "Support cancel / revoke of a referral, and send the status to the receiving facility (if the IG version supports it).\n\nPurpose: This prevents facilities from preparing for patients who are not coming.\n",
      "validator_guide": "Cancel one test referral. Met if the receiving EMR shows it as cancelled. If the tested IG version does not support it yet, mark N/A with the reason.",
+     "origin": [
+      "connectathon-issue-19"
+     ],
      "traces": {
       "fhir_traceability": [],
       "technical_baseline": [],
@@ -11762,7 +11783,7 @@
       "p": "criteria/L4/L4-11.yaml",
       "l": [
        1,
-       21
+       23
       ],
       "f": {
        "title": [
@@ -11802,8 +11823,8 @@
         16
        ],
        "traces": [
-        17,
-        21
+        19,
+        23
        ]
       },
       "s": {}
