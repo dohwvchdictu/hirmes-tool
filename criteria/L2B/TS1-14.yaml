@@ -9,7 +9,7 @@ automation:
   mode_default: automated
 validation_role: Validator
 evidence: Screenshot (OPTIONAL)
-developer_guide: Capture the field in the EMR. This criterion is not scored until the TDG defines its FHIR element (IG v0.1 defines none).
+developer_guide: Capture the field in the EMR. This criterion is not scored until the TDG defines its FHIR element (PHeReF 0.2.0 maps it two ways, to ServiceRequest.occurrence[x] in the profile and to Task.authoredOn in the data dictionary).
 validator_guide: Record only whether the field exists in the EMR and where the EMR sends it, if anywhere (for information).
 traces:
   fhir_traceability:

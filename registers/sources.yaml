@@ -99,7 +99,7 @@ entries:
   retrieval_method_allowed: Runtime look-up, scheduled sync or cached copy (vendor's choice); endpoint must be configurable
   requirement: Required
   tested_in: TS0-02.3
-  notes_doh_decision: 'Rev 7 note: the 9 Sep 2026 v0.1.0 build does not profile ServiceRequest.priority (base RequestPriority only); EReferralPriority exists only in the workflow-branch build — TDG to confirm (see FHIR Traceability TR-025).'
+  notes_doh_decision: 'Rev 7 note, still true in PHeReF 0.2.0: the profile does not profile ServiceRequest.priority (base RequestPriority only); EReferralPriority exists only in the workflow-branch build — TDG to confirm (see FHIR Traceability TR-025).'
 - ref: SRC-10
   group: Registry
   source_authority: PSA — Philippine Standard Geographic Code (PSGC)

@@ -348,6 +348,9 @@ TS2-2.xx and TS2-T.xx ranges (audit §10, item 1).
 
 ### Corrections
 
+- **PHeReF 0.2.0** (release of 7 Dec 2026): pin it in `dependencies.yaml`. PH Core stays at 0.2.1. The new back-referral profiles and the data dictionary rows BREF-01 to BREF-34 are in the traceability register as TR-051 to TR-058
+- **TS1-T.04, TS4-03**: An onward referral replaces the previous one (ServiceRequest.replaces). The forwarded Task is rejected with businessStatus referred-onward. ServiceRequest.basedOn is only the back-referral link in PHeReF 0.2.0 (decision D-009)
+- **TS4-01, TS4-02**: Follow the back-referral of PHeReF 0.2.0: ERefBackReferralServiceRequest based on the forward referral, the final diagnosis in reasonReference, the follow-up instructions in patientInstruction, and a Task that the destination facility changes to received. The forward Task is completed, with output to the back-referral
 - **TS1-06.2**: Map Referral Category to ServiceRequest.category, SNOMED CT 73770003 Emergency / 440655000 Outpatient (was ServiceRequest.priority)
 - **TS1-06.4**: Map Reason for Referral to ServiceRequest.reasonCode (was ServiceRequest.category)
 - **TS1-10**: Map Treatment Given to MedicationAdministration or Procedure (was Procedure.note) (TR-035)
