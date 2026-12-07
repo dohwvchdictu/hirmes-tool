@@ -108,8 +108,29 @@ def test_schema_rejects_two_generators():
 
 
 def test_identifier_example_matches_pattern_and_prefix():
-    msgs = run_check(td_with(philsys={"example": "123400420017"}))[0]
-    assert any("philsys: example 123400420017 does not start with the test prefix 9990" in m for m in msgs), msgs
+    msgs = run_check(td_with(philsys={"example": "1234-0042-0000-0017"}))[0]
+    assert any("philsys: example 1234-0042-0000-0017 does not start with the test prefix 9990" in m for m in msgs), msgs
+
+
+def test_identifier_formats_follow_ph_core():
+    # PH Core 0.2.1 examples: PhilSys ID 1234-5678-9101-1213 (16 digits, 4-4-4-4), PhilHealth ID 63-584789845-5 (12 digits, 2-9-1)
+    k = load_testdata()["identifiers"]
+    assert re.fullmatch(k["philsys"]["pattern"], "1234-5678-9101-1213") and re.fullmatch(k["philhealth"]["pattern"], "63-584789845-5")
+    assert not re.fullmatch(k["philsys"]["pattern"], "999000420017") and not re.fullmatch(k["philhealth"]["pattern"], "999100420017")
+    for kind, groups in (("philsys", [4, 4, 4, 4]), ("philhealth", [2, 9, 1])):
+        lay = k[kind]["layout"]
+        assert lay["groups"] == groups and lay["separator"] == "-", kind
+        digits = k[kind]["example"].replace("-", "")
+        assert digits.startswith(lay["prefix"]) and len(digits) == sum(groups) == len(lay["prefix"]) + lay["org_digits"] + lay["serial_digits"]
+        assert "-".join(digits[sum(groups[:i]):sum(groups[:i + 1])] for i in range(len(groups))) == k[kind]["example"], kind
+
+
+def test_identifier_groups_must_add_up_to_the_layout():
+    msgs = run_check(td_with(philsys={"layout": {"prefix": "9990", "org_digits": 4, "serial_digits": 8, "check": "none",
+                                                 "groups": [4, 4, 4, 3], "separator": "-"}}))[0]
+    assert any("philsys: groups add up to 15 digits, the layout gives 16" in m for m in msgs), msgs
+    msgs = run_check(td_with(philsys={"layout": {"prefix": "9990", "org_digits": 4, "serial_digits": 8, "check": "none", "separator": "-"}}))[0]
+    assert any("philsys: separator needs groups" in m for m in msgs), msgs
 
 
 def test_placeholder_warns_on_branch_and_fails_on_release_tag():
@@ -561,8 +582,10 @@ def test_no_identifier_outside_its_range():
             ref = gen["same"]
             target = fields[tuple(ref.split(":"))] if ":" in ref else fields[(unit, ref)]
             assert target["gen"].get("identifier", {}).get("kind") in (None, *kinds), (unit, key)
-        for text in re.findall(r"\b[0-9]{12}\b|\bTD[0-9A-Z]{6}\b", json.dumps(gen.get("const", ""))):   # a literal identifier
-            prefix = {"TD": "tag", "9990": "philsys", "9991": "philhealth"}.get(text[:4]) or {"TD": "tag"}.get(text[:2])
+        literal = r"\b[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{4}\b|\b[0-9]{2}-[0-9]{9}-[0-9]\b|\b[0-9]{12,16}\b|\bTD[0-9A-Z]{6}\b"
+        for text in re.findall(literal, json.dumps(gen.get("const", ""))):   # a literal identifier
+            digits = text.replace("-", "")
+            prefix = {"TD": "tag", "9990": "philsys", "9991": "philhealth"}.get(digits[:4]) or {"TD": "tag"}.get(text[:2])
             assert prefix and re.fullmatch(kinds[prefix]["pattern"], text), (unit, key, text)
     for kind, k in kinds.items():
         assert re.fullmatch(k["pattern"], k["example"]), kind

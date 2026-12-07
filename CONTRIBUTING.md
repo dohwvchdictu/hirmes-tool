@@ -138,6 +138,9 @@ values. Edit a rule in one commit: `feat(testdata): <what changed>`.
   write of ACHIEVE to the SHR succeeded. A scenario with a `same` value that points to an item of a scenario that has `after`, that the
   registrant sends or that the registrant updates MUST have `after` too, so the order runs through the whole arc. When the `same` value
   points to a scenario that the registrant sends, `after` is that scenario.
+- An identifier `pattern` MUST follow the format of the pinned PH Core: PhilSys `1234-5678-9101-1213` (four groups of
+  four digits), PhilHealth `63-584789845-5` (two, nine and one digits). A `layout` with a `separator` MUST have `groups`.
+  The groups MUST add up to the characters of the layout, and the `example` MUST follow them.
 - `check.py` gives a warning for a placeholder range. It gives an error for a placeholder range on a release
   tag. A tag with `-rc` is not a release tag.
 - `python tests/test_testdata.py` tests these rules. After you change a pin in `dependencies.yaml`, run

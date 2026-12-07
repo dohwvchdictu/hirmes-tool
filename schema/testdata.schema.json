@@ -43,7 +43,11 @@
             "org_digits": {"type": "integer", "minimum": 0},
             "serial_digits": {"type": "integer", "minimum": 1},
             "check": {"enum": ["none", "luhn"]},
-            "alphabet": {"type": "string", "minLength": 2}
+            "alphabet": {"type": "string", "minLength": 2},
+            "groups": {"type": "array", "items": {"type": "integer", "minimum": 1}, "minItems": 2,
+                       "description": "Lengths of the digit groups, in order (PhilSys 4-4-4-4). They add up to the digits of the layout."},
+            "separator": {"type": "string", "minLength": 1, "maxLength": 1,
+                          "description": "The character between two groups, for example '-'. Needs groups."}
           }
         },
         "placeholder": {"type": "boolean"},
