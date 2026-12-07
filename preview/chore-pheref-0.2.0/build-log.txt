@@ -18,8 +18,8 @@ TOTAL       105       28      65   280     4    101
 
 0 error(s), 2 warning(s).
 
-$ scripts/build_web.py --out /tmp/tmppuf8uvmc/out
-Wrote web scorecard to /tmp/tmppuf8uvmc/out
+$ scripts/build_web.py --out /tmp/tmpgpoauxvz/out
+Wrote web scorecard to /tmp/tmpgpoauxvz/out
 
-$ scripts/change_summary.py --to b179c9c67e33660a97d0dc26065cd1c40387912f --out /tmp/tmppuf8uvmc/out/CHANGE-SUMMARY.md --label branch chore/pheref-0.2.0
-Wrote /tmp/tmppuf8uvmc/out/CHANGE-SUMMARY.md
+$ scripts/change_summary.py --to 4d275cb57666a73cbd809656a0e255fca304bddd --out /tmp/tmpgpoauxvz/out/CHANGE-SUMMARY.md --label branch chore/pheref-0.2.0
+Wrote /tmp/tmpgpoauxvz/out/CHANGE-SUMMARY.md

@@ -17,7 +17,7 @@
 - **TS2-11** developer's guide updated; traces updated
 - **TS2-13** title updated; sub-item TS2-13.2 text updated
 - **TS4-01** title updated; developer's guide updated; validator's guide updated; traces updated
-- **TS4-02** title updated; critical no → subs; weight 1 → 2; evidence updated; developer's guide updated; validator's guide updated; sub-item TS4-02.7 added; sub-item TS4-02.5 added (★); sub-item TS4-02.8 added; sub-item TS4-02.4 added; sub-item TS4-02.6 added; sub-item TS4-02.3 text updated; sub-item TS4-02.1 text updated; sub-item TS4-02.1 ★ added; sub-item TS4-02.2 text updated; traces updated
+- **TS4-02** title updated; critical no → subs; weight 1 → 2; evidence updated; developer's guide updated; validator's guide updated; sub-item TS4-02.4 added; sub-item TS4-02.7 added; sub-item TS4-02.6 added; sub-item TS4-02.8 added; sub-item TS4-02.5 added (★); sub-item TS4-02.2 text updated; sub-item TS4-02.3 text updated; sub-item TS4-02.1 text updated; sub-item TS4-02.1 ★ added; traces updated
 - **TS4-03** title updated; developer's guide updated; validator's guide updated
 - **TS3-05** developer's guide updated
 - **L4-05** title updated
@@ -29,7 +29,10 @@
 
 ## Policy
 
-- None
+- Policy status: Proposed → Approved
+- Policy approved by: — → DOH Western Visayas CHD
+- Policy date approved: — → 2026-12-08
+- Policy reference: — → https://wv.doh.gov.ph/
 
 ## Impact on counts
 

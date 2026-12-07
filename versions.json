@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07T17:16:54+00:00",
+ "generated": "2026-12-07T17:49:40+00:00",
  "repository": "https://github.com/dohwvchdictu/hirmes-tool",
  "latest": "v1.0.0-rc2",
  "releases": [],
@@ -59,19 +59,19 @@
    "ref_type": "branch",
    "kind": "branch",
    "path": "preview/chore-pheref-0.2.0",
-   "commit": "b179c9c",
-   "sha": "b179c9c67e33660a97d0dc26065cd1c40387912f",
-   "commit_date": "2026-12-08T01:16:21+08:00",
-   "subject": "docs: note the removed provenance notes and the linked data dictionary keys in the release notes",
-   "built": "2026-12-08 01:16 PHT",
-   "built_iso": "2026-12-07T17:16:50+00:00",
+   "commit": "4d275cb",
+   "sha": "4d275cb57666a73cbd809656a0e255fca304bddd",
+   "commit_date": "2026-12-08T01:49:15+08:00",
+   "subject": "policy!: approve the scoring thresholds and the L2D expansion (DOH Western Visayas CHD, 8 Dec 2026)",
+   "built": "2026-12-08 01:49 PHT",
+   "built_iso": "2026-12-07T17:49:35+00:00",
    "ok": true,
    "files": {
     "change_summary": "CHANGE-SUMMARY.md",
     "scorecard": "index.html"
    },
    "version": "v1.0.0-rc2+dev",
-   "label": "v1.0.0-rc2+dev \u00b7 branch chore/pheref-0.2.0 \u00b7 commit b179c9c",
+   "label": "v1.0.0-rc2+dev \u00b7 branch chore/pheref-0.2.0 \u00b7 commit 4d275cb",
    "counts": {
     "criteria": 105,
     "sub_items": 280
