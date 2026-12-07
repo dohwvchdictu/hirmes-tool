@@ -2,18 +2,18 @@
  "meta": {
   "version": "v1.0.0-rc3+dev",
   "branch": "fix/identifier-formats",
-  "commit": "876d45d",
-  "built": "2026-12-08 05:24 PHT",
-  "built_iso": "2026-12-07T21:24:20+00:00",
+  "commit": "aaabeae",
+  "built": "2026-12-08 05:28 PHT",
+  "built_iso": "2026-12-07T21:28:44+00:00",
   "is_release": false,
-  "label": "v1.0.0-rc3+dev · branch fix/identifier-formats · commit 876d45d",
+  "label": "v1.0.0-rc3+dev · branch fix/identifier-formats · commit aaabeae",
   "repository": "https://github.com/dohwvchdictu/hirmes-tool",
   "owner": "Department of Health – Western Visayas Center for Health Development",
   "content_license": "CC BY 4.0",
   "code_license": "GPL-3.0-or-later",
   "credit": "Healthcare Interoperability Readiness Matrix for EMR Systems, Department of Health – Western Visayas Center for Health Development, licensed under CC BY 4.0",
   "title": "Healthcare Interoperability Readiness Matrix for EMR Systems",
-  "sha": "876d45da7d537625cbc03a3e24762d9f11e3ccfd",
+  "sha": "aaabeae32bb274db67e3f3cd2c2d5ce3ee92bec3",
   "default_branch": "main",
   "show_license": false,
   "verify_url": "",
@@ -11931,7 +11931,7 @@
      ],
      "separator": "-"
     },
-    "placeholder": true,
+    "placeholder": false,
     "example": "9990-0042-0000-0017",
     "system": "http://philsys.gov.ph/fhir/Identifier/philsys-id"
    },
@@ -11950,7 +11950,7 @@
      ],
      "separator": "-"
     },
-    "placeholder": true,
+    "placeholder": false,
     "example": "99-910042001-7",
     "system": "http://philhealth.gov.ph/fhir/Identifier/philhealth-id"
    },
