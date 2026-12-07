@@ -1,33 +1,51 @@
 id: TS4-02
 status: active
 section: Back-referral
-title: 'Back-referral contains: (1) final diagnosis/outcome, (2) treatment given, (3) follow-up instructions/recommendations (moved from L4-02)'
-critical: 'no'
-weight: 1
+title: Back-referral contains every item that PHeReF 0.2.0 requires (final diagnosis, management, recommendations, home instructions, follow-up date and facility, admission and discharge dates, attending physician) (moved from L4-02)
+critical: subs
+weight: 2
 scoring: count
 automation:
   mode_default: manual
 validation_role: Validator + server-side check + Observer
-evidence: Screenshot
+evidence: SHR resources of the back-referral + screenshot
 developer_guide: |
-  Include final diagnosis/outcome, treatment given and follow-up instructions in the back-referral of TS4-01, as PHeReF 0.2.0 specifies:
+  Include in the back-referral of TS4-01 every item that the PHeReF 0.2.0 data dictionary marks as required (rows BREF-01 to BREF-34):
   (1) final diagnosis: ServiceRequest.reasonReference to an ERefCondition with category encounter-diagnosis and verificationStatus confirmed (BREF-18);
-  (2) treatment given: the action taken or management, an ERefProcedure in ServiceRequest.supportingInfo with Procedure.note (BREF-19);
-  (3) follow-up instructions: ServiceRequest.patientInstruction, with the recommendations, the home instructions, the follow-up visit date and the follow-up facility, each on its own labelled line (BREF-22, BREF-29 to BREF-31).
+  (2) action taken or management: an ERefProcedure in ServiceRequest.supportingInfo, with Procedure.note (BREF-19);
+  (3) to (6) ServiceRequest.patientInstruction, with one labelled line for each item: the recommendations for further care (BREF-22), the home instructions (BREF-29), the follow-up visit date (BREF-30) and the follow-up facility (BREF-31);
+  (7) the date of admission and the date of discharge: Encounter.period.start and Encounter.period.end of the ERefBackReferralEncounter (BREF-01, BREF-02);
+  (8) the back-referring attending physician and role: ServiceRequest.requester, an ERefPractitionerRole with the Practitioner and the role code (BREF-04, BREF-05).
+  The optional items (physical examination findings, initial impression, tests and results, discharge medications, treatment regimen, remarks) MAY be sent. They are not scored.
 
   Purpose: The home facility has what it needs to continue care.
 validator_guide: |
-  Count the 3 elements that are present and correct. Check the back-referral TD-A20 on the SHR (the registrant sends it) and the back-referral TD-A06 at the EMR of the registrant (the registrant gets it). The elements are the final diagnosis (ServiceRequest.reasonReference), the treatment given (Procedure.note of the action taken) and the follow-up instructions (ServiceRequest.patientInstruction).
-  Mark each sub-item (↳) below. The tool counts Achieved automatically.
+  Count the 8 items that are present and correct. Check the back-referral TD-A20 on the SHR (the registrant sends it) and the back-referral TD-A06 at the EMR of the registrant (the registrant gets it). The follow-up items are the labelled lines of ServiceRequest.patientInstruction.
+  Mark each sub-item (↳) below. The tool counts Achieved automatically. ★ = critical sub-item. If a ★ sub-item is Not Met (or N/A), the criterion counts as a critical failure.
 sub_items:
 - id: TS4-02.1
-  text: Final diagnosis / outcome
-  critical: false
+  text: 'Final diagnosis: a confirmed encounter-diagnosis Condition in ServiceRequest.reasonReference (BREF-18)'
+  critical: true
 - id: TS4-02.2
-  text: Treatment given
+  text: 'Action taken / management: Procedure.note of a Procedure in ServiceRequest.supportingInfo (BREF-19)'
   critical: false
 - id: TS4-02.3
-  text: Follow-up instructions / recommendations
+  text: 'Recommendations for further care: a line of ServiceRequest.patientInstruction (BREF-22)'
+  critical: false
+- id: TS4-02.4
+  text: 'Home instructions: a line of ServiceRequest.patientInstruction (BREF-29)'
+  critical: false
+- id: TS4-02.5
+  text: 'Follow-up visit date: a line of ServiceRequest.patientInstruction (BREF-30)'
+  critical: true
+- id: TS4-02.6
+  text: 'Follow-up facility: a line of ServiceRequest.patientInstruction (BREF-31)'
+  critical: false
+- id: TS4-02.7
+  text: 'Date of admission and date of discharge: Encounter.period of the ERefBackReferralEncounter (BREF-01, BREF-02)'
+  critical: false
+- id: TS4-02.8
+  text: 'Back-referring attending physician and role: the ERefPractitionerRole in ServiceRequest.requester (BREF-04, BREF-05)'
   critical: false
 history:
 - moved_from: L4-02
@@ -37,6 +55,8 @@ traces:
   - TR-053
   - TR-054
   - TR-055
+  - TR-056
+  - TR-059
   technical_baseline: []
   sources: []
   ig_requirements: []

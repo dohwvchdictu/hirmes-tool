@@ -14,10 +14,10 @@ developer_guide: |
 
   Purpose: This closes the care loop: the patient's home facility knows what happened.
 validator_guide: |
-  Use arc 3 of the vascular chain. The registrant is the apex hospital. ACHIEVE seeds hops 1 and 2 (TD-A16, TD-A17). Hop 3 (TD-A18) arrives at the registrant. The registrant completes it (TD-A19) and sends the back-referral TD-A20. For the receiving side, use arc 1: the back-referral TD-A06 arrives at the registrant, which is the first facility of that arc. Met if all of these are true:
+  Use arc 3 of the vascular chain. The registrant is the apex hospital. ACHIEVE seeds hops 1 and 2 (TD-A16, TD-A17). Hop 3 (TD-A18) arrives at the registrant. The registrant accepts it (TD-A19) and sends the back-referral TD-A20. TS4-05 tests the destination side, TS4-02 the content and TS4-04 the profile validation. Met if all of these are true:
   (a) The back-referral TD-A20 is on the SHR, it declares the ERefBackReferralServiceRequest profile, and it is addressed to the first facility of arc 3 (ServiceRequest.performer is the referring facility of TD-A16).
   (b) ServiceRequest.basedOn references the referral that it answers, TD-A18. The Task of TD-A18 is completed, with output that references the back-referral.
-  (c) In arc 1, the back-referral TD-A06 appears at the EMR of the registrant, and the registrant changes its Task to received. The follow-up visit TD-A07 links to it.
+  (c) The Task of the back-referral has code back-referral, status requested and focus on the back-referral.
 history:
 - moved_from: L4-01
   decision: ACHIEVE decision C5 (2 Dec 2026)
@@ -26,7 +26,6 @@ traces:
   - TR-051
   - TR-052
   - TR-056
-  - TR-057
   - TR-058
   technical_baseline: []
   sources: []

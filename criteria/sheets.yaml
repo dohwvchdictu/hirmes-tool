@@ -90,13 +90,15 @@ sheets:
 - key: L2D
   tab: L2-D TS4-Back-referral
   title: Level 2D — TS4 Back-referral & Referral Chain
-  intro: These criteria are required for Level 2. PHeReF 0.2.0 models the back-referral (ERefBackReferralServiceRequest, ERefBackReferralEncounter). The receiving facility sends a new ServiceRequest on the back-referral profile and a Task with status requested. ServiceRequest.basedOn MUST reference the forward referral that it answers. ServiceRequest.performer is the destination facility, usually the facility that sent the forward referral. The final diagnosis is ServiceRequest.reasonReference. The follow-up instructions are ServiceRequest.patientInstruction. The destination facility changes the Task of the back-referral to received. In a referral chain, each onward referral links to the previous one with ServiceRequest.replaces (TS1-T.04), because PHeReF uses ServiceRequest.basedOn for the back-referral only. The Validator verifies every item with server-side evidence and with screenshots at both EMRs.
+  intro: These criteria are required for Level 2. PHeReF 0.2.0 models the back-referral (ERefBackReferralServiceRequest, ERefBackReferralEncounter). The receiving facility sends a new ServiceRequest on the back-referral profile and a Task with status requested. ServiceRequest.basedOn MUST reference the forward referral that it answers. ServiceRequest.performer is the destination facility, usually the facility that sent the forward referral. The final diagnosis is ServiceRequest.reasonReference. The follow-up instructions are ServiceRequest.patientInstruction. The destination facility changes the Task of the back-referral to received. TS4-02 checks every back-referral item that the PHeReF 0.2.0 data dictionary marks as required, TS4-04 checks the profile validation and TS4-05 checks the destination side. In a referral chain, each onward referral links to the previous one with ServiceRequest.replaces (TS1-T.04), because PHeReF uses ServiceRequest.basedOn for the back-referral only. The Validator verifies every item with server-side evidence and with screenshots at both EMRs.
   note: 'Count criteria: mark each sub-item (rows marked ↳). The tool calculates Required, Achieved, Result and Outstanding automatically.'
   report_heading: LEVEL 2D — TS4 BACK-REFERRAL & REFERRAL CHAIN
   order:
   - TS4-01
   - TS4-02
   - TS4-03
+  - TS4-04
+  - TS4-05
 - key: L3
   tab: L3 Reports
   title: Level 3 — Report Generation & Dashboard

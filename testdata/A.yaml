@@ -442,7 +442,7 @@ scenarios:
 - id: TD-A06
   status: active
   purpose: Arc 1, hop 4. The back-referral of the apex hospital arrives at the registrant, the first facility of the arc. It is based on hop 3, the referral that it answers. It states the final diagnosis, the treatment given and the follow-up instructions. The apex hospital sets the Task of hop 3 to completed, with output to the back-referral.
-  exercises: ["TS4-01", "TS4-02", "TS4-03", "TS2-02", "TS2-04"]
+  exercises: ["TS4-02", "TS4-03", "TS4-05.1", "TS4-05.2", "TS2-02", "TS2-04"]
   repeat: 1
   awaits: receive
   after: TD-A05
@@ -519,7 +519,7 @@ scenarios:
 - id: TD-A07
   status: active
   purpose: Arc 1, follow-up visit. The registrant changes the Task of the back-referral (TD-A06) to received (BREF-34) and sees the patient again. The visit is based on the back-referral.
-  exercises: ["TS4-01", "TS2-11.1", "TS2-13"]
+  exercises: ["TS4-05.3", "TS2-11.1", "TS2-13"]
   repeat: 1
   awaits: update
   after: TD-A06
@@ -1262,7 +1262,7 @@ scenarios:
 - id: TD-A20
   status: active
   purpose: Arc 3, hop 4. After the arterial duplex study, the registrant sends the back-referral to the first facility of the arc (the primary care facility of TD-A16). It is based on hop 3, the referral that it answers. It states the final diagnosis, the treatment given and the follow-up instructions. The registrant sets the Task of TD-A18 to completed, with output to the back-referral. The primary care facility, a counterpart, changes the Task of the back-referral to received.
-  exercises: ["TS4-01", "TS4-02", "TS4-03", "TS1-06", "TS2-11.4"]
+  exercises: ["TS4-01", "TS4-02", "TS4-03", "TS4-04", "TS1-06", "TS2-11.4"]
   repeat: 1
   awaits: send
   after: TD-A19

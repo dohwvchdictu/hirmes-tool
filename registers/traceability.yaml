@@ -957,7 +957,7 @@ entries:
     note: REF-18 (Referred / forwarded) is Task.status rejected + businessStatus referred-onward. ServiceRequest.basedOn is the back-referral link (D-009), so an onward referral uses ServiceRequest.replaces.
 - id: TR-050
   data_requirement: Profile declaration (all resources)
-  criteria: TS1 TS1-T.03 · TS1-T.02
+  criteria: TS1 TS1-T.03 · TS1-T.02 · TS4 TS4-04
   resource_profile: |
     All
     —
@@ -974,7 +974,7 @@ entries:
     reason: meta.profile applies to every resource; it is not one profile element and has no requirement key.
 - id: TR-051
   data_requirement: Back-referral link to the forward referral ★
-  criteria: TS4 TS4-01 · TS4-03
+  criteria: TS4 TS4-01 · TS4-03 · TS4-04 · TS4-05.1
   resource_profile: |
     ServiceRequest
     ereferral-back-referral-service-request
@@ -1011,7 +1011,7 @@ entries:
       elements: [ServiceRequest.performer, ServiceRequest.authoredOn]
 - id: TR-053
   data_requirement: Back-referral final diagnosis
-  criteria: TS4 TS4-02.1
+  criteria: TS4 TS4-02.1 · TS4-05.2
   resource_profile: |
     ServiceRequest, Condition
     ereferral-back-referral-service-request, ereferral-condition
@@ -1031,7 +1031,7 @@ entries:
       elements: [Condition.code, Condition.verificationStatus]
 - id: TR-054
   data_requirement: Back-referral treatment given (action taken / management)
-  criteria: TS4 TS4-02.2
+  criteria: TS4 TS4-02.2 · TS4-05.2
   resource_profile: |
     ServiceRequest, Procedure
     ereferral-back-referral-service-request, ereferral-procedure
@@ -1051,7 +1051,7 @@ entries:
       elements: [Procedure.note]
 - id: TR-055
   data_requirement: Back-referral recommendations and follow-up instructions
-  criteria: TS4 TS4-02.3
+  criteria: TS4 TS4-02.3 · TS4-02.4 · TS4-02.5 · TS4-02.6 · TS4-05.2
   resource_profile: |
     ServiceRequest
     ereferral-back-referral-service-request
@@ -1069,7 +1069,7 @@ entries:
       elements: [ServiceRequest.patientInstruction]
 - id: TR-056
   data_requirement: Back-referral encounter (admission and discharge)
-  criteria: TS4 TS4-01
+  criteria: TS4 TS4-01 · TS4-02.7 · TS4-04
   resource_profile: |
     Encounter
     ereferral-back-referral-encounter
@@ -1087,7 +1087,7 @@ entries:
       elements: [Encounter.basedOn, Encounter.period]
 - id: TR-057
   data_requirement: Back-referral received at the destination facility
-  criteria: TS4 TS4-01
+  criteria: TS4 TS4-05.3
   resource_profile: |
     Task
     ereferral-task
@@ -1122,3 +1122,23 @@ entries:
     - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-task
       elements: [Task.status, Task.output]
     reason: The page Capturing Referral State of PHeReF 0.2.0 defines it. The data dictionary has no row for Task.output.
+- id: TR-059
+  data_requirement: Back-referring attending physician and role
+  criteria: TS4 TS4-02.8
+  resource_profile: |
+    ServiceRequest, PractitionerRole
+    ereferral-back-referral-service-request, ereferral-practitioner-role
+  element: ServiceRequest.requester → PractitionerRole (Practitioner, role code)
+  card: 1..1 MS
+  binding_fixed: required — PHeReF VS practitioner-role
+  source: —
+  expected: Accepted (2xx); value on SHR = Test Data; $validate 0 errors (TS1-T.02)
+  status_notes: Confirmed (PHeReF 0.2.0)
+  ig_trace:
+    status: mapped
+    requirements: [BREF-04, BREF-05]
+    targets:
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-back-referral-service-request
+      elements: [ServiceRequest.requester]
+    - profile: https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-practitioner-role
+      elements: [PractitionerRole.practitioner, PractitionerRole.code]
