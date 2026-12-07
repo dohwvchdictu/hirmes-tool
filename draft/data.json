@@ -1,19 +1,19 @@
 {
  "meta": {
-  "version": "unreleased draft",
+  "version": "v1.0.0-rc2+dev",
   "branch": "main",
-  "commit": "04f0d94",
-  "built": "2026-12-02 16:44 PHT",
-  "built_iso": "2026-12-02T08:44:55+00:00",
+  "commit": "3293e6e",
+  "built": "2026-12-08 02:06 PHT",
+  "built_iso": "2026-12-07T18:06:48+00:00",
   "is_release": false,
-  "label": "unreleased draft · branch main · commit 04f0d94",
+  "label": "v1.0.0-rc2+dev · branch main · commit 3293e6e",
   "repository": "https://github.com/dohwvchdictu/hirmes-tool",
   "owner": "Department of Health – Western Visayas Center for Health Development",
   "content_license": "CC BY 4.0",
   "code_license": "GPL-3.0-or-later",
   "credit": "Healthcare Interoperability Readiness Matrix for EMR Systems, Department of Health – Western Visayas Center for Health Development, licensed under CC BY 4.0",
   "title": "Healthcare Interoperability Readiness Matrix for EMR Systems",
-  "sha": "04f0d940410d863d9d0768032a2bf43752d3acf4",
+  "sha": "3293e6ec8318cc33aa15b27fbf910427cea3183a",
   "default_branch": "main",
   "show_license": false,
   "verify_url": "",
@@ -27,10 +27,10 @@
  },
  "scoring": {
   "policy": {
-   "status": "Proposed",
-   "approved_by": "",
-   "date_approved": "",
-   "reference": ""
+   "status": "Approved",
+   "approved_by": "DOH Western Visayas CHD",
+   "date_approved": "2026-12-08",
+   "reference": "https://wv.doh.gov.ph/"
   },
   "thresholds": {
    "L0": 0.9,
@@ -664,7 +664,7 @@
      {
       "key": "ph_core",
       "label": "PH Core IG version",
-      "help": "PH Core IG version tested, e.g. 0.2.0.",
+      "help": "PH Core IG version tested, e.g. 0.2.1.",
       "src": {
        "l": [
         124,
@@ -685,7 +685,7 @@
      {
       "key": "pheref",
       "label": "PHeReF IG version",
-      "help": "PHeReF IG version tested, e.g. 0.1.0.",
+      "help": "PHeReF IG version tested, e.g. 0.2.0.",
       "src": {
        "l": [
         127,
@@ -1762,7 +1762,7 @@
     {
      "id": "L1-03",
      "section": "Interfaces",
-     "title": "Supported FHIR interactions documented per resource (which resources are created, read, updated, searched), for example a CapabilityStatement (Connectathon Issue #3)",
+     "title": "Supported FHIR interactions documented per resource (which resources are created, read, updated, searched), for example a CapabilityStatement",
      "critical": "yes",
      "weight": 2,
      "scoring": "binary",
@@ -1773,6 +1773,9 @@
      "evidence": "CapabilityStatement or equivalent document",
      "developer_guide": "Submit a CapabilityStatement (or equivalent) that lists each FHIR resource used, with its supported interactions (POST, PUT, GET, search) and search parameters.\n\nPurpose: Removes ambiguity about what the system actually sends and receives.\n",
      "validator_guide": "Check that the document lists each resource used in TS1/TS2 with its interactions (POST/PUT/GET/search).",
+     "origin": [
+      "connectathon-issue-3"
+     ],
      "traces": {
       "fhir_traceability": [],
       "technical_baseline": [
@@ -1786,7 +1789,7 @@
       "p": "criteria/L1/L1-03.yaml",
       "l": [
        1,
-       22
+       24
       ],
       "f": {
        "title": [
@@ -1826,8 +1829,8 @@
         16
        ],
        "traces": [
-        17,
-        22
+        19,
+        24
        ]
       },
       "s": {}
@@ -2392,7 +2395,7 @@
     {
      "id": "TS0-03",
      "section": "Terminology",
-     "title": "Invalid codes are handled gracefully: the system prevents a code outside the bound value set, or it clearly shows the SHR's rejection to the user and lets the user correct and resend (Connectathon Issue #25)",
+     "title": "Invalid codes are handled gracefully: the system prevents a code outside the bound value set, or it clearly shows the SHR's rejection to the user and lets the user correct and resend",
      "critical": "yes",
      "weight": 2,
      "scoring": "binary",
@@ -2403,6 +2406,9 @@
      "evidence": "Screenshot of the block / error message + server-side evidence of the rejected and corrected submission",
      "developer_guide": "Use approach (a) or approach (b). The vendor MAY choose the approach.\n(a) Validate coded fields before saving / sending (for example, pick-lists built from the value set, $validate-code). Then a user cannot enter an out-of-value-set code.\n(b) When the SHR rejects the referral, show the user a clear error that names the field. Let the user correct the referral and resend it.\n\nPurpose: Wrong codes never silently enter the referral or the dashboards. Users never have a failed referral that they cannot see.\n",
      "validator_guide": "The Validator (server-side) tries to submit one code outside the value set (for example, for Reason for Referral).\nMet if the EMR blocks / flags the code before sending.\nAlso Met if the EMR shows the SHR's rejection in understandable terms, and the user can correct and resend successfully.\nNot Met if the EMR does not show the error to the user, or if the code is accepted.\n",
+     "origin": [
+      "connectathon-issue-25"
+     ],
      "traces": {
       "fhir_traceability": [],
       "technical_baseline": [],
@@ -2414,7 +2420,7 @@
       "p": "criteria/L2A/TS0-03.yaml",
       "l": [
        1,
-       27
+       29
       ],
       "f": {
        "title": [
@@ -2454,8 +2460,8 @@
         22
        ],
        "traces": [
-        23,
-        27
+        25,
+        29
        ]
       },
       "s": {}
@@ -2691,7 +2697,7 @@
      "validation_role": "Validator + server-side check + Observer",
      "evidence": "Screenshot of each field + registry / server response",
      "developer_guide": "Take PSGC codes from the PSA PSGC release that the DOH announced (SRC-10). Take facility codes from the NHFR (SRC-11). Take practitioner identifiers from the NHWR / PRC (SRC-12). The vendor MAY choose how to access the registry (API, scheduled sync or official download). The release MUST match the DOH server.\n\nPurpose: PSGC and NHFR are critical. The receiving facility finds its referrals by NHFR code (TS2-01). The Level 3 reports group by facility and municipality.\n",
-     "validator_guide": "1. Open each field listed as a sub-item.\n2. Compare the values with the source named in the Terminology & Registry Sources (Reference Guide, Ch. 4).\n3. Server-side check: confirm that the submitted codes exist in that registry / the DOH terminology server.\n4. For NHFR (TS0-06.2): try to type a facility that is not in the NHFR. The system MUST allow the user to select only NHFR facilities (absorbs Rev 6 L4-09).\nMark each sub-item (↳) below. The tool counts Achieved automatically. ★ = critical sub-item. If a ★ sub-item is Not Met (or N/A), the criterion counts as a critical failure.\n",
+     "validator_guide": "1. Open each field listed as a sub-item.\n2. Compare the values with the source named in the Terminology & Registry Sources (Reference Guide, Ch. 4).\n3. Server-side check: confirm that the submitted codes exist in that registry / the DOH terminology server.\n4. For NHFR (TS0-06.2): try to type a facility that is not in the NHFR. The system MUST allow the user to select only NHFR facilities.\nMark each sub-item (↳) below. The tool counts Achieved automatically. ★ = critical sub-item. If a ★ sub-item is Not Met (or N/A), the criterion counts as a critical failure.\n",
      "sub_items": [
       {
        "id": "TS0-06.1",
@@ -2700,7 +2706,7 @@
       },
       {
        "id": "TS0-06.2",
-       "text": "NHFR code: National Health Facility Registry. Facilities are selected only from the NHFR, not free-typed (absorbs Rev 6 L4-09)",
+       "text": "NHFR code: National Health Facility Registry. Facilities are selected only from the NHFR, not free-typed",
        "critical": true
       },
       {
@@ -4397,7 +4403,7 @@
      },
      "validation_role": "Validator",
      "evidence": "Screenshot (OPTIONAL)",
-     "developer_guide": "Capture the field in the EMR. This criterion is not scored until the TDG defines its FHIR element (IG v0.1 defines none).",
+     "developer_guide": "Capture the field in the EMR. This criterion is not scored until the TDG defines its FHIR element (PHeReF 0.2.0 maps it two ways, to ServiceRequest.occurrence[x] in the profile and to Task.authoredOn in the data dictionary).",
      "validator_guide": "Record only whether the field exists in the EMR and where the EMR sends it, if anywhere (for information).",
      "traces": {
       "fhir_traceability": [
@@ -4536,7 +4542,7 @@
     {
      "id": "TS1-16",
      "section": "Patient matching",
-     "title": "Submitting a referral for an existing patient reuses the existing Patient record: no duplicate patient is created (moved from L4-08, Connectathon Issue #8)",
+     "title": "Submitting a referral for an existing patient reuses the existing Patient record: no duplicate patient is created",
      "critical": "yes",
      "weight": 2,
      "scoring": "count",
@@ -4564,6 +4570,9 @@
        "critical": true
       }
      ],
+     "origin": [
+      "connectathon-issue-8"
+     ],
      "traces": {
       "fhir_traceability": [
        "TR-014",
@@ -4578,7 +4587,7 @@
       "p": "criteria/L2B/TS1-16.yaml",
       "l": [
        1,
-       40
+       42
       ],
       "f": {
        "title": [
@@ -4618,8 +4627,8 @@
         22
        ],
        "traces": [
-        33,
-        40
+        35,
+        42
        ]
       },
       "s": {
@@ -4791,7 +4800,7 @@
     {
      "id": "TS1-T.03",
      "section": "Transaction",
-     "title": "Each resource declares its PH Core / PHeReF profile (meta.profile) (Connectathon Issue #25)",
+     "title": "Each resource declares its PH Core / PHeReF profile (meta.profile)",
      "critical": "no",
      "weight": 1,
      "scoring": "count",
@@ -4869,6 +4878,9 @@
        "critical": false
       }
      ],
+     "origin": [
+      "connectathon-issue-25"
+     ],
      "traces": {
       "fhir_traceability": [
        "TR-050"
@@ -4883,7 +4895,7 @@
       "p": "criteria/L2B/TS1-T.03.yaml",
       "l": [
        1,
-       65
+       67
       ],
       "f": {
        "title": [
@@ -4923,8 +4935,8 @@
         18
        ],
        "traces": [
-        59,
-        65
+        61,
+        67
        ]
       },
       "s": {
@@ -4995,8 +5007,8 @@
      },
      "validation_role": "Validator (server-side check)",
      "evidence": "Server-side evidence for both ServiceRequests",
-     "developer_guide": "For an onward referral, do these three steps:\n1. Set the Task outcome to referred-onward.\n2. Create a new ServiceRequest that references the previous one (ServiceRequest.replaces, in accordance with the IG).\n3. Update the status of the previous ServiceRequest.\n\nPurpose: This prevents a patient from appearing as referred to two places at the same time.\n",
-     "validator_guide": "Do one onward referral. Use arc 2 of the vascular chain. The referral TD-A13 arrives at the registrant, the district hospital. The registrant accepts it (TD-A14) and sends hop 2 (TD-A15) to the provincial hospital. TD-A15 links to TD-A13. Use TD-A09 for a referral that the receiving facility redirects. Met if the server-side evidence shows these three items:\n(1) Task = referred-onward.\n(2) The new ServiceRequest references the earlier one.\n(3) The status of the earlier ServiceRequest changed.\nServer-side evidence is any one of these items:\n(a) The Interoperability Layer transaction log (for example, OpenHIM).\n(b) An Inferno / official FHIR validator report.\n(c) The raw FHIR request / response payload that the developer provides and that is captured during the session.\n",
+     "developer_guide": "For an onward referral, do these three steps:\n1. Set the Task of the previous referral to status rejected, with businessStatus referred-onward (REF-18, PHeReF page Capturing Referral State).\n2. Create a new ServiceRequest that references the previous one with ServiceRequest.replaces. Do not use ServiceRequest.basedOn: in PHeReF 0.2.0, basedOn links a back-referral to its forward referral.\n3. Update the status of the previous ServiceRequest.\n\nPurpose: This prevents a patient from appearing as referred to two places at the same time.\n",
+     "validator_guide": "Do one onward referral. Use arc 2 of the vascular chain. The referral TD-A13 arrives at the registrant, the district hospital. The registrant receives it and forwards it (TD-A14), and sends hop 2 (TD-A15) to the provincial hospital. TD-A15 links to TD-A13. Use TD-A09 for a referral that the receiving facility redirects. Met if the server-side evidence shows these three items:\n(1) The Task of the previous referral has status rejected and businessStatus referred-onward.\n(2) The new ServiceRequest references the earlier one with ServiceRequest.replaces.\n(3) The status of the earlier ServiceRequest changed.\nServer-side evidence is any one of these items:\n(a) The Interoperability Layer transaction log (for example, OpenHIM).\n(b) An Inferno / official FHIR validator report.\n(c) The raw FHIR request / response payload that the developer provides and that is captured during the session.\n",
      "traces": {
       "fhir_traceability": [
        "TR-049"
@@ -6265,7 +6277,7 @@
      },
      "validation_role": "Validator + server-side check + Observer",
      "evidence": "Screenshots + server-side evidence of each Task update",
-     "developer_guide": "Update the Task on the SHR when the receiving facility acts. The sequence is received, then accepted or rejected (with reason in Task.statusReason), then completed (Task.executionPeriod.end). Receiving responses follow the eReferral Receiving Facility Response VS. The vendor MAY use any update method.\n\nPurpose: Both facilities and the dashboards see the true status of every referral.\n",
+     "developer_guide": "Update the Task on the SHR when the receiving facility acts. The sequence is received, then accepted or rejected (with reason in Task.statusReason), then completed (Task.executionPeriod.end). When the receiving facility closes the referral with a back-referral, Task.output references the back-referral (TS4-01). A forward to another facility is rejected with businessStatus referred-onward (TS1-T.04). Receiving responses follow the eReferral Receiving Facility Response VS. The vendor MAY use any update method.\n\nPurpose: Both facilities and the dashboards see the true status of every referral.\n",
      "validator_guide": "1. In the receiving EMR, mark the Test Data referral Received, then Accepted, then Completed.\n2. Use a second test referral to Reject with a reason.\n3. Confirm each new status on the SHR with the server-side evidence. (Status timestamps are checked in TS2-13.)\nMark each sub-item (↳) below. The tool counts Achieved automatically. ★ = critical sub-item. If a ★ sub-item is Not Met (or N/A), the criterion counts as a critical failure.\nServer-side evidence is any one of these items:\n(a) The Interoperability Layer transaction log (for example, OpenHIM).\n(b) An Inferno / official FHIR validator report.\n(c) The raw FHIR request / response payload that the developer provides and that is captured during the session.\n",
      "sub_items": [
       {
@@ -6292,7 +6304,8 @@
      "traces": {
       "fhir_traceability": [
        "TR-038",
-       "TR-047"
+       "TR-047",
+       "TR-058"
       ],
       "technical_baseline": [],
       "sources": [],
@@ -6302,7 +6315,7 @@
       "p": "criteria/L2C/TS2-11.yaml",
       "l": [
        1,
-       44
+       45
       ],
       "f": {
        "title": [
@@ -6343,7 +6356,7 @@
        ],
        "traces": [
         38,
-        44
+        45
        ]
       },
       "s": {
@@ -6443,7 +6456,7 @@
     {
      "id": "TS2-13",
      "section": "Status history",
-     "title": "Every status change of the referral is time-stamped and kept: requested, received, accepted / rejected, completed (moved from L4-06, Connectathon Issue #26)",
+     "title": "Every status change of the referral is time-stamped and kept: requested, received, accepted / rejected, completed",
      "critical": "yes",
      "weight": 2,
      "scoring": "count",
@@ -6462,7 +6475,7 @@
       },
       {
        "id": "TS2-13.2",
-       "text": "Received: date/time recorded and kept (absorbs Rev 6 TS2-11.5)",
+       "text": "Received: date/time recorded and kept",
        "critical": true
       },
       {
@@ -6475,6 +6488,9 @@
        "text": "Completed: date/time recorded and kept",
        "critical": true
       }
+     ],
+     "origin": [
+      "connectathon-issue-26"
      ],
      "traces": {
       "fhir_traceability": [
@@ -6491,7 +6507,7 @@
       "p": "criteria/L2C/TS2-13.yaml",
       "l": [
        1,
-       44
+       46
       ],
       "f": {
        "title": [
@@ -6531,8 +6547,8 @@
         22
        ],
        "traces": [
-        36,
-        44
+        38,
+        46
        ]
       },
       "s": {
@@ -6561,14 +6577,14 @@
    "key": "L2D",
    "tab": "L2-D TS4-Back-referral",
    "title": "Level 2D — TS4 Back-referral & Referral Chain",
-   "intro": "These criteria are required for Level 2. PHeReF v0.1.0 does not model back-referral yet. The criteria test back-referral on the existing EReferral ServiceRequest and Task profiles. The receiving facility sends a new referral. The new referral is addressed to the original referring facility. It is linked to the referral that it answers. The link MUST use ServiceRequest.basedOn, Task.partOf, or both. The PHeReF profiles allow these elements. The Validator verifies every item with server-side evidence and with screenshots at both EMRs.",
+   "intro": "These criteria are required for Level 2. PHeReF 0.2.0 models the back-referral (ERefBackReferralServiceRequest, ERefBackReferralEncounter). The receiving facility sends a new ServiceRequest on the back-referral profile and a Task with status requested. ServiceRequest.basedOn MUST reference the forward referral that it answers. ServiceRequest.performer is the destination facility, usually the facility that sent the forward referral. The final diagnosis is ServiceRequest.reasonReference. The follow-up instructions are ServiceRequest.patientInstruction. The destination facility changes the Task of the back-referral to received. TS4-02 checks every back-referral item that the PHeReF 0.2.0 data dictionary marks as required, TS4-04 checks the profile validation and TS4-05 checks the destination side. In a referral chain, each onward referral links to the previous one with ServiceRequest.replaces (TS1-T.04), because PHeReF uses ServiceRequest.basedOn for the back-referral only. The Validator verifies every item with server-side evidence and with screenshots at both EMRs.",
    "note": "Count criteria: mark each sub-item (rows marked ↳). The tool calculates Required, Achieved, Result and Outstanding automatically.",
    "threshold": 1.0,
    "src": {
     "p": "criteria/sheets.yaml",
     "l": [
      90,
-     99
+     101
     ],
     "f": {
      "title": [
@@ -6592,7 +6608,7 @@
     {
      "id": "TS4-01",
      "section": "Back-referral",
-     "title": "Receiving facility sends a back-referral that arrives at the original referring facility (moved from L4-01)",
+     "title": "Receiving facility sends a back-referral that arrives at the original referring facility",
      "critical": "yes",
      "weight": 2,
      "scoring": "binary",
@@ -6601,8 +6617,8 @@
      },
      "validation_role": "Validator + server-side check + Observer",
      "evidence": "Screenshots at both EMRs + SHR resource IDs",
-     "developer_guide": "PHeReF v0.1.0 does not model back-referral yet. Send the back-referral as a new referral on the ERefServiceRequest and ERefTask profiles. The receiving facility is the requester. Address the new referral to the original referring facility. Link it to the referral that it answers with ServiceRequest.basedOn, Task.partOf, or both. The PHeReF profiles allow these elements.\n\nPurpose: This closes the care loop: the patient's home facility knows what happened.\n",
-     "validator_guide": "Use arc 3 of the vascular chain. The registrant is the apex hospital. ACHIEVE seeds hops 1 and 2 (TD-A16, TD-A17). Hop 3 (TD-A18) arrives at the registrant. The registrant completes it (TD-A19) and sends the back-referral TD-A20. For the receiving side, use arc 1: the back-referral TD-A06 arrives at the registrant, which is the first facility of that arc. Met if all of these are true:\n(a) The back-referral TD-A20 is on the SHR and it is addressed to the first facility of arc 3 (the referring facility of TD-A16).\n(b) It is linked to the referral that it answers, TD-A18 (ServiceRequest.basedOn, Task.partOf, or both).\n(c) In arc 1, the back-referral TD-A06 appears at the EMR of the registrant. The follow-up visit TD-A07 links to it.\n",
+     "developer_guide": "Send the back-referral as PHeReF 0.2.0 specifies (decision D-009, page Capturing Referral State). Create a new ServiceRequest on the ERefBackReferralServiceRequest profile: basedOn references the forward referral that it answers, performer is the destination facility, authoredOn is the date of the back-referral, and encounter references the stay at the receiving facility (ERefBackReferralEncounter, with the date of admission and the date of discharge). Create a Task with status requested and focus on the back-referral. Set the Task of the forward referral to completed, with output that references the back-referral. The destination facility changes the Task of the back-referral to received (BREF-34).\n\nPurpose: This closes the care loop: the patient's home facility knows what happened.\n",
+     "validator_guide": "Use arc 3 of the vascular chain. The registrant is the apex hospital. ACHIEVE seeds hops 1 and 2 (TD-A16, TD-A17). Hop 3 (TD-A18) arrives at the registrant. The registrant accepts it (TD-A19) and sends the back-referral TD-A20. TS4-05 tests the destination side, TS4-02 the content and TS4-04 the profile validation. Met if all of these are true:\n(a) The back-referral TD-A20 is on the SHR, it declares the ERefBackReferralServiceRequest profile, and it is addressed to the first facility of arc 3 (ServiceRequest.performer is the referring facility of TD-A16).\n(b) ServiceRequest.basedOn references the referral that it answers, TD-A18. The Task of TD-A18 is completed, with output that references the back-referral.\n(c) The Task of the back-referral has code back-referral, status requested and focus on the back-referral.\n",
      "history": [
       {
        "moved_from": "L4-01",
@@ -6610,7 +6626,12 @@
       }
      ],
      "traces": {
-      "fhir_traceability": [],
+      "fhir_traceability": [
+       "TR-051",
+       "TR-052",
+       "TR-056",
+       "TR-058"
+      ],
       "technical_baseline": [],
       "sources": [],
       "ig_requirements": []
@@ -6620,7 +6641,7 @@
       "p": "criteria/L2D/TS4-01.yaml",
       "l": [
        1,
-       28
+       32
       ],
       "f": {
        "title": [
@@ -6661,7 +6682,7 @@
        ],
        "traces": [
         24,
-        28
+        32
        ]
       },
       "s": {}
@@ -6670,31 +6691,56 @@
     {
      "id": "TS4-02",
      "section": "Back-referral",
-     "title": "Back-referral contains: (1) final diagnosis/outcome, (2) treatment given, (3) follow-up instructions/recommendations (moved from L4-02)",
-     "critical": "no",
-     "weight": 1,
+     "title": "Back-referral contains every item that PHeReF 0.2.0 requires (final diagnosis, management, recommendations, home instructions, follow-up date and facility, admission and discharge dates, attending physician)",
+     "critical": "subs",
+     "weight": 2,
      "scoring": "count",
      "automation": {
       "mode_default": "manual"
      },
      "validation_role": "Validator + server-side check + Observer",
-     "evidence": "Screenshot",
-     "developer_guide": "Include final diagnosis/outcome, treatment given and follow-up instructions in the back-referral of TS4-01.\n\nPurpose: The home facility has what it needs to continue care.\n",
-     "validator_guide": "Count the 3 elements that are present and correct. Check the back-referral TD-A20 on the SHR (the registrant sends it) and the back-referral TD-A06 at the EMR of the registrant (the registrant gets it). The elements are the final diagnosis, the treatment given (treatment.procedure and treatment.note) and the follow-up instructions (backref.follow_up).\nMark each sub-item (↳) below. The tool counts Achieved automatically.\n",
+     "evidence": "SHR resources of the back-referral + screenshot",
+     "developer_guide": "Include in the back-referral of TS4-01 every item that the PHeReF 0.2.0 data dictionary marks as required (rows BREF-01 to BREF-34):\n(1) final diagnosis: ServiceRequest.reasonReference to an ERefCondition with category encounter-diagnosis and verificationStatus confirmed (BREF-18);\n(2) action taken or management: an ERefProcedure in ServiceRequest.supportingInfo, with Procedure.note (BREF-19);\n(3) to (6) ServiceRequest.patientInstruction, with one labelled line for each item: the recommendations for further care (BREF-22), the home instructions (BREF-29), the follow-up visit date (BREF-30) and the follow-up facility (BREF-31);\n(7) the date of admission and the date of discharge: Encounter.period.start and Encounter.period.end of the ERefBackReferralEncounter (BREF-01, BREF-02);\n(8) the back-referring attending physician and role: ServiceRequest.requester, an ERefPractitionerRole with the Practitioner and the role code (BREF-04, BREF-05).\nThe optional items (physical examination findings, initial impression, tests and results, discharge medications, treatment regimen, remarks) MAY be sent. They are not scored.\n\nPurpose: The home facility has what it needs to continue care.\n",
+     "validator_guide": "Count the 8 items that are present and correct. Check the back-referral TD-A20 on the SHR (the registrant sends it) and the back-referral TD-A06 at the EMR of the registrant (the registrant gets it). The follow-up items are the labelled lines of ServiceRequest.patientInstruction.\nMark each sub-item (↳) below. The tool counts Achieved automatically. ★ = critical sub-item. If a ★ sub-item is Not Met (or N/A), the criterion counts as a critical failure.\n",
      "sub_items": [
       {
        "id": "TS4-02.1",
-       "text": "Final diagnosis / outcome",
-       "critical": false
+       "text": "Final diagnosis: a confirmed encounter-diagnosis Condition in ServiceRequest.reasonReference (BREF-18)",
+       "critical": true
       },
       {
        "id": "TS4-02.2",
-       "text": "Treatment given",
+       "text": "Action taken / management: Procedure.note of a Procedure in ServiceRequest.supportingInfo (BREF-19)",
        "critical": false
       },
       {
        "id": "TS4-02.3",
-       "text": "Follow-up instructions / recommendations",
+       "text": "Recommendations for further care: a line of ServiceRequest.patientInstruction (BREF-22)",
+       "critical": false
+      },
+      {
+       "id": "TS4-02.4",
+       "text": "Home instructions: a line of ServiceRequest.patientInstruction (BREF-29)",
+       "critical": false
+      },
+      {
+       "id": "TS4-02.5",
+       "text": "Follow-up visit date: a line of ServiceRequest.patientInstruction (BREF-30)",
+       "critical": true
+      },
+      {
+       "id": "TS4-02.6",
+       "text": "Follow-up facility: a line of ServiceRequest.patientInstruction (BREF-31)",
+       "critical": false
+      },
+      {
+       "id": "TS4-02.7",
+       "text": "Date of admission and date of discharge: Encounter.period of the ERefBackReferralEncounter (BREF-01, BREF-02)",
+       "critical": false
+      },
+      {
+       "id": "TS4-02.8",
+       "text": "Back-referring attending physician and role: the ERefPractitionerRole in ServiceRequest.requester (BREF-04, BREF-05)",
        "critical": false
       }
      ],
@@ -6705,7 +6751,13 @@
       }
      ],
      "traces": {
-      "fhir_traceability": [],
+      "fhir_traceability": [
+       "TR-053",
+       "TR-054",
+       "TR-055",
+       "TR-056",
+       "TR-059"
+      ],
       "technical_baseline": [],
       "sources": [],
       "ig_requirements": []
@@ -6714,7 +6766,7 @@
       "p": "criteria/L2D/TS4-02.yaml",
       "l": [
        1,
-       36
+       62
       ],
       "f": {
        "title": [
@@ -6747,29 +6799,49 @@
        ],
        "developer_guide": [
         12,
-        15
+        21
        ],
        "validator_guide": [
-        16,
-        18
+        22,
+        24
        ],
        "traces": [
-        32,
-        36
+        53,
+        62
        ]
       },
       "s": {
        "TS4-02.1": [
-        20,
-        22
-       ],
-       "TS4-02.2": [
-        23,
-        25
-       ],
-       "TS4-02.3": [
         26,
         28
+       ],
+       "TS4-02.2": [
+        29,
+        31
+       ],
+       "TS4-02.3": [
+        32,
+        34
+       ],
+       "TS4-02.4": [
+        35,
+        37
+       ],
+       "TS4-02.5": [
+        38,
+        40
+       ],
+       "TS4-02.6": [
+        41,
+        43
+       ],
+       "TS4-02.7": [
+        44,
+        46
+       ],
+       "TS4-02.8": [
+        47,
+        49
        ]
       }
      }
@@ -6777,7 +6849,7 @@
     {
      "id": "TS4-03",
      "section": "Referral chain",
-     "title": "Multi-tier referral: primary → district → apex preserves the chain (each step linked to the previous) (moved from L4-10)",
+     "title": "Multi-tier referral: primary → district → apex preserves the chain (each step linked to the previous)",
      "critical": "no",
      "weight": 1,
      "scoring": "binary",
@@ -6786,8 +6858,8 @@
      },
      "validation_role": "Validator (server-side check)",
      "evidence": "SHR resources for each step",
-     "developer_guide": "Link each onward referral to the previous one with ServiceRequest.basedOn, Task.partOf, or both. The PHeReF profiles allow these elements.\n\nPurpose: Supports real escalation of care.\n",
-     "validator_guide": "Do a 3-step referral chain. In arc 1, the registrant sends TD-A03, and ACHIEVE seeds TD-A04 and TD-A05. In arc 3, ACHIEVE seeds TD-A16 and TD-A17, and TD-A18 arrives at the registrant. In arc 2, TD-A15 links to TD-A13. Met if the SHR shows that each referral links to the previous one, and that each link is ServiceRequest.basedOn, Task.partOf, or both.",
+     "developer_guide": "Link each onward referral to the previous one with ServiceRequest.replaces, as TS1-T.04 specifies. Do not use ServiceRequest.basedOn for an onward referral: PHeReF 0.2.0 uses basedOn for the back-referral (decision D-009), and a destination facility finds its back-referrals with a based-on search.\n\nPurpose: Supports real escalation of care.\n",
+     "validator_guide": "Do a 3-step referral chain. In arc 1, the registrant sends TD-A03, and ACHIEVE seeds TD-A04 and TD-A05. In arc 3, ACHIEVE seeds TD-A16 and TD-A17, and TD-A18 arrives at the registrant. In arc 2, TD-A15 links to TD-A13. Met if the SHR shows that each referral links to the previous one, and that each link is ServiceRequest.replaces.",
      "history": [
       {
        "moved_from": "L4-10",
@@ -6853,6 +6925,193 @@
       },
       "s": {}
      }
+    },
+    {
+     "id": "TS4-04",
+     "section": "Back-referral",
+     "title": "The back-referral passes validation against ERefBackReferralServiceRequest and ERefBackReferralEncounter with 0 errors (PHeReF 0.2.0)",
+     "critical": "yes",
+     "weight": 2,
+     "scoring": "binary",
+     "automation": {
+      "mode_default": "automated"
+     },
+     "validation_role": "Validator (server-side check)",
+     "evidence": "Validator report showing 0 errors",
+     "developer_guide": "Validate the back-referral against the PHeReF 0.2.0 profiles ($validate, the HL7 validator or Inferno) until there are 0 errors. The ServiceRequest declares ERefBackReferralServiceRequest and the Encounter declares ERefBackReferralEncounter in meta.profile. The other resources declare the PHeReF / PH Core profiles, as for the forward referral (TS1-T.02).\n\nPurpose: Every facility can read the back-referral, because it follows the national standard.\n",
+     "validator_guide": "Run $validate / the official validator / Inferno on the back-referral TD-A20 that the registrant sends. As an alternative, accept the developer's validator report produced on the same payload during the session. Met only if 0 errors and the ServiceRequest and the Encounter declare the back-referral profiles.",
+     "traces": {
+      "fhir_traceability": [
+       "TR-050",
+       "TR-051",
+       "TR-056"
+      ],
+      "technical_baseline": [
+       "TB-10"
+      ],
+      "sources": [],
+      "ig_requirements": []
+     },
+     "sub_items": [],
+     "src": {
+      "p": "criteria/L2D/TS4-04.yaml",
+      "l": [
+       1,
+       25
+      ],
+      "f": {
+       "title": [
+        4,
+        4
+       ],
+       "section": [
+        3,
+        3
+       ],
+       "critical": [
+        5,
+        5
+       ],
+       "weight": [
+        6,
+        6
+       ],
+       "scoring": [
+        7,
+        7
+       ],
+       "validation_role": [
+        10,
+        10
+       ],
+       "evidence": [
+        11,
+        11
+       ],
+       "developer_guide": [
+        12,
+        15
+       ],
+       "validator_guide": [
+        16,
+        16
+       ],
+       "traces": [
+        17,
+        25
+       ]
+      },
+      "s": {}
+     }
+    },
+    {
+     "id": "TS4-05",
+     "section": "Back-referral",
+     "title": "The destination facility retrieves the back-referral, shows its content and records it as received (BREF-34)",
+     "critical": "subs",
+     "weight": 2,
+     "scoring": "count",
+     "automation": {
+      "mode_default": "observed"
+     },
+     "validation_role": "Validator + server-side check + Observer",
+     "evidence": "Screenshot of the destination EMR + server-side evidence / resource ID",
+     "developer_guide": "At the destination facility, find the back-referrals of your referrals on the SHR (for example ServiceRequest?based-on with the identifier of your referral, as the PHeReF 0.2.0 page Capturing Referral State shows). Show the back-referral with its forward referral, and show its content to the user. Then change the Task of the back-referral from requested to received, and set Task.lastModified to the date received (BREF-34).\n\nPurpose: The home facility sees what happened to its patient and confirms that the back-referral arrived.\n",
+     "validator_guide": "Use arc 1 of the vascular chain. The registrant is the primary care facility, the first facility of the arc. The back-referral TD-A06 arrives at the registrant, and the registrant changes its Task to received in the follow-up visit TD-A07.\n1. Confirm that the registrant EMR lists TD-A06 with the referral TD-A03 that it answers.\n2. Confirm that the EMR shows the final diagnosis, the action taken and the follow-up instructions.\n3. Confirm on the SHR that the Task of TD-A06 is received, with Task.lastModified.\nMark each sub-item (↳) below. The tool counts Achieved automatically. ★ = critical sub-item. If a ★ sub-item is Not Met (or N/A), the criterion counts as a critical failure.\nServer-side evidence is any one of these items:\n(a) The Interoperability Layer transaction log (for example, OpenHIM).\n(b) An Inferno / official FHIR validator report.\n(c) The raw FHIR request / response payload that the developer provides and that is captured during the session.\n",
+     "sub_items": [
+      {
+       "id": "TS4-05.1",
+       "text": "Retrieves the back-referral and shows it with the forward referral that it answers (ServiceRequest.basedOn)",
+       "critical": false
+      },
+      {
+       "id": "TS4-05.2",
+       "text": "Shows the final diagnosis, the action taken and the follow-up instructions to the user",
+       "critical": false
+      },
+      {
+       "id": "TS4-05.3",
+       "text": "Changes the Task of the back-referral to received, with Task.lastModified (BREF-34)",
+       "critical": true,
+       "automation": {
+        "mode_default": "automated"
+       }
+      }
+     ],
+     "traces": {
+      "fhir_traceability": [
+       "TR-051",
+       "TR-053",
+       "TR-055",
+       "TR-057"
+      ],
+      "technical_baseline": [],
+      "sources": [],
+      "ig_requirements": []
+     },
+     "src": {
+      "p": "criteria/L2D/TS4-05.yaml",
+      "l": [
+       1,
+       46
+      ],
+      "f": {
+       "title": [
+        4,
+        4
+       ],
+       "section": [
+        3,
+        3
+       ],
+       "critical": [
+        5,
+        5
+       ],
+       "weight": [
+        6,
+        6
+       ],
+       "scoring": [
+        7,
+        7
+       ],
+       "validation_role": [
+        10,
+        10
+       ],
+       "evidence": [
+        11,
+        11
+       ],
+       "developer_guide": [
+        12,
+        15
+       ],
+       "validator_guide": [
+        16,
+        25
+       ],
+       "traces": [
+        38,
+        46
+       ]
+      },
+      "s": {
+       "TS4-05.1": [
+        27,
+        29
+       ],
+       "TS4-05.2": [
+        30,
+        32
+       ],
+       "TS4-05.3": [
+        33,
+        37
+       ]
+      }
+     }
     }
    ]
   },
@@ -6866,17 +7125,17 @@
    "src": {
     "p": "criteria/sheets.yaml",
     "l": [
-     100,
-     127
+     102,
+     129
     ],
     "f": {
      "title": [
-      102,
-      102
+      104,
+      104
      ],
      "intro": [
-      103,
-      103
+      105,
+      105
      ]
     },
     "threshold": {
@@ -8918,17 +9177,17 @@
    "src": {
     "p": "criteria/sheets.yaml",
     "l": [
-     128,
-     160
+     130,
+     162
     ],
     "f": {
      "title": [
-      130,
-      130
+      132,
+      132
      ],
      "intro": [
-      131,
-      131
+      133,
+      133
      ]
     },
     "threshold": {
@@ -10623,7 +10882,7 @@
      },
      "validation_role": "Validator + server-side check + Observer",
      "evidence": "Screenshots + server-side evidence + fallback record (if manual)",
-     "developer_guide": "Queue referrals made during connection loss and resend them automatically, or provide a documented manual fallback (user manual L1-02.5). After recovery, the referral MUST arrive once, with the original date/time referred (absorbs Rev 6 TEC-06).\n\nPurpose: Referrals continue during outages without loss or duplication.\n",
+     "developer_guide": "Queue referrals made during connection loss and resend them automatically, or provide a documented manual fallback (user manual L1-02.5). After recovery, the referral MUST arrive once, with the original date/time referred.\n\nPurpose: Referrals continue during outages without loss or duplication.\n",
      "validator_guide": "1. TD-D10: disconnect the network. Create and send a referral. Then reconnect.\n2. TD-D11: interrupt the connection while a send is in progress (for example, disable the network adapter immediately after Send).\n3. Met per sub-item if both conditions are true after recovery:\n(a) exactly one copy is on the SHR with the original authoredOn.\n(b) the user was told the status (queued / failed / sent).\nMark each sub-item (↳) below. The tool counts Achieved automatically. ★ = critical sub-item. If a ★ sub-item is Not Met (or N/A), the criterion counts as a critical failure.\nServer-side evidence is any one of these items:\n(a) The Interoperability Layer transaction log (for example, OpenHIM).\n(b) An Inferno / official FHIR validator report.\n(c) The raw FHIR request / response payload that the developer provides and that is captured during the session.\n",
      "sub_items": [
       {
@@ -11422,7 +11681,7 @@
     {
      "id": "L4-05",
      "section": "Maturity · Attachments",
-     "title": "Attachments (for example, laboratory result PDF) sent with the referral can be opened at the receiving facility (Connectathon Issue #23)",
+     "title": "Attachments (for example, laboratory result PDF) sent with the referral can be opened at the receiving facility",
      "critical": "no",
      "weight": 1,
      "scoring": "binary",
@@ -11433,6 +11692,9 @@
      "evidence": "Screenshot of opened file",
      "developer_guide": "Store and retrieve attachments (for example, laboratory result PDF) so that they open at the receiving facility.\n\nPurpose: Lab results travel with the patient.\n",
      "validator_guide": "Attach the Test Data lab file (TS1-09). Met if it opens correctly at the receiving EMR.",
+     "origin": [
+      "connectathon-issue-23"
+     ],
      "traces": {
       "fhir_traceability": [
        "TR-034"
@@ -11446,7 +11708,7 @@
       "p": "criteria/L4/L4-05.yaml",
       "l": [
        1,
-       22
+       24
       ],
       "f": {
        "title": [
@@ -11486,8 +11748,8 @@
         16
        ],
        "traces": [
-        17,
-        22
+        19,
+        24
        ]
       },
       "s": {}
@@ -11496,7 +11758,7 @@
     {
      "id": "L4-11",
      "section": "Maturity · Workflow",
-     "title": "Referral can be cancelled/revoked by the referring facility, and the receiving facility sees the cancellation (Connectathon Issue #19)",
+     "title": "Referral can be cancelled/revoked by the referring facility, and the receiving facility sees the cancellation",
      "critical": "no",
      "weight": 1,
      "scoring": "binary",
@@ -11507,6 +11769,9 @@
      "evidence": "Screenshots at both EMRs",
      "developer_guide": "Support cancel / revoke of a referral, and send the status to the receiving facility (if the IG version supports it).\n\nPurpose: This prevents facilities from preparing for patients who are not coming.\n",
      "validator_guide": "Cancel one test referral. Met if the receiving EMR shows it as cancelled. If the tested IG version does not support it yet, mark N/A with the reason.",
+     "origin": [
+      "connectathon-issue-19"
+     ],
      "traces": {
       "fhir_traceability": [],
       "technical_baseline": [],
@@ -11518,7 +11783,7 @@
       "p": "criteria/L4/L4-11.yaml",
       "l": [
        1,
-       21
+       23
       ],
       "f": {
        "title": [
@@ -11558,8 +11823,8 @@
         16
        ],
        "traces": [
-        17,
-        21
+        19,
+        23
        ]
       },
       "s": {}
@@ -11786,7 +12051,7 @@
         "trace": "TR-010",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role"
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role"
          }
         }
        },
@@ -11929,7 +12194,7 @@
         "trace": "TR-024",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category"
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category"
          }
         }
        },
@@ -11951,7 +12216,7 @@
         "trace": "TR-026",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type"
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type"
          }
         }
        },
@@ -12190,7 +12455,7 @@
      {
       "id": "TD-A03",
       "status": "active",
-      "purpose": "Arc 1 (the registrant is the primary care facility), hop 1. The registrant sends an adult with type 2 diabetes and a foot ulcer to the district hospital for further assessment. This hop has the lab-result PDF. A counterpart facility is the receiving side and changes the Task after the send.",
+      "purpose": "Arc 1 (the registrant is the primary care facility), hop 1. The registrant sends an adult with type 2 diabetes and a foot ulcer to the district hospital for further assessment. This hop has the lab-result PDF. The district hospital, a counterpart, receives it and forwards it (Task rejected, businessStatus referred-onward).",
       "exercises": [
        "TS0-07",
        "TS1-02",
@@ -12401,7 +12666,7 @@
         "trace": "TR-010",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role",
           "codes": [
            "158965000",
            "265937000"
@@ -12437,7 +12702,7 @@
         "trace": "TR-024",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category",
           "codes": [
            "440655000"
           ]
@@ -12461,7 +12726,7 @@
         "trace": "TR-026",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
           "codes": [
            "11429006"
           ]
@@ -12837,17 +13102,17 @@
          }
         }
        },
-       "task.status_accepted": {
+       "task.status_rejected": {
         "element": "Task.status",
         "trace": "TR-047",
         "gen": {
          "const": {
           "system": "http://hl7.org/fhir/task-status",
-          "code": "accepted"
+          "code": "rejected"
          }
         }
        },
-       "task.accepted_at": {
+       "task.rejected_at": {
         "element": "Task.lastModified",
         "trace": "TR-048",
         "gen": {
@@ -12858,44 +13123,6 @@
            "PT3M"
           ]
          }
-        }
-       },
-       "task.status_completed": {
-        "element": "Task.status",
-        "trace": "TR-047",
-        "gen": {
-         "const": {
-          "system": "http://hl7.org/fhir/task-status",
-          "code": "completed"
-         }
-        }
-       },
-       "task.completed_at": {
-        "element": "Task.executionPeriod",
-        "gen": {
-         "datetime": {
-          "anchor": "action",
-          "offset": [
-           "PT3M",
-           "PT5M"
-          ]
-         }
-        }
-       },
-       "task.output_type": {
-        "element": "Task.output.type",
-        "gen": {
-         "const": {
-          "system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow",
-          "code": "consultation-summary",
-          "display": "Consultation summary"
-         }
-        }
-       },
-       "task.output_text": {
-        "element": "Task.output.value[x]",
-        "gen": {
-         "const": "Assessment at the district hospital is done. The foot pulses are weak. The patient goes on to the provincial hospital for a circulation test."
         }
        },
        "task.business_status": {
@@ -12972,13 +13199,7 @@
        {
         "before": [
          "task.received_at",
-         "task.accepted_at"
-        ]
-       },
-       {
-        "before": [
-         "task.accepted_at",
-         "task.completed_at"
+         "task.rejected_at"
         ]
        }
       ]
@@ -12986,7 +13207,7 @@
      {
       "id": "TD-A04",
       "status": "active",
-      "purpose": "Arc 1, hop 2. After the send of TD-A03, ACHIEVE seeds the referral of the district hospital to the provincial hospital (ankle-brachial index). The registrant is not a party. The referral links to hop 1.",
+      "purpose": "Arc 1, hop 2. After the send of TD-A03, ACHIEVE seeds the onward referral of the district hospital to the provincial hospital (ankle-brachial index). The registrant is not a party. It replaces hop 1. The provincial hospital receives it and forwards it.",
       "exercises": [
        "TS4-03"
       ],
@@ -13091,7 +13312,7 @@
         "trace": "TR-010",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role",
           "codes": [
            "158965000",
            "265937000"
@@ -13142,7 +13363,7 @@
         "trace": "TR-024",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category",
           "codes": [
            "440655000"
           ]
@@ -13166,7 +13387,7 @@
         "trace": "TR-026",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
           "codes": [
            "165197003"
           ]
@@ -13186,15 +13407,9 @@
          }
         }
        },
-       "referral.based_on": {
-        "element": "ServiceRequest.basedOn",
+       "referral.replaces": {
+        "element": "ServiceRequest.replaces",
         "trace": "TR-049",
-        "gen": {
-         "same": "TD-A03:complaint.text"
-        }
-       },
-       "task.part_of": {
-        "element": "Task.partOf",
         "gen": {
          "same": "TD-A03:complaint.text"
         }
@@ -13563,17 +13778,17 @@
          }
         }
        },
-       "task.status_accepted": {
+       "task.status_rejected": {
         "element": "Task.status",
         "trace": "TR-047",
         "gen": {
          "const": {
           "system": "http://hl7.org/fhir/task-status",
-          "code": "accepted"
+          "code": "rejected"
          }
         }
        },
-       "task.accepted_at": {
+       "task.rejected_at": {
         "element": "Task.lastModified",
         "trace": "TR-048",
         "gen": {
@@ -13584,44 +13799,6 @@
            "PT4M"
           ]
          }
-        }
-       },
-       "task.status_completed": {
-        "element": "Task.status",
-        "trace": "TR-047",
-        "gen": {
-         "const": {
-          "system": "http://hl7.org/fhir/task-status",
-          "code": "completed"
-         }
-        }
-       },
-       "task.completed_at": {
-        "element": "Task.executionPeriod",
-        "gen": {
-         "datetime": {
-          "anchor": "action",
-          "offset": [
-           "PT4M",
-           "PT5M"
-          ]
-         }
-        }
-       },
-       "task.output_type": {
-        "element": "Task.output.type",
-        "gen": {
-         "const": {
-          "system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow",
-          "code": "consultation-summary",
-          "display": "Consultation summary"
-         }
-        }
-       },
-       "task.output_text": {
-        "element": "Task.output.value[x]",
-        "gen": {
-         "const": "Wound care done. Peripheral arterial disease is suspected. The patient goes on for an ankle-brachial index."
         }
        },
        "task.business_status": {
@@ -13677,13 +13854,7 @@
        {
         "before": [
          "task.received_at",
-         "task.accepted_at"
-        ]
-       },
-       {
-        "before": [
-         "task.accepted_at",
-         "task.completed_at"
+         "task.rejected_at"
         ]
        }
       ]
@@ -13691,7 +13862,7 @@
      {
       "id": "TD-A05",
       "status": "active",
-      "purpose": "Arc 1, hop 3. ACHIEVE seeds the referral of the provincial hospital to the apex hospital (arterial duplex). The registrant is not a party. The referral links to hop 2.",
+      "purpose": "Arc 1, hop 3. ACHIEVE seeds the onward referral of the provincial hospital to the apex hospital (arterial duplex). The registrant is not a party. It replaces hop 2. The apex hospital receives it and accepts it.",
       "exercises": [
        "TS4-03"
       ],
@@ -13796,7 +13967,7 @@
         "trace": "TR-010",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role",
           "codes": [
            "158965000",
            "265937000"
@@ -13847,7 +14018,7 @@
         "trace": "TR-024",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category",
           "codes": [
            "440655000"
           ]
@@ -13871,7 +14042,7 @@
         "trace": "TR-026",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
           "codes": [
            "165197003"
           ]
@@ -13891,17 +14062,11 @@
          }
         }
        },
-       "referral.based_on": {
-        "element": "ServiceRequest.basedOn",
+       "referral.replaces": {
+        "element": "ServiceRequest.replaces",
         "trace": "TR-049",
         "gen": {
          "same": "TD-A04:referral.identifier"
-        }
-       },
-       "task.part_of": {
-        "element": "Task.partOf",
-        "gen": {
-         "same": "TD-A04:task.identifier"
         }
        },
        "encounter.status": {
@@ -14291,55 +14456,6 @@
          }
         }
        },
-       "task.status_completed": {
-        "element": "Task.status",
-        "trace": "TR-047",
-        "gen": {
-         "const": {
-          "system": "http://hl7.org/fhir/task-status",
-          "code": "completed"
-         }
-        }
-       },
-       "task.completed_at": {
-        "element": "Task.executionPeriod",
-        "gen": {
-         "datetime": {
-          "anchor": "action",
-          "offset": [
-           "PT4M",
-           "PT5M"
-          ]
-         }
-        }
-       },
-       "task.output_type": {
-        "element": "Task.output.type",
-        "gen": {
-         "const": {
-          "system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow",
-          "code": "consultation-summary",
-          "display": "Consultation summary"
-         }
-        }
-       },
-       "task.output_text": {
-        "element": "Task.output.value[x]",
-        "gen": {
-         "const": "The ankle-brachial index confirms reduced blood flow in the left leg. The patient goes on for an arterial duplex study."
-        }
-       },
-       "task.business_status": {
-        "element": "Task.businessStatus",
-        "trace": "TR-047",
-        "gen": {
-         "const": {
-          "system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow",
-          "code": "referred-onward",
-          "display": "Referred onward"
-         }
-        }
-       },
        "signature.recorded": {
         "element": "Provenance.recorded",
         "trace": "TR-037",
@@ -14384,23 +14500,18 @@
          "task.received_at",
          "task.accepted_at"
         ]
-       },
-       {
-        "before": [
-         "task.accepted_at",
-         "task.completed_at"
-        ]
        }
       ]
      },
      {
       "id": "TD-A06",
       "status": "active",
-      "purpose": "Arc 1, hop 4. The back-referral of the apex hospital arrives at the registrant, the first facility of the arc. It states the final diagnosis, the treatment given and the follow-up instructions. It links to hop 3, the referral that it answers.",
+      "purpose": "Arc 1, hop 4. The back-referral of the apex hospital arrives at the registrant, the first facility of the arc. It is based on hop 3, the referral that it answers. It states the final diagnosis, the treatment given and the follow-up instructions. The apex hospital sets the Task of hop 3 to completed, with output to the back-referral.",
       "exercises": [
-       "TS4-01",
        "TS4-02",
        "TS4-03",
+       "TS4-05.1",
+       "TS4-05.2",
        "TS2-02",
        "TS2-04"
       ],
@@ -14411,7 +14522,7 @@
        "profile.service_request": {
         "element": "ServiceRequest.meta",
         "gen": {
-         "const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-service-request"
+         "const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-back-referral-service-request"
         }
        },
        "profile.task": {
@@ -14423,7 +14534,7 @@
        "profile.encounter": {
         "element": "Encounter.meta",
         "gen": {
-         "const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-encounter"
+         "const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-back-referral-encounter"
         }
        },
        "profile.observation": {
@@ -14505,7 +14616,7 @@
         "trace": "TR-010",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role",
           "codes": [
            "158965000",
            "265937000"
@@ -14542,7 +14653,7 @@
         "trace": "TR-024",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category",
           "codes": [
            "440655000"
           ]
@@ -14566,7 +14677,7 @@
         "trace": "TR-026",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
           "codes": [
            "3457005"
           ]
@@ -14588,15 +14699,16 @@
        },
        "referral.based_on": {
         "element": "ServiceRequest.basedOn",
-        "trace": "TR-049",
+        "trace": "TR-051",
         "gen": {
          "same": "TD-A05:referral.identifier"
         }
        },
-       "task.part_of": {
-        "element": "Task.partOf",
+       "encounter.based_on": {
+        "element": "Encounter.basedOn",
+        "trace": "TR-056",
         "gen": {
-         "same": "TD-A05:task.identifier"
+         "same": "TD-A05:referral.identifier"
         }
        },
        "encounter.status": {
@@ -14893,6 +15005,7 @@
        },
        "treatment.note": {
         "element": "Procedure.note",
+        "trace": "TR-054",
         "gen": {
          "const": "The wound was cleaned and dressed. A plan for blood-flow care was started and explained to the patient."
         }
@@ -14940,6 +15053,90 @@
          }
         }
        },
+       "task.code": {
+        "element": "Task.code",
+        "gen": {
+         "const": {
+          "system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow",
+          "code": "back-referral",
+          "display": "Back referral"
+         }
+        }
+       },
+       "backref.final_diagnosis": {
+        "element": "Condition.code",
+        "trace": "TR-053",
+        "gen": {
+         "const": {
+          "system": "http://hl7.org/fhir/sid/icd-10",
+          "code": "E11.5",
+          "display": "Type 2 diabetes mellitus with peripheral circulatory complications"
+         }
+        }
+       },
+       "backref.final_status": {
+        "element": "Condition.verificationStatus",
+        "trace": "TR-053",
+        "gen": {
+         "const": {
+          "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+          "code": "confirmed",
+          "display": "Confirmed"
+         }
+        }
+       },
+       "backref.follow_up": {
+        "element": "ServiceRequest.patientInstruction",
+        "trace": "TR-055",
+        "gen": {
+         "const": "Recommendations: continue the blood-flow care plan and the diabetes medicines; check the blood sugar at each visit.\nHome instructions: dress the wound twice a week, check both feet each day, and keep weight off the affected foot.\nFollow-up visit date: one week after discharge.\nFollow-up facility: the primary care facility that sent the first referral. Send the patient back to the apex hospital if the wound gets worse."
+        }
+       },
+       "forward.task": {
+        "element": "Task.identifier",
+        "gen": {
+         "same": "TD-A05:task.identifier"
+        }
+       },
+       "forward.status_completed": {
+        "element": "Task.status",
+        "trace": "TR-058",
+        "gen": {
+         "const": {
+          "system": "http://hl7.org/fhir/task-status",
+          "code": "completed"
+         }
+        }
+       },
+       "forward.completed_at": {
+        "element": "Task.executionPeriod",
+        "gen": {
+         "datetime": {
+          "anchor": "action",
+          "offset": [
+           "PT4M",
+           "PT5M"
+          ]
+         }
+        }
+       },
+       "forward.output_type": {
+        "element": "Task.output.type",
+        "gen": {
+         "const": {
+          "system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow",
+          "code": "back-referral",
+          "display": "Back referral"
+         }
+        }
+       },
+       "forward.output": {
+        "element": "Task.output.value[x]",
+        "trace": "TR-058",
+        "gen": {
+         "same": "referral.identifier"
+        }
+       },
        "signature.recorded": {
         "element": "Provenance.recorded",
         "trace": "TR-037",
@@ -14951,23 +15148,6 @@
            "PT2M"
           ]
          }
-        }
-       },
-       "backref.final_diagnosis": {
-        "element": "Condition.code",
-        "trace": "TR-031",
-        "gen": {
-         "const": {
-          "system": "http://hl7.org/fhir/sid/icd-10",
-          "code": "E11.5",
-          "display": "Type 2 diabetes mellitus with peripheral circulatory complications"
-         }
-        }
-       },
-       "backref.follow_up": {
-        "element": "ServiceRequest.note",
-        "gen": {
-         "const": "Dress the wound twice a week. Check both feet at each visit. Keep weight off the left foot. Return to the primary care facility in one week. Send the patient back to the apex hospital if the wound gets worse."
         }
        }
       },
@@ -14989,17 +15169,22 @@
          "referral.authored",
          "signature.recorded"
         ]
+       },
+       {
+        "before": [
+         "referral.authored",
+         "forward.completed_at"
+        ]
        }
       ]
      },
      {
       "id": "TD-A07",
       "status": "active",
-      "purpose": "Arc 1, follow-up visit. The registrant sees the patient again, and the visit completes the Task of the back-referral (TD-A06). The registrant changes the Task from received to accepted to completed.",
+      "purpose": "Arc 1, follow-up visit. The registrant changes the Task of the back-referral (TD-A06) to received (BREF-34) and sees the patient again. The visit is based on the back-referral.",
       "exercises": [
+       "TS4-05.3",
        "TS2-11.1",
-       "TS2-11.2",
-       "TS2-11.4",
        "TS2-13"
       ],
       "repeat": 1,
@@ -15097,7 +15282,7 @@
         "trace": "TR-010",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role",
           "codes": [
            "158965000",
            "265937000"
@@ -15462,67 +15647,6 @@
           ]
          }
         }
-       },
-       "task.status_accepted": {
-        "element": "Task.status",
-        "trace": "TR-047",
-        "gen": {
-         "const": {
-          "system": "http://hl7.org/fhir/task-status",
-          "code": "accepted"
-         }
-        }
-       },
-       "task.accepted_at": {
-        "element": "Task.lastModified",
-        "trace": "TR-048",
-        "gen": {
-         "datetime": {
-          "anchor": "action",
-          "offset": [
-           "PT3M",
-           "PT4M"
-          ]
-         }
-        }
-       },
-       "task.status_completed": {
-        "element": "Task.status",
-        "trace": "TR-047",
-        "gen": {
-         "const": {
-          "system": "http://hl7.org/fhir/task-status",
-          "code": "completed"
-         }
-        }
-       },
-       "task.completed_at": {
-        "element": "Task.executionPeriod",
-        "gen": {
-         "datetime": {
-          "anchor": "action",
-          "offset": [
-           "PT4M",
-           "PT5M"
-          ]
-         }
-        }
-       },
-       "task.output_type": {
-        "element": "Task.output.type",
-        "gen": {
-         "const": {
-          "system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow",
-          "code": "consultation-summary",
-          "display": "Consultation summary"
-         }
-        }
-       },
-       "task.output_text": {
-        "element": "Task.output.value[x]",
-        "gen": {
-         "const": "The follow-up visit is done. The wound is smaller. Primary care continues the foot care plan."
-        }
        }
       },
       "invariants": [
@@ -15536,18 +15660,6 @@
         "before": [
          "encounter.end",
          "signature.recorded"
-        ]
-       },
-       {
-        "before": [
-         "task.received_at",
-         "task.accepted_at"
-        ]
-       },
-       {
-        "before": [
-         "task.accepted_at",
-         "task.completed_at"
         ]
        }
       ]
@@ -15742,7 +15854,7 @@
         "trace": "TR-010",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role",
           "codes": [
            "158965000",
            "265937000"
@@ -15784,7 +15896,7 @@
         "trace": "TR-024",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category",
           "codes": [
            "73770003"
           ]
@@ -15808,7 +15920,7 @@
         "trace": "TR-026",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
           "codes": [
            "71388002"
           ]
@@ -16310,7 +16422,7 @@
         "trace": "TR-010",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role",
           "codes": [
            "158965000",
            "265937000"
@@ -16344,7 +16456,7 @@
         "trace": "TR-024",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category",
           "codes": [
            "73770003"
           ]
@@ -16368,7 +16480,7 @@
         "trace": "TR-026",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
           "codes": [
            "165197003"
           ]
@@ -16929,7 +17041,7 @@
         "trace": "TR-010",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role",
           "codes": [
            "158965000",
            "265937000"
@@ -16963,7 +17075,7 @@
         "trace": "TR-024",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category",
           "codes": [
            "440655000"
           ]
@@ -16987,7 +17099,7 @@
         "trace": "TR-026",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
           "codes": [
            "11429006"
           ]
@@ -17388,7 +17500,7 @@
         "trace": "TR-010",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role",
           "codes": [
            "158965000",
            "265937000"
@@ -17422,7 +17534,7 @@
         "trace": "TR-024",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category",
           "codes": [
            "440655000"
           ]
@@ -17446,7 +17558,7 @@
         "trace": "TR-026",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
           "codes": [
            "11429006"
           ]
@@ -17869,7 +17981,7 @@
         "trace": "TR-010",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role",
           "codes": [
            "158965000",
            "265937000"
@@ -17903,7 +18015,7 @@
         "trace": "TR-024",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category",
           "codes": [
            "73770003"
           ]
@@ -17927,7 +18039,7 @@
         "trace": "TR-026",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
           "codes": [
            "11429006"
           ]
@@ -18479,7 +18591,7 @@
         "trace": "TR-010",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role",
           "codes": [
            "158965000",
            "265937000"
@@ -18523,7 +18635,7 @@
         "trace": "TR-024",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category",
           "codes": [
            "440655000"
           ]
@@ -18547,7 +18659,7 @@
         "trace": "TR-026",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
           "codes": [
            "11429006"
           ]
@@ -18946,10 +19058,10 @@
      {
       "id": "TD-A14",
       "status": "active",
-      "purpose": "Arc 2, hop 1 response. The registrant receives the referral of TD-A13 and accepts it. It changes the Task from received to accepted.",
+      "purpose": "Arc 2, hop 1 response. The registrant receives the referral of TD-A13 and forwards it to the provincial hospital. It changes the Task from received to rejected, with businessStatus referred-onward (REF-18).",
       "exercises": [
        "TS2-11.1",
-       "TS2-11.2",
+       "TS1-T.04",
        "TS2-13"
       ],
       "repeat": 1,
@@ -18990,17 +19102,17 @@
          }
         }
        },
-       "task.status_accepted": {
+       "task.status_rejected": {
         "element": "Task.status",
         "trace": "TR-047",
         "gen": {
          "const": {
           "system": "http://hl7.org/fhir/task-status",
-          "code": "accepted"
+          "code": "rejected"
          }
         }
        },
-       "task.accepted_at": {
+       "task.rejected_at": {
         "element": "Task.lastModified",
         "trace": "TR-048",
         "gen": {
@@ -19012,13 +19124,24 @@
           ]
          }
         }
+       },
+       "task.business_status": {
+        "element": "Task.businessStatus",
+        "trace": "TR-047",
+        "gen": {
+         "const": {
+          "system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow",
+          "code": "referred-onward",
+          "display": "Referred onward"
+         }
+        }
        }
       },
       "invariants": [
        {
         "before": [
          "task.received_at",
-         "task.accepted_at"
+         "task.rejected_at"
         ]
        }
       ]
@@ -19026,7 +19149,7 @@
      {
       "id": "TD-A15",
       "status": "active",
-      "purpose": "Arc 2, hop 2. After it accepts hop 1, the registrant sends the patient onward to the provincial hospital (ankle-brachial index). The referral links to hop 1.",
+      "purpose": "Arc 2, hop 2. After it forwards hop 1, the registrant sends the onward referral to the provincial hospital (ankle-brachial index). It replaces hop 1. The provincial hospital receives it and accepts it.",
       "exercises": [
        "TS1-T.04",
        "TS4-03",
@@ -19134,7 +19257,7 @@
         "trace": "TR-010",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role",
           "codes": [
            "158965000",
            "265937000"
@@ -19170,7 +19293,7 @@
         "trace": "TR-024",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category",
           "codes": [
            "440655000"
           ]
@@ -19194,7 +19317,7 @@
         "trace": "TR-026",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
           "codes": [
            "165197003"
           ]
@@ -19214,17 +19337,11 @@
          }
         }
        },
-       "referral.based_on": {
-        "element": "ServiceRequest.basedOn",
+       "referral.replaces": {
+        "element": "ServiceRequest.replaces",
         "trace": "TR-049",
         "gen": {
          "same": "TD-A13:referral.identifier"
-        }
-       },
-       "task.part_of": {
-        "element": "Task.partOf",
-        "gen": {
-         "same": "TD-A13:task.identifier"
         }
        },
        "encounter.status": {
@@ -19606,44 +19723,6 @@
          }
         }
        },
-       "task.status_completed": {
-        "element": "Task.status",
-        "trace": "TR-047",
-        "gen": {
-         "const": {
-          "system": "http://hl7.org/fhir/task-status",
-          "code": "completed"
-         }
-        }
-       },
-       "task.completed_at": {
-        "element": "Task.executionPeriod",
-        "gen": {
-         "datetime": {
-          "anchor": "action",
-          "offset": [
-           "PT4M",
-           "PT5M"
-          ]
-         }
-        }
-       },
-       "task.output_type": {
-        "element": "Task.output.type",
-        "gen": {
-         "const": {
-          "system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow",
-          "code": "consultation-summary",
-          "display": "Consultation summary"
-         }
-        }
-       },
-       "task.output_text": {
-        "element": "Task.output.value[x]",
-        "gen": {
-         "const": "The provincial hospital measured the ankle-brachial index. The result is low in the left leg."
-        }
-       },
        "signature.recorded": {
         "element": "Provenance.recorded",
         "trace": "TR-037",
@@ -19688,19 +19767,13 @@
          "task.received_at",
          "task.accepted_at"
         ]
-       },
-       {
-        "before": [
-         "task.accepted_at",
-         "task.completed_at"
-        ]
        }
       ]
      },
      {
       "id": "TD-A16",
       "status": "active",
-      "purpose": "Arc 3 (the registrant is the apex hospital), hop 1. ACHIEVE seeds the referral of a primary care facility to the district hospital as history, some days in the past. This facility is the first facility of the arc.",
+      "purpose": "Arc 3 (the registrant is the apex hospital), hop 1. ACHIEVE seeds the referral of a primary care facility to the district hospital as history, some days in the past. The district hospital forwarded it. The primary care facility is the first facility of the arc.",
       "exercises": [
        "TS4-03"
       ],
@@ -19897,7 +19970,7 @@
         "trace": "TR-010",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role",
           "codes": [
            "158965000",
            "265937000"
@@ -19955,7 +20028,7 @@
         "trace": "TR-024",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category",
           "codes": [
            "440655000"
           ]
@@ -19979,7 +20052,7 @@
         "trace": "TR-026",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
           "codes": [
            "11429006"
           ]
@@ -20363,17 +20436,17 @@
          }
         }
        },
-       "task.status_accepted": {
+       "task.status_rejected": {
         "element": "Task.status",
         "trace": "TR-047",
         "gen": {
          "const": {
           "system": "http://hl7.org/fhir/task-status",
-          "code": "accepted"
+          "code": "rejected"
          }
         }
        },
-       "task.accepted_at": {
+       "task.rejected_at": {
         "element": "Task.lastModified",
         "trace": "TR-048",
         "gen": {
@@ -20384,44 +20457,6 @@
            "-P2D"
           ]
          }
-        }
-       },
-       "task.status_completed": {
-        "element": "Task.status",
-        "trace": "TR-047",
-        "gen": {
-         "const": {
-          "system": "http://hl7.org/fhir/task-status",
-          "code": "completed"
-         }
-        }
-       },
-       "task.completed_at": {
-        "element": "Task.executionPeriod",
-        "gen": {
-         "datetime": {
-          "anchor": "reveal",
-          "offset": [
-           "-P2D",
-           "-P1D"
-          ]
-         }
-        }
-       },
-       "task.output_type": {
-        "element": "Task.output.type",
-        "gen": {
-         "const": {
-          "system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow",
-          "code": "consultation-summary",
-          "display": "Consultation summary"
-         }
-        }
-       },
-       "task.output_text": {
-        "element": "Task.output.value[x]",
-        "gen": {
-         "const": "The district hospital assessed the foot. The pulses are weak. The patient goes on to the provincial hospital."
         }
        },
        "task.business_status": {
@@ -20477,13 +20512,7 @@
        {
         "before": [
          "task.received_at",
-         "task.accepted_at"
-        ]
-       },
-       {
-        "before": [
-         "task.accepted_at",
-         "task.completed_at"
+         "task.rejected_at"
         ]
        }
       ]
@@ -20491,7 +20520,7 @@
      {
       "id": "TD-A17",
       "status": "active",
-      "purpose": "Arc 3, hop 2. ACHIEVE seeds the referral of the district hospital to the provincial hospital as history, about one day in the past, after the seed of TD-A16. It links to hop 1.",
+      "purpose": "Arc 3, hop 2. ACHIEVE seeds the onward referral of the district hospital to the provincial hospital as history, about one day in the past, after the seed of TD-A16. It replaces hop 1. The provincial hospital forwarded it.",
       "exercises": [
        "TS4-03"
       ],
@@ -20596,7 +20625,7 @@
         "trace": "TR-010",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role",
           "codes": [
            "158965000",
            "265937000"
@@ -20647,7 +20676,7 @@
         "trace": "TR-024",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category",
           "codes": [
            "440655000"
           ]
@@ -20671,7 +20700,7 @@
         "trace": "TR-026",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
           "codes": [
            "165197003"
           ]
@@ -20691,17 +20720,11 @@
          }
         }
        },
-       "referral.based_on": {
-        "element": "ServiceRequest.basedOn",
+       "referral.replaces": {
+        "element": "ServiceRequest.replaces",
         "trace": "TR-049",
         "gen": {
          "same": "TD-A16:referral.identifier"
-        }
-       },
-       "task.part_of": {
-        "element": "Task.partOf",
-        "gen": {
-         "same": "TD-A16:task.identifier"
         }
        },
        "encounter.status": {
@@ -21068,17 +21091,17 @@
          }
         }
        },
-       "task.status_accepted": {
+       "task.status_rejected": {
         "element": "Task.status",
         "trace": "TR-047",
         "gen": {
          "const": {
           "system": "http://hl7.org/fhir/task-status",
-          "code": "accepted"
+          "code": "rejected"
          }
         }
        },
-       "task.accepted_at": {
+       "task.rejected_at": {
         "element": "Task.lastModified",
         "trace": "TR-048",
         "gen": {
@@ -21089,44 +21112,6 @@
            "-PT19H"
           ]
          }
-        }
-       },
-       "task.status_completed": {
-        "element": "Task.status",
-        "trace": "TR-047",
-        "gen": {
-         "const": {
-          "system": "http://hl7.org/fhir/task-status",
-          "code": "completed"
-         }
-        }
-       },
-       "task.completed_at": {
-        "element": "Task.executionPeriod",
-        "gen": {
-         "datetime": {
-          "anchor": "reveal",
-          "offset": [
-           "-PT19H",
-           "-PT18H"
-          ]
-         }
-        }
-       },
-       "task.output_type": {
-        "element": "Task.output.type",
-        "gen": {
-         "const": {
-          "system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow",
-          "code": "consultation-summary",
-          "display": "Consultation summary"
-         }
-        }
-       },
-       "task.output_text": {
-        "element": "Task.output.value[x]",
-        "gen": {
-         "const": "The ankle-brachial index is low in the right leg. The patient goes on to the apex hospital."
         }
        },
        "task.business_status": {
@@ -21182,13 +21167,7 @@
        {
         "before": [
          "task.received_at",
-         "task.accepted_at"
-        ]
-       },
-       {
-        "before": [
-         "task.accepted_at",
-         "task.completed_at"
+         "task.rejected_at"
         ]
        }
       ]
@@ -21196,7 +21175,7 @@
      {
       "id": "TD-A18",
       "status": "active",
-      "purpose": "Arc 3, hop 3. The referral of the provincial hospital arrives at the registrant, the apex hospital (arterial duplex). It links to hop 2.",
+      "purpose": "Arc 3, hop 3. The onward referral of the provincial hospital arrives at the registrant, the apex hospital (arterial duplex). It replaces hop 2.",
       "exercises": [
        "TS2-02",
        "TS2-05",
@@ -21304,7 +21283,7 @@
         "trace": "TR-010",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role",
           "codes": [
            "158965000",
            "265937000"
@@ -21341,7 +21320,7 @@
         "trace": "TR-024",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category",
           "codes": [
            "440655000"
           ]
@@ -21365,7 +21344,7 @@
         "trace": "TR-026",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
           "codes": [
            "165197003"
           ]
@@ -21385,17 +21364,11 @@
          }
         }
        },
-       "referral.based_on": {
-        "element": "ServiceRequest.basedOn",
+       "referral.replaces": {
+        "element": "ServiceRequest.replaces",
         "trace": "TR-049",
         "gen": {
          "same": "TD-A17:referral.identifier"
-        }
-       },
-       "task.part_of": {
-        "element": "Task.partOf",
-        "gen": {
-         "same": "TD-A17:task.identifier"
         }
        },
        "encounter.status": {
@@ -21777,11 +21750,10 @@
      {
       "id": "TD-A19",
       "status": "active",
-      "purpose": "Arc 3, hop 3 response. The registrant does the arterial duplex study and completes the Task of TD-A18. It changes the Task from received to accepted to completed, with the output.",
+      "purpose": "Arc 3, hop 3 response. The registrant receives the referral of TD-A18 and accepts it. It changes the Task from received to accepted. It completes the Task in TD-A20, with the back-referral.",
       "exercises": [
        "TS2-11.1",
        "TS2-11.2",
-       "TS2-11.4",
        "TS2-13"
       ],
       "repeat": 1,
@@ -21845,44 +21817,6 @@
           ]
          }
         }
-       },
-       "task.status_completed": {
-        "element": "Task.status",
-        "trace": "TR-047",
-        "gen": {
-         "const": {
-          "system": "http://hl7.org/fhir/task-status",
-          "code": "completed"
-         }
-        }
-       },
-       "task.completed_at": {
-        "element": "Task.executionPeriod",
-        "gen": {
-         "datetime": {
-          "anchor": "action",
-          "offset": [
-           "PT2M",
-           "PT5M"
-          ]
-         }
-        }
-       },
-       "task.output_type": {
-        "element": "Task.output.type",
-        "gen": {
-         "const": {
-          "system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow",
-          "code": "consultation-summary",
-          "display": "Consultation summary"
-         }
-        }
-       },
-       "task.output_text": {
-        "element": "Task.output.value[x]",
-        "gen": {
-         "const": "The arterial duplex study shows narrowing of the arteries of the right leg. The study report is in the back-referral."
-        }
        }
       },
       "invariants": [
@@ -21891,24 +21825,20 @@
          "task.received_at",
          "task.accepted_at"
         ]
-       },
-       {
-        "before": [
-         "task.accepted_at",
-         "task.completed_at"
-        ]
        }
       ]
      },
      {
       "id": "TD-A20",
       "status": "active",
-      "purpose": "Arc 3, hop 4. After it completes hop 3, the registrant sends the back-referral to the first facility of the arc (the primary care facility of TD-A16). It states the final diagnosis, the treatment given and the follow-up instructions. It links to hop 3, the referral that it answers.",
+      "purpose": "Arc 3, hop 4. After the arterial duplex study, the registrant sends the back-referral to the first facility of the arc (the primary care facility of TD-A16). It is based on hop 3, the referral that it answers. It states the final diagnosis, the treatment given and the follow-up instructions. The registrant sets the Task of TD-A18 to completed, with output to the back-referral. The primary care facility, a counterpart, changes the Task of the back-referral to received.",
       "exercises": [
        "TS4-01",
        "TS4-02",
        "TS4-03",
-       "TS1-06"
+       "TS4-04",
+       "TS1-06",
+       "TS2-11.4"
       ],
       "repeat": 1,
       "awaits": "send",
@@ -21917,7 +21847,7 @@
        "profile.service_request": {
         "element": "ServiceRequest.meta",
         "gen": {
-         "const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-service-request"
+         "const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-back-referral-service-request"
         }
        },
        "profile.task": {
@@ -21929,7 +21859,7 @@
        "profile.encounter": {
         "element": "Encounter.meta",
         "gen": {
-         "const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-encounter"
+         "const": "https://fhir.doh.gov.ph/pheref/StructureDefinition/ereferral-back-referral-encounter"
         }
        },
        "profile.observation": {
@@ -22011,7 +21941,7 @@
         "trace": "TR-010",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/practitioner-role",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/practitioner-role",
           "codes": [
            "158965000",
            "265937000"
@@ -22030,7 +21960,7 @@
        },
        "referral.performer": {
         "element": "ServiceRequest.performer",
-        "trace": "TR-028",
+        "trace": "TR-052",
         "gen": {
          "same": "TD-A16:facility.referring"
         }
@@ -22040,7 +21970,7 @@
         "trace": "TR-024",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category",
           "codes": [
            "440655000"
           ]
@@ -22064,7 +21994,7 @@
         "trace": "TR-026",
         "gen": {
          "valueset": {
-          "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
+          "url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
           "codes": [
            "3457005"
           ]
@@ -22086,15 +22016,16 @@
        },
        "referral.based_on": {
         "element": "ServiceRequest.basedOn",
-        "trace": "TR-049",
+        "trace": "TR-051",
         "gen": {
          "same": "TD-A18:referral.identifier"
         }
        },
-       "task.part_of": {
-        "element": "Task.partOf",
+       "encounter.based_on": {
+        "element": "Encounter.basedOn",
+        "trace": "TR-056",
         "gen": {
-         "same": "TD-A18:task.identifier"
+         "same": "TD-A18:referral.identifier"
         }
        },
        "encounter.status": {
@@ -22391,6 +22322,7 @@
        },
        "treatment.note": {
         "element": "Procedure.note",
+        "trace": "TR-054",
         "gen": {
          "const": "The wound was cleaned and dressed. A plan for blood-flow care was started and explained to the patient."
         }
@@ -22430,6 +22362,16 @@
          }
         }
        },
+       "task.code": {
+        "element": "Task.code",
+        "gen": {
+         "const": {
+          "system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow",
+          "code": "back-referral",
+          "display": "Back referral"
+         }
+        }
+       },
        "task.status_received": {
         "element": "Task.status",
         "trace": "TR-047",
@@ -22453,32 +22395,44 @@
          }
         }
        },
-       "task.status_accepted": {
-        "element": "Task.status",
-        "trace": "TR-047",
+       "backref.final_diagnosis": {
+        "element": "Condition.code",
+        "trace": "TR-053",
         "gen": {
          "const": {
-          "system": "http://hl7.org/fhir/task-status",
-          "code": "accepted"
+          "system": "http://hl7.org/fhir/sid/icd-10",
+          "code": "E11.5",
+          "display": "Type 2 diabetes mellitus with peripheral circulatory complications"
          }
         }
        },
-       "task.accepted_at": {
-        "element": "Task.lastModified",
-        "trace": "TR-048",
+       "backref.final_status": {
+        "element": "Condition.verificationStatus",
+        "trace": "TR-053",
         "gen": {
-         "datetime": {
-          "anchor": "action",
-          "offset": [
-           "PT3M",
-           "PT4M"
-          ]
+         "const": {
+          "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+          "code": "confirmed",
+          "display": "Confirmed"
          }
         }
        },
-       "task.status_completed": {
+       "backref.follow_up": {
+        "element": "ServiceRequest.patientInstruction",
+        "trace": "TR-055",
+        "gen": {
+         "const": "Recommendations: continue the blood-flow care plan and the diabetes medicines; check the blood sugar at each visit.\nHome instructions: dress the wound twice a week, check both feet each day, and keep weight off the affected foot.\nFollow-up visit date: one week after discharge.\nFollow-up facility: the primary care facility that sent the first referral. Send the patient back to the apex hospital if the wound gets worse."
+        }
+       },
+       "forward.task": {
+        "element": "Task.identifier",
+        "gen": {
+         "same": "TD-A18:task.identifier"
+        }
+       },
+       "forward.status_completed": {
         "element": "Task.status",
-        "trace": "TR-047",
+        "trace": "TR-058",
         "gen": {
          "const": {
           "system": "http://hl7.org/fhir/task-status",
@@ -22486,7 +22440,7 @@
          }
         }
        },
-       "task.completed_at": {
+       "forward.completed_at": {
         "element": "Task.executionPeriod",
         "gen": {
          "datetime": {
@@ -22498,20 +22452,21 @@
          }
         }
        },
-       "task.output_type": {
+       "forward.output_type": {
         "element": "Task.output.type",
         "gen": {
          "const": {
           "system": "https://fhir.doh.gov.ph/pheref/CodeSystem/ereferral-workflow",
-          "code": "consultation-summary",
-          "display": "Consultation summary"
+          "code": "back-referral",
+          "display": "Back referral"
          }
         }
        },
-       "task.output_text": {
+       "forward.output": {
         "element": "Task.output.value[x]",
+        "trace": "TR-058",
         "gen": {
-         "const": "The back-referral to the primary care facility is done. Primary care continues the care."
+         "same": "complaint.text"
         }
        },
        "signature.recorded": {
@@ -22525,23 +22480,6 @@
            "PT2M"
           ]
          }
-        }
-       },
-       "backref.final_diagnosis": {
-        "element": "Condition.code",
-        "trace": "TR-031",
-        "gen": {
-         "const": {
-          "system": "http://hl7.org/fhir/sid/icd-10",
-          "code": "E11.5",
-          "display": "Type 2 diabetes mellitus with peripheral circulatory complications"
-         }
-        }
-       },
-       "backref.follow_up": {
-        "element": "ServiceRequest.note",
-        "gen": {
-         "const": "Dress the wound twice a week. Check both feet at each visit. Keep weight off the left foot. Return to the primary care facility in one week. Send the patient back to the apex hospital if the wound gets worse."
         }
        }
       },
@@ -22572,14 +22510,8 @@
        },
        {
         "before": [
-         "task.received_at",
-         "task.accepted_at"
-        ]
-       },
-       {
-        "before": [
-         "task.accepted_at",
-         "task.completed_at"
+         "referral.authored",
+         "forward.completed_at"
         ]
        }
       ]
@@ -22757,7 +22689,7 @@
      "CONSULT": {
       "gen": {
        "valueset": {
-        "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
+        "url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
         "codes": [
          "11429006"
         ]
@@ -22767,7 +22699,7 @@
      "DIAG": {
       "gen": {
        "valueset": {
-        "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
+        "url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
         "codes": [
          "165197003"
         ]
@@ -22777,7 +22709,7 @@
      "PROC": {
       "gen": {
        "valueset": {
-        "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
+        "url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
         "codes": [
          "71388002"
         ]
@@ -22787,7 +22719,7 @@
      "OTHER": {
       "gen": {
        "valueset": {
-        "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
+        "url": "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type",
         "codes": [
          "3457005"
         ]
@@ -22797,7 +22729,7 @@
      "EMERGENCY": {
       "gen": {
        "valueset": {
-        "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category",
+        "url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category",
         "codes": [
          "73770003"
         ]
@@ -22807,7 +22739,7 @@
      "OUTPATIENT": {
       "gen": {
        "valueset": {
-        "url": "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category",
+        "url": "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category",
         "codes": [
          "440655000"
         ]
@@ -23054,7 +22986,7 @@
       "id": "TD-B01",
       "plan": {
        "direction": "outgoing",
-       "status": "completed",
+       "status": "redirected",
        "reason": "CONSULT",
        "category": "OUTPATIENT",
        "facility": "F6",
@@ -23067,7 +22999,7 @@
       "id": "TD-B02",
       "plan": {
        "direction": "incoming",
-       "status": "completed",
+       "status": "received",
        "reason": "OTHER",
        "category": "OUTPATIENT",
        "facility": "F5",
@@ -23106,7 +23038,7 @@
       "id": "TD-B03",
       "plan": {
        "direction": "incoming",
-       "status": "accepted",
+       "status": "redirected",
        "reason": "CONSULT",
        "category": "OUTPATIENT",
        "facility": "F1",
@@ -23131,7 +23063,7 @@
       "id": "TD-B04",
       "plan": {
        "direction": "outgoing",
-       "status": "requested",
+       "status": "accepted",
        "reason": "DIAG",
        "category": "OUTPATIENT",
        "facility": "F7",
@@ -23185,7 +23117,7 @@
       "id": "TD-B06",
       "plan": {
        "direction": "outgoing",
-       "status": "accepted",
+       "status": "received",
        "reason": "OTHER",
        "category": "OUTPATIENT",
        "facility": "F1",
@@ -23358,7 +23290,7 @@
        ]
       },
       "phase": "before",
-      "value": 3
+      "value": 2
      },
      {
       "key": "deferred_denied",
@@ -23386,7 +23318,7 @@
        "status": "redirected"
       },
       "phase": "before",
-      "value": 1
+      "value": 3
      },
      {
       "key": "top_reasons",
@@ -24587,16 +24519,16 @@
    "pheref": {
     "name": "PH eReferral Implementation Guide (PHeReF)",
     "package_id": "fhir.ph.ereferral",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "canonical": "https://fhir.doh.gov.ph/pheref",
     "repository": "https://github.com/UPM-NTHC/ph-ereferral",
-    "git_tag": "0.1.0",
-    "git_commit": "da85c90085115799f65cd755ed31f84f26f06b13",
-    "package_url": "https://build.fhir.org/ig/UPM-NTHC/ph-ereferral/package.tgz",
-    "package_sha256": "9bb3c72beafc8936b8a58e43591f7dd4562cb9eb4805ee0aa1e12d453a88a971",
-    "release_label": "ci-build",
+    "git_tag": "0.2.0",
+    "git_commit": "430b03efbf87178644277e6f39cc291c524f2400",
+    "package_url": "https://github.com/UPM-NTHC/ph-ereferral/releases/download/0.2.0/package.tgz",
+    "package_sha256": "32614a1fdf452278847e8d5c6c4b2959ad6bf6be24839c6cb2f301a5e6983e48",
+    "release_label": "release",
     "requirements": "input/images/data-dictionary.csv",
-    "depends_on_ph_core": "dev"
+    "depends_on_ph_core": "current"
    }
   }
  }
