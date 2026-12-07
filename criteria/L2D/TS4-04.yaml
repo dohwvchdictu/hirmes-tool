@@ -1,0 +1,25 @@
+id: TS4-04
+status: active
+section: Back-referral
+title: The back-referral passes validation against ERefBackReferralServiceRequest and ERefBackReferralEncounter with 0 errors (PHeReF 0.2.0)
+critical: 'yes'
+weight: 2
+scoring: binary
+automation:
+  mode_default: automated
+validation_role: Validator (server-side check)
+evidence: Validator report showing 0 errors
+developer_guide: |
+  Validate the back-referral against the PHeReF 0.2.0 profiles ($validate, the HL7 validator or Inferno) until there are 0 errors. The ServiceRequest declares ERefBackReferralServiceRequest and the Encounter declares ERefBackReferralEncounter in meta.profile. The other resources declare the PHeReF / PH Core profiles, as for the forward referral (TS1-T.02).
+
+  Purpose: Every facility can read the back-referral, because it follows the national standard.
+validator_guide: Run $validate / the official validator / Inferno on the back-referral TD-A20 that the registrant sends. As an alternative, accept the developer's validator report produced on the same payload during the session. Met only if 0 errors and the ServiceRequest and the Encounter declare the back-referral profiles.
+traces:
+  fhir_traceability:
+  - TR-050
+  - TR-051
+  - TR-056
+  technical_baseline:
+  - TB-10
+  sources: []
+  ig_requirements: []

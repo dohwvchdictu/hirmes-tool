@@ -123,10 +123,10 @@ sections:
     - R5
   - key: ph_core
     label: PH Core IG version
-    help: PH Core IG version tested, e.g. 0.2.0.
+    help: PH Core IG version tested, e.g. 0.2.1.
   - key: pheref
     label: PHeReF IG version
-    help: PHeReF IG version tested, e.g. 0.1.0.
+    help: PHeReF IG version tested, e.g. 0.2.0.
   - key: terminology
     label: Terminology release
     help: Terminology / PSGC release used on the sandbox.

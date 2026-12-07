@@ -10,7 +10,7 @@ automation:
 validation_role: Validator + server-side check + Observer
 evidence: Screenshots + server-side evidence of each Task update
 developer_guide: |
-  Update the Task on the SHR when the receiving facility acts. The sequence is received, then accepted or rejected (with reason in Task.statusReason), then completed (Task.executionPeriod.end). Receiving responses follow the eReferral Receiving Facility Response VS. The vendor MAY use any update method.
+  Update the Task on the SHR when the receiving facility acts. The sequence is received, then accepted or rejected (with reason in Task.statusReason), then completed (Task.executionPeriod.end). When the receiving facility closes the referral with a back-referral, Task.output references the back-referral (TS4-01). A forward to another facility is rejected with businessStatus referred-onward (TS1-T.04). Receiving responses follow the eReferral Receiving Facility Response VS. The vendor MAY use any update method.
 
   Purpose: Both facilities and the dashboards see the true status of every referral.
 validator_guide: |
@@ -39,6 +39,7 @@ traces:
   fhir_traceability:
   - TR-038
   - TR-047
+  - TR-058
   technical_baseline: []
   sources: []
   ig_requirements: []

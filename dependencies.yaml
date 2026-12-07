@@ -25,18 +25,17 @@ igs:
   pheref:
     name: PH eReferral Implementation Guide (PHeReF)
     package_id: fhir.ph.ereferral
-    version: 0.1.0
+    version: 0.2.0
     canonical: https://fhir.doh.gov.ph/pheref
     repository: https://github.com/UPM-NTHC/ph-ereferral
-    # Tag 0.1.0 (45d0d5e, 2026-06-21) predates ERefDiagnosticReport. The criteria use the main build of
-    # 9 Sep 2026, which still says version 0.1.0, so the commit is pinned and the tag is only recorded.
-    git_tag: 0.1.0
-    git_commit: da85c90085115799f65cd755ed31f84f26f06b13   # 2026-09-09, "Add ERefDiagnosticReport (#130)"; main
-    package_url: https://build.fhir.org/ig/UPM-NTHC/ph-ereferral/package.tgz
-    package_sha256: 9bb3c72beafc8936b8a58e43591f7dd4562cb9eb4805ee0aa1e12d453a88a971   # CI build of 2026-09-09 03:52 UTC
-    release_label: ci-build
-    # Requirement keys (REF-n) are the Element IDs of the TDG data dictionary at git_commit.
+    git_tag: 0.2.0
+    git_commit: 430b03efbf87178644277e6f39cc291c524f2400   # 2026-12-07, "Release PH eReferral IG 0.2.0 (#195)"; tag 0.2.0 points here
+    package_url: https://github.com/UPM-NTHC/ph-ereferral/releases/download/0.2.0/package.tgz
+    package_sha256: 32614a1fdf452278847e8d5c6c4b2959ad6bf6be24839c6cb2f301a5e6983e48   # release asset package.tgz, published 2026-12-07
+    release_label: release
+    # Requirement keys (REF-n, and BREF-n for the back-referral) are the Element IDs of the TDG data dictionary at git_commit.
     requirements: input/images/data-dictionary.csv
-    # The PHeReF build depends on fhir.ph.core "dev" (not a fixed version). Its profiles were
-    # snapshotted against the PH Core dev build of 9 Sep 2026, not against PH Core 0.2.1 above.
-    depends_on_ph_core: dev
+    # The 0.2.0 package declares fhir.ph.core "current" (not a fixed version). Its profiles were
+    # snapshotted against the PH Core build of 7 Dec 2026, which is the 0.2.1 content above (no
+    # content commit after 84ca18f). Changed pin from the 9 Sep 2026 main build (da85c90).
+    depends_on_ph_core: current

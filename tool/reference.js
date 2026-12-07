@@ -12,7 +12,7 @@
   var D = null, R = null;            // data.json, reference.json
   var idx = { g: {}, a: {}, r: {}, c: {}, crit: {}, regOf: {} };
   var reAcr = null, rePhrase = null, keyRef = {};
-  var reIds = /\b(?:TB-\d{2}|SRC-\d{2}|TR-\d{3}|IND-\d{2}|(?:L[0-4]|TS[0-3]|TEC)-(?:T\.)?\d{2}(?:\.\d+)?)\b/g;
+  var reIds = /\b(?:TB-\d{2}|SRC-\d{2}|TR-\d{3}|IND-\d{2}|B?REF-\d{1,3}|(?:L[0-4]|TS[0-4]|TEC)-(?:T\.)?\d{2}(?:\.\d+)?)\b/g;
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -39,8 +39,8 @@
   }
 
   function refFor(match) {
-    if (/^(TB|SRC|TR|IND)-/.test(match)) return idx.r[match] ? "r:" + match : null;
-    if (/^(L[0-4]|TS[0-3]|TEC)-/.test(match)) {
+    if (/^(TB|SRC|TR|IND|REF|BREF)-/.test(match)) return idx.r[match] ? "r:" + match : null;
+    if (/^(L[0-4]|TS[0-4]|TEC)-/.test(match)) {
       var base = match.replace(/\.\d+$/, "");
       if (idx.crit[match]) return "c:" + match;
       if (idx.crit[base]) return "c:" + base;
@@ -429,7 +429,8 @@
   // that holds that register, at the entry.
   var refFilter = "";
   var REG_LABEL = { glossary: "Glossary", abbreviations: "Abbreviations", prefixes: "ID prefixes", retired: "Retired and moved IDs",
-    TB: "Technical Baseline", SRC: "Terminology & Registry Sources", TR: "FHIR Traceability", IND: "Indicator Definitions" };
+    TB: "Technical Baseline", SRC: "Terminology & Registry Sources", TR: "FHIR Traceability", IND: "Indicator Definitions",
+    REQ: "PHeReF Data Dictionary" };
 
   function guide() { return R.docs[0] || { chapters: [], title: "", source: "" }; }
   function chapters() { return guide().chapters.filter(function (c) { return c.num; }); }
@@ -560,7 +561,7 @@
       });
       return parts.length ? parts.join(" · ") : ch.sections.length + " sections";
     };
-    var quick = [["glossary", "Glossary"], ["abbreviations", "Abbreviations"], ["prefixes", "ID prefixes"], ["TB", "TB-"], ["SRC", "SRC-"], ["TR", "TR-"], ["IND", "IND-"], ["retired", "Retired IDs"]];
+    var quick = [["glossary", "Glossary"], ["abbreviations", "Abbreviations"], ["prefixes", "ID prefixes"], ["TB", "TB-"], ["SRC", "SRC-"], ["TR", "TR-"], ["REQ", "REF- / BREF-"], ["IND", "IND-"], ["retired", "Retired IDs"]];
     return '<div class="xp-kind">Reference · ' + esc(g.title) + "</div><h2>Tool Overview</h2>" + (intro ? '<div class="doc">' + intro.html + "</div>" : "") +
       '<p class="muted">Tip: hover or tap an underlined term or ID anywhere in the scorecard to see it here without leaving the page. Press <kbd>/</kbd> to search.</p>' +
       '<div class="quick">' + quick.map(function (q) { return '<a href="#ref/' + q[0] + '">' + esc(q[1]) + "</a>"; }).join("") + "</div>" +

@@ -1,7 +1,7 @@
 id: TS4-01
 status: active
 section: Back-referral
-title: Receiving facility sends a back-referral that arrives at the original referring facility (moved from L4-01)
+title: Receiving facility sends a back-referral that arrives at the original referring facility
 critical: 'yes'
 weight: 2
 scoring: binary
@@ -10,19 +10,23 @@ automation:
 validation_role: Validator + server-side check + Observer
 evidence: Screenshots at both EMRs + SHR resource IDs
 developer_guide: |
-  PHeReF v0.1.0 does not model back-referral yet. Send the back-referral as a new referral on the ERefServiceRequest and ERefTask profiles. The receiving facility is the requester. Address the new referral to the original referring facility. Link it to the referral that it answers with ServiceRequest.basedOn, Task.partOf, or both. The PHeReF profiles allow these elements.
+  Send the back-referral as PHeReF 0.2.0 specifies (decision D-009, page Capturing Referral State). Create a new ServiceRequest on the ERefBackReferralServiceRequest profile: basedOn references the forward referral that it answers, performer is the destination facility, authoredOn is the date of the back-referral, and encounter references the stay at the receiving facility (ERefBackReferralEncounter, with the date of admission and the date of discharge). Create a Task with status requested and focus on the back-referral. Set the Task of the forward referral to completed, with output that references the back-referral. The destination facility changes the Task of the back-referral to received (BREF-34).
 
   Purpose: This closes the care loop: the patient's home facility knows what happened.
 validator_guide: |
-  Use arc 3 of the vascular chain. The registrant is the apex hospital. ACHIEVE seeds hops 1 and 2 (TD-A16, TD-A17). Hop 3 (TD-A18) arrives at the registrant. The registrant completes it (TD-A19) and sends the back-referral TD-A20. For the receiving side, use arc 1: the back-referral TD-A06 arrives at the registrant, which is the first facility of that arc. Met if all of these are true:
-  (a) The back-referral TD-A20 is on the SHR and it is addressed to the first facility of arc 3 (the referring facility of TD-A16).
-  (b) It is linked to the referral that it answers, TD-A18 (ServiceRequest.basedOn, Task.partOf, or both).
-  (c) In arc 1, the back-referral TD-A06 appears at the EMR of the registrant. The follow-up visit TD-A07 links to it.
+  Use arc 3 of the vascular chain. The registrant is the apex hospital. ACHIEVE seeds hops 1 and 2 (TD-A16, TD-A17). Hop 3 (TD-A18) arrives at the registrant. The registrant accepts it (TD-A19) and sends the back-referral TD-A20. TS4-05 tests the destination side, TS4-02 the content and TS4-04 the profile validation. Met if all of these are true:
+  (a) The back-referral TD-A20 is on the SHR, it declares the ERefBackReferralServiceRequest profile, and it is addressed to the first facility of arc 3 (ServiceRequest.performer is the referring facility of TD-A16).
+  (b) ServiceRequest.basedOn references the referral that it answers, TD-A18. The Task of TD-A18 is completed, with output that references the back-referral.
+  (c) The Task of the back-referral has code back-referral, status requested and focus on the back-referral.
 history:
 - moved_from: L4-01
   decision: ACHIEVE decision C5 (2 Dec 2026)
 traces:
-  fhir_traceability: []
+  fhir_traceability:
+  - TR-051
+  - TR-052
+  - TR-056
+  - TR-058
   technical_baseline: []
   sources: []
   ig_requirements: []

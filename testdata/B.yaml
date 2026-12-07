@@ -12,17 +12,19 @@
 # in Section B, because the registrant is not a party. TD-B07 follows TD-A08 (declined by the registrant), TD-B08 follows TD-A09
 # (redirected), TD-B09 follows TD-A11 (the patient of arc 1 comes back) and TD-B10 follows TD-A12 (identity check). The cancelled
 # referral of TD-A10 is not in Section B. A cancelled referral is not counted, and 10 counted rows give four different counts of reasons.
+# Statuses follow PHeReF 0.2.0: a forwarded referral is redirected (Task rejected, businessStatus referred-onward, IND-05), and a
+# back-referral ends as received (BREF-34).
 # TAT (IND-08): the incoming rows have different send times, so the average turnaround depends on when the registrant receives each one.
 section: B
 title: Reconciliation set
 used_in: [L3]
 slots:
-  CONSULT: {gen: {valueset: {url: "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", codes: ["11429006"]}}}
-  DIAG: {gen: {valueset: {url: "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", codes: ["165197003"]}}}
-  PROC: {gen: {valueset: {url: "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", codes: ["71388002"]}}}
-  OTHER: {gen: {valueset: {url: "https://www.fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", codes: ["3457005"]}}}
-  EMERGENCY: {gen: {valueset: {url: "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", codes: ["73770003"]}}}
-  OUTPATIENT: {gen: {valueset: {url: "https://www.fhir.doh.gov.ph/pheref/ValueSet/referral-category", codes: ["440655000"]}}}
+  CONSULT: {gen: {valueset: {url: "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", codes: ["11429006"]}}}
+  DIAG: {gen: {valueset: {url: "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", codes: ["165197003"]}}}
+  PROC: {gen: {valueset: {url: "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", codes: ["71388002"]}}}
+  OTHER: {gen: {valueset: {url: "https://fhir.doh.gov.ph/pheref/ValueSet/reason-for-referral-service-type", codes: ["3457005"]}}}
+  EMERGENCY: {gen: {valueset: {url: "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category", codes: ["73770003"]}}}
+  OUTPATIENT: {gen: {valueset: {url: "https://fhir.doh.gov.ph/pheref/ValueSet/referral-category", codes: ["440655000"]}}}
   PNEUMONIA: {gen: {const: {system: "http://hl7.org/fhir/sid/icd-10", code: "J18.9", display: "Pneumonia, unspecified"}}}
   DM2_CIRC: {gen: {const: {system: "http://hl7.org/fhir/sid/icd-10", code: "E11.5", display: "Type 2 diabetes mellitus with peripheral circulatory complications"}}}
   PAD: {gen: {const: {system: "http://hl7.org/fhir/sid/icd-10", code: "I73.9", display: "Peripheral vascular disease, unspecified"}}}
@@ -45,19 +47,19 @@ template:
   referral.impression: {element: Condition.code, trace: TR-031, gen: {from_plan: morbidity}}
   complaint.text: {element: Condition.code.text, trace: TR-030, gen: {text: {words: [3, 8], with_tag: true}}}
 rows:
-- {id: TD-B01, plan: {direction: outgoing, status: completed, reason: CONSULT, category: OUTPATIENT, facility: F6, sex: male, age_group: "20-59", morbidity: DM2_CIRC}}
-- {id: TD-B02, plan: {direction: incoming, status: completed, reason: OTHER, category: OUTPATIENT, facility: F5, sex: male, age_group: "20-59", morbidity: ATHERO},
+- {id: TD-B01, plan: {direction: outgoing, status: redirected, reason: CONSULT, category: OUTPATIENT, facility: F6, sex: male, age_group: "20-59", morbidity: DM2_CIRC}}
+- {id: TD-B02, plan: {direction: incoming, status: received, reason: OTHER, category: OUTPATIENT, facility: F5, sex: male, age_group: "20-59", morbidity: ATHERO},
    fields: {patient.philsys: {element: "Patient.identifier:PHCorePhilSysID", trace: TR-045, gen: {same: "TD-B01:patient.philsys"}},
             patient.birth_date: {element: Patient.birthDate, trace: TR-016, gen: {same: "TD-B01:patient.birth_date"}},
             referral.authored: {element: ServiceRequest.authoredOn, trace: TR-023, gen: {datetime: {anchor: reveal, offset: -PT3H}}}}}
-- {id: TD-B03, plan: {direction: incoming, status: accepted, reason: CONSULT, category: OUTPATIENT, facility: F1, sex: male, age_group: "60+", morbidity: DM2_CIRC},
+- {id: TD-B03, plan: {direction: incoming, status: redirected, reason: CONSULT, category: OUTPATIENT, facility: F1, sex: male, age_group: "60+", morbidity: DM2_CIRC},
    fields: {referral.authored: {element: ServiceRequest.authoredOn, trace: TR-023, gen: {datetime: {anchor: reveal, offset: -PT150M}}}}}
-- {id: TD-B04, plan: {direction: outgoing, status: requested, reason: DIAG, category: OUTPATIENT, facility: F7, sex: male, age_group: "60+", morbidity: PAD},
+- {id: TD-B04, plan: {direction: outgoing, status: accepted, reason: DIAG, category: OUTPATIENT, facility: F7, sex: male, age_group: "60+", morbidity: PAD},
    fields: {patient.philsys: {element: "Patient.identifier:PHCorePhilSysID", trace: TR-045, gen: {same: "TD-B03:patient.philsys"}},
             patient.birth_date: {element: Patient.birthDate, trace: TR-016, gen: {same: "TD-B03:patient.birth_date"}}}}
 - {id: TD-B05, plan: {direction: incoming, status: completed, reason: DIAG, category: OUTPATIENT, facility: F7, sex: female, age_group: "20-59", morbidity: PAD},
    fields: {referral.authored: {element: ServiceRequest.authoredOn, trace: TR-023, gen: {datetime: {anchor: reveal, offset: -PT90M}}}}}
-- {id: TD-B06, plan: {direction: outgoing, status: accepted, reason: OTHER, category: OUTPATIENT, facility: F1, sex: female, age_group: "20-59", morbidity: PAD},
+- {id: TD-B06, plan: {direction: outgoing, status: received, reason: OTHER, category: OUTPATIENT, facility: F1, sex: female, age_group: "20-59", morbidity: PAD},
    fields: {patient.philsys: {element: "Patient.identifier:PHCorePhilSysID", trace: TR-045, gen: {same: "TD-B05:patient.philsys"}},
             patient.birth_date: {element: Patient.birthDate, trace: TR-016, gen: {same: "TD-B05:patient.birth_date"}}}}
 - {id: TD-B07, plan: {direction: incoming, status: rejected, reason: PROC, category: EMERGENCY, facility: F3, sex: female, age_group: "5-19", morbidity: PNEUMONIA},
@@ -76,11 +78,11 @@ expected:
    measure: count_by, by: direction, phase: before, value: {outgoing: 6, incoming: 4}}
 - {key: received_incoming, label: "Received referrals (incoming with status received, accepted, in-progress or completed)", indicator: IND-05,
    exercises: [L3-04.3], measure: count, where: {direction: incoming, status_in: [received, accepted, in-progress, completed]},
-   phase: before, value: 3}
+   phase: before, value: 2}
 - {key: deferred_denied, label: Deferred or denied referrals, indicator: IND-05, exercises: [L3-05.1],
    measure: count, where: {status: rejected}, phase: before, value: 1}
 - {key: redirected, label: Redirected referrals, indicator: IND-05, exercises: [L3-05.2],
-   measure: count, where: {status: redirected}, phase: before, value: 1}
+   measure: count, where: {status: redirected}, phase: before, value: 3}
 - {key: top_reasons, label: Top reasons for referral, indicator: IND-06, exercises: [L3-06.1, L3-06.2, L3-06.3, L3-06.4],
    measure: rank, by: reason, phase: before, value: [CONSULT, DIAG, OTHER, PROC]}   # the counts differ (4, 3, 2, 1), so no tie
 - {key: top_morbidity, label: Top morbidity (working impression), indicator: IND-10, exercises: [L3-16.1, L3-16.2, L3-16.3, L3-16.4],

@@ -297,7 +297,7 @@ def check_testdata_references(td: dict, criteria: dict, ctx: dict, err) -> None:
                     allowed = [e for t in ((entry or {}).get("ig_trace") or {}).get("targets") or [] for e in t["elements"]]
                     if entry is None:
                         err(f"{where}: {uid}: {key}: trace {tr} is not in registers/traceability.yaml")
-                    elif f["element"] not in allowed:
+                    elif not any(f["element"] == a or f["element"].startswith(a + ".") for a in allowed):  # a child of a traced element is traced too: PHeReF 0.2.0 snapshots leave out unconstrained datatype children (Condition.code.text)
                         err(f"{where}: {uid}: {key}: element {f['element']} is not an element of {tr} ({', '.join(allowed)})")
                 elif f["element"] not in elements:
                     err(f"{where}: {uid}: {key}: element {f['element']} is not in any profile of the pinned IGs")

@@ -17,14 +17,14 @@ validator_guide: |
   1. Open each field listed as a sub-item.
   2. Compare the values with the source named in the Terminology & Registry Sources (Reference Guide, Ch. 4).
   3. Server-side check: confirm that the submitted codes exist in that registry / the DOH terminology server.
-  4. For NHFR (TS0-06.2): try to type a facility that is not in the NHFR. The system MUST allow the user to select only NHFR facilities (absorbs Rev 6 L4-09).
+  4. For NHFR (TS0-06.2): try to type a facility that is not in the NHFR. The system MUST allow the user to select only NHFR facilities.
   Mark each sub-item (↳) below. The tool counts Achieved automatically. ★ = critical sub-item. If a ★ sub-item is Not Met (or N/A), the criterion counts as a critical failure.
 sub_items:
 - id: TS0-06.1
   text: 'PSGC code: Philippine Standard Geographic Code (PSA)'
   critical: true
 - id: TS0-06.2
-  text: 'NHFR code: National Health Facility Registry. Facilities are selected only from the NHFR, not free-typed (absorbs Rev 6 L4-09)'
+  text: 'NHFR code: National Health Facility Registry. Facilities are selected only from the NHFR, not free-typed'
   critical: true
 - id: TS0-06.3
   text: 'NHWR: health worker identifier / licence no. (National Health Workforce Registry)'

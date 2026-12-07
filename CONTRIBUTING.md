@@ -153,6 +153,7 @@ hand in the tool: it is generated from the files below, so editing one file upda
 | A term's meaning | `registers/glossary.yaml` | Underlined term in criteria text → popover; Reference › Glossary |
 | An abbreviation | `registers/abbreviations.yaml` | Dotted acronym → popover; Reference › Abbreviations |
 | A TB-, SRC-, TR- or IND- entry | the matching file in `registers/` | ID → popover with "Used by"; register page |
+| A REF- or BREF- key (PHeReF data dictionary) | nothing: `python scripts/ig_index.py` reads it from the pinned PHeReF | ID → popover with "Used by"; register page |
 | Help next to a control (ⓘ) | `registers/form-help.yaml` | ⓘ popover on Result, Scoring, Critical, Weight, Validation role, summary |
 | System Profile sections, field labels, help and choices; team roles, agencies and sign-off order | `criteria/profile.yaml` | System Profile page: hint under each field, ⓘ popover, ✎ Edit on each section; one row per person on the Printed Report sign-off (keep `key` unchanged; saved evaluations use it) |
 | Printed report: background and scope paragraphs | `criteria/report.yaml` | Printed report › Background, Scope and Coverage |
@@ -195,7 +196,7 @@ the published site (they need the repository address that GitHub Actions provide
 - `critical: subs` has at least one ★ sub-item
 - retired criteria have `retired_in` and `reason`; `replaced_by` points to an existing ID
 - trace IDs (TR-, TB-, SRC-) exist in the registers
-- every TR- entry has an `ig_trace` whose requirement keys (REF-n), profiles and elements exist in the
+- every TR- entry has an `ig_trace` whose requirement keys (REF-n for the forward referral, BREF-n for the back-referral), profiles and elements exist in the
   PH Core and PHeReF versions pinned in `dependencies.yaml` (read from `ig/index.json`; after changing a
   pin, run `python scripts/ig_index.py`); every criterion a TR- entry cites exists and is active; every
   critical criterion of sheets L2B and L2C has a TR- entry or is listed under `coverage_exempt` with a reason

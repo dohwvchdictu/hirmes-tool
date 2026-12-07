@@ -243,6 +243,9 @@ In this list, "affects scoring" marks a change that can change the score of an e
 
 ### Criteria added
 
+- **TS4**: Add TS4-04, the back-referral passes validation against ERefBackReferralServiceRequest and ERefBackReferralEncounter with 0 errors (Binary, W2, critical) *(affects scoring)*
+- **TS4**: Add TS4-05, the destination facility retrieves the back-referral, shows its content and records it as received, BREF-34 ★ (Count 3, W2) *(affects scoring)*
+- **TS4**: Expand TS4-02 to the 8 back-referral items that the PHeReF 0.2.0 data dictionary marks as required: final diagnosis ★, management, recommendations, home instructions, follow-up date ★, follow-up facility, admission and discharge dates, attending physician (Count 8, W2; was Count 3, W1) *(affects scoring)*
 - **TS0**: Add TS0-05, international code systems (SNOMED CT, LOINC, ICD-10) valid on the DOH terminology server (Count 3, W2) *(affects scoring)*
 - **TS0**: Add TS0-06, national registries PSGC ★, NHFR ★ and NHWR. They come from rev2 TS0-01.1 to TS0-01.3. NHFR also contains L4-09. (Count 3, critical through ★, W2) *(affects scoring)*
 - **TS0**: Add TS0-07, patient identifiers PhilHealth ID ★ and PhilSys ★. The EMR validates the format and rejects malformed values. Moved from L4-07, Connectathon Issue #5. (Count 2, critical, W2) *(affects scoring)*
@@ -326,6 +329,7 @@ TS2-2.xx and TS2-T.xx ranges (audit §10, item 1).
 
 ### Policy (thresholds, weights, critical flags)
 
+- Approve the scoring policy: the thresholds and the L2D expansion of PHeReF 0.2.0 (DOH Western Visayas CHD, 8 Dec 2026). A Conformant result no longer shows as PROVISIONAL. *(affects scoring)*
 - **2A, 2B and 2C**: Raise the pass threshold to 100%. *(affects scoring)*
 - **2D, L4**: Move back-referral and the referral chain to Level 2D, with a pass threshold of 100%. Move security and exception handling (TEC-, TS3-) to Level 4, with a pass threshold of 75% (ACHIEVE decision C5, 2 Dec 2026). The policy status stays Proposed. *(affects scoring)*
 - **2A**: Decrease the TS0 pass threshold from 100% to 85%. Critical items and ★ sub-items MUST still be Met. *(affects scoring)*
@@ -348,6 +352,9 @@ TS2-2.xx and TS2-T.xx ranges (audit §10, item 1).
 
 ### Corrections
 
+- **PHeReF 0.2.0** (release of 7 Dec 2026): pin it in `dependencies.yaml`. PH Core stays at 0.2.1. The new back-referral profiles and the data dictionary rows BREF-01 to BREF-34 are in the traceability register as TR-051 to TR-058
+- **TS1-T.04, TS4-03**: An onward referral replaces the previous one (ServiceRequest.replaces). The forwarded Task is rejected with businessStatus referred-onward. ServiceRequest.basedOn is only the back-referral link in PHeReF 0.2.0 (decision D-009)
+- **TS4-01, TS4-02**: Follow the back-referral of PHeReF 0.2.0: ERefBackReferralServiceRequest based on the forward referral, the final diagnosis in reasonReference, the follow-up instructions in patientInstruction, and a Task that the destination facility changes to received. The forward Task is completed, with output to the back-referral
 - **TS1-06.2**: Map Referral Category to ServiceRequest.category, SNOMED CT 73770003 Emergency / 440655000 Outpatient (was ServiceRequest.priority)
 - **TS1-06.4**: Map Reason for Referral to ServiceRequest.reasonCode (was ServiceRequest.category)
 - **TS1-10**: Map Treatment Given to MedicationAdministration or Procedure (was Procedure.note) (TR-035)
@@ -379,6 +386,8 @@ TS2-2.xx and TS2-T.xx ranges (audit §10, item 1).
 
 ### Text and guides
 
+- Remove provenance notes such as "(moved from L4-01)", "(Connectathon Issue #3)" and "(absorbs Rev 6 …)" from criterion titles, sub-items and guides, because ACHIEVE shows that text to its users. The Connectathon issue is kept in the `origin` field of the criterion, and the moves are in the Retired / Moved IDs table
+- The web scorecard links the PHeReF data dictionary keys (REF-n, BREF-n) and the TS4 criterion IDs. Reference › Chapter 5 lists every key with the criteria that use it
 - **L0-01**: Change "use in the LHIE" to "use in the HIE"
 - **L0-02, L1-01, L3-02, L3-10, L3-13**: Change CHD to DOH in the criterion text and purpose
 - **L0-05, L0-06**: Change "Regional SCIV Team" to "Regional Validation Team"

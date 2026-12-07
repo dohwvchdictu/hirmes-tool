@@ -1,7 +1,7 @@
 id: TS4-03
 status: active
 section: Referral chain
-title: 'Multi-tier referral: primary → district → apex preserves the chain (each step linked to the previous) (moved from L4-10)'
+title: 'Multi-tier referral: primary → district → apex preserves the chain (each step linked to the previous)'
 critical: 'no'
 weight: 1
 scoring: binary
@@ -10,10 +10,10 @@ automation:
 validation_role: Validator (server-side check)
 evidence: SHR resources for each step
 developer_guide: |
-  Link each onward referral to the previous one with ServiceRequest.basedOn, Task.partOf, or both. The PHeReF profiles allow these elements.
+  Link each onward referral to the previous one with ServiceRequest.replaces, as TS1-T.04 specifies. Do not use ServiceRequest.basedOn for an onward referral: PHeReF 0.2.0 uses basedOn for the back-referral (decision D-009), and a destination facility finds its back-referrals with a based-on search.
 
   Purpose: Supports real escalation of care.
-validator_guide: Do a 3-step referral chain. In arc 1, the registrant sends TD-A03, and ACHIEVE seeds TD-A04 and TD-A05. In arc 3, ACHIEVE seeds TD-A16 and TD-A17, and TD-A18 arrives at the registrant. In arc 2, TD-A15 links to TD-A13. Met if the SHR shows that each referral links to the previous one, and that each link is ServiceRequest.basedOn, Task.partOf, or both.
+validator_guide: Do a 3-step referral chain. In arc 1, the registrant sends TD-A03, and ACHIEVE seeds TD-A04 and TD-A05. In arc 3, ACHIEVE seeds TD-A16 and TD-A17, and TD-A18 arrives at the registrant. In arc 2, TD-A15 links to TD-A13. Met if the SHR shows that each referral links to the previous one, and that each link is ServiceRequest.replaces.
 history:
 - moved_from: L4-10
   decision: ACHIEVE decision C5 (2 Dec 2026)

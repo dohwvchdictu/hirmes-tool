@@ -4,6 +4,7 @@
 
     python tests/test_content_rules.py
 """
+import re
 import sys
 from pathlib import Path
 
@@ -88,19 +89,46 @@ def test_level2_pass_mark_is_100_percent_and_l4_is_75():
     assert th["L4"] == 0.75
 
 
-def test_open_thresholds_and_policy_status_unchanged():
+def test_thresholds_are_the_approved_policy():
     s = load_yaml(SCORING_FILE)
     rest = {k: v for k, v in s["thresholds"].items() if k not in ("L2A", "L2B", "L2C", "L2D")}
     assert rest == {"L0": 0.9, "L1": 0.85, "L3": 0.85, "L4": 0.75}
-    assert s["policy"]["status"] == "Proposed"
-    assert not s["policy"]["approved_by"] and not s["policy"]["reference"]  # the owner fills these in
+    p = s["policy"]          # approved by the Project Workstreams on 8 Dec 2026, with the L2D expansion of PHeReF 0.2.0
+    assert p["status"] == "Approved" and p["approved_by"] and p["reference"]
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(p["date_approved"])), p["date_approved"]
 
 
 def test_l2d_is_back_referral():
-    assert sheet("L2D")["order"] == ["TS4-01", "TS4-02", "TS4-03"]
+    assert sheet("L2D")["order"] == ["TS4-01", "TS4-02", "TS4-03", "TS4-04", "TS4-05"]
     for cid in sheet("L2D")["order"]:
         assert (ROOT / "criteria" / "L2D" / f"{cid}.yaml").exists()
-        assert load_yaml(ROOT / "criteria" / "L2D" / f"{cid}.yaml")["title"].endswith(")")
+
+
+def l2d(cid):
+    return load_yaml(ROOT / "criteria" / "L2D" / f"{cid}.yaml")
+
+
+def test_ts4_02_checks_every_back_referral_item_that_pheref_requires():
+    # PHeReF 0.2.0 data dictionary rows marked Required: BREF-01, 02, 04, 05, 18, 19, 22, 29, 30, 31 (11, 14 and 34 are in TS4-01 and TS4-05)
+    c = l2d("TS4-02")
+    subs = {s["id"]: s for s in c["sub_items"]}
+    want = {"TS4-02.1": "BREF-18", "TS4-02.2": "BREF-19", "TS4-02.3": "BREF-22", "TS4-02.4": "BREF-29", "TS4-02.5": "BREF-30",
+            "TS4-02.6": "BREF-31", "TS4-02.7": "BREF-01", "TS4-02.8": "BREF-04"}
+    assert list(subs) == list(want)
+    for sid, ref in want.items():
+        assert ref in subs[sid]["text"], (sid, ref)
+    assert c["critical"] == "subs" and [s for s in subs if subs[s]["critical"]] == ["TS4-02.1", "TS4-02.5"]   # final diagnosis, follow-up date
+    assert c["scoring"] == "count"
+
+
+def test_ts4_04_and_ts4_05_cover_conformance_and_the_destination_side():
+    c4, c5 = l2d("TS4-04"), l2d("TS4-05")
+    assert c4["scoring"] == "binary" and c4["critical"] == "yes" and "ERefBackReferralServiceRequest" in c4["title"] + c4["developer_guide"]
+    assert c5["scoring"] == "count" and c5["critical"] == "subs"
+    subs = {s["id"]: s for s in c5["sub_items"]}
+    assert list(subs) == ["TS4-05.1", "TS4-05.2", "TS4-05.3"] and subs["TS4-05.3"]["critical"] and "BREF-34" in subs["TS4-05.3"]["text"]
+    assert "TD-A06" in c5["validator_guide"] and "TD-A20" in c4["validator_guide"]
+    assert "TS4-05" in l2d("TS4-01")["validator_guide"]          # TS4-01 tests the sending side; TS4-05 the destination side
 
 
 def test_security_and_exception_criteria_are_in_l4():
@@ -116,7 +144,25 @@ def test_back_referral_ids_are_moved_in_retired_legacy():
     for old, new in {"L4-01": "TS4-01", "L4-02": "TS4-02", "L4-10": "TS4-03"}.items():
         assert retired[old]["action"] == "Moved" and retired[old]["replaced_by"] == new, old
         assert retired[old]["reason"]
-        assert load_yaml(ROOT / "criteria" / "L2D" / f"{new}.yaml")["title"].endswith(f"(moved from {old})")
+        assert {"moved_from": old}.items() <= load_yaml(ROOT / "criteria" / "L2D" / f"{new}.yaml")["history"][0].items()   # kept as data
+
+
+PROVENANCE = re.compile(r"moved from|connectathon issue|absorbs rev", re.I)   # ACHIEVE shows titles and sub-items to its users
+
+
+def test_titles_guides_and_sub_items_carry_no_provenance_notes():
+    hits = []
+    for p in sorted((ROOT / "criteria").glob("*/*.yaml")):
+        c = load_yaml(p)
+        if c.get("status", "active") != "active":
+            continue
+        texts = [(k, c.get(k) or "") for k in ("title", "developer_guide", "validator_guide")]
+        for where, text in texts + [(s["id"], s["text"]) for s in c.get("sub_items") or []]:
+            if PROVENANCE.search(text):
+                hits.append(f"{c['id']} {where}: {text}")
+    assert not hits, hits
+    sources = {cid: load_yaml(next((ROOT / "criteria").glob(f"*/{cid}.yaml"))).get("origin") or [] for cid in ("TS1-16", "TS2-13", "L1-03")}
+    assert "connectathon-issue-8" in sources["TS1-16"] and "connectathon-issue-26" in sources["TS2-13"] and "connectathon-issue-3" in sources["L1-03"]
 
 
 TEAM_KEYS = ["technical_lead", "validator_1", "validator_2", "validator_3", "administrator", "observer_1", "observer_2"]

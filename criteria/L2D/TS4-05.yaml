@@ -1,0 +1,46 @@
+id: TS4-05
+status: active
+section: Back-referral
+title: The destination facility retrieves the back-referral, shows its content and records it as received (BREF-34)
+critical: subs
+weight: 2
+scoring: count
+automation:
+  mode_default: observed
+validation_role: Validator + server-side check + Observer
+evidence: Screenshot of the destination EMR + server-side evidence / resource ID
+developer_guide: |
+  At the destination facility, find the back-referrals of your referrals on the SHR (for example ServiceRequest?based-on with the identifier of your referral, as the PHeReF 0.2.0 page Capturing Referral State shows). Show the back-referral with its forward referral, and show its content to the user. Then change the Task of the back-referral from requested to received, and set Task.lastModified to the date received (BREF-34).
+
+  Purpose: The home facility sees what happened to its patient and confirms that the back-referral arrived.
+validator_guide: |
+  Use arc 1 of the vascular chain. The registrant is the primary care facility, the first facility of the arc. The back-referral TD-A06 arrives at the registrant, and the registrant changes its Task to received in the follow-up visit TD-A07.
+  1. Confirm that the registrant EMR lists TD-A06 with the referral TD-A03 that it answers.
+  2. Confirm that the EMR shows the final diagnosis, the action taken and the follow-up instructions.
+  3. Confirm on the SHR that the Task of TD-A06 is received, with Task.lastModified.
+  Mark each sub-item (↳) below. The tool counts Achieved automatically. ★ = critical sub-item. If a ★ sub-item is Not Met (or N/A), the criterion counts as a critical failure.
+  Server-side evidence is any one of these items:
+  (a) The Interoperability Layer transaction log (for example, OpenHIM).
+  (b) An Inferno / official FHIR validator report.
+  (c) The raw FHIR request / response payload that the developer provides and that is captured during the session.
+sub_items:
+- id: TS4-05.1
+  text: 'Retrieves the back-referral and shows it with the forward referral that it answers (ServiceRequest.basedOn)'
+  critical: false
+- id: TS4-05.2
+  text: 'Shows the final diagnosis, the action taken and the follow-up instructions to the user'
+  critical: false
+- id: TS4-05.3
+  text: 'Changes the Task of the back-referral to received, with Task.lastModified (BREF-34)'
+  critical: true
+  automation:
+    mode_default: automated
+traces:
+  fhir_traceability:
+  - TR-051
+  - TR-053
+  - TR-055
+  - TR-057
+  technical_baseline: []
+  sources: []
+  ig_requirements: []

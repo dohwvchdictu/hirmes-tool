@@ -1,7 +1,7 @@
 id: TS1-16
 status: active
 section: Patient matching
-title: 'Submitting a referral for an existing patient reuses the existing Patient record: no duplicate patient is created (moved from L4-08, Connectathon Issue #8)'
+title: 'Submitting a referral for an existing patient reuses the existing Patient record: no duplicate patient is created'
 critical: 'yes'
 weight: 2
 scoring: count
@@ -30,6 +30,8 @@ sub_items:
 - id: TS1-16.3
   text: 'Test referral #3 linked to the single existing Patient'
   critical: true
+origin:
+- connectathon-issue-8
 traces:
   fhir_traceability:
   - TR-014

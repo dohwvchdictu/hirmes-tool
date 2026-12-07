@@ -67,7 +67,7 @@ comes from evidence, not from the opinion of the evaluator.
 | **2A: TS0 Terminology & Registries** | Coded values and identifiers come from official sources. This part is a gate inside Level 2. Test it first. | 100% |
 | **2B: TS1 Submission** | A referral gets to the SHR complete and correct, and the patient is not duplicated. | 100% |
 | **2C: TS2 Retrieval** | The receiving facility finds, shows and updates the referral. Each status has a time stamp. | 100% |
-| **2D: TS4 Back-referral & Referral Chain** | The receiving facility sends a back-referral to the original referring facility, and each referral in a chain links to the previous one. PHeReF v0.1.0 does not model back-referral yet. The criteria use the existing ServiceRequest and Task profiles. | 100% |
+| **2D: TS4 Back-referral & Referral Chain** | The receiving facility sends a back-referral to the original referring facility, and each referral in a chain links to the previous one. PHeReF 0.2.0 models the back-referral (ERefBackReferralServiceRequest, linked to the forward referral with ServiceRequest.basedOn). An onward referral replaces the previous one (ServiceRequest.replaces). The back-referral carries every item that the PHeReF data dictionary marks as required, validates against its profiles, and the destination facility records it as received. | 100% |
 | **3: Reports & Dashboard** | Reports give exactly the values of the known test referrals, with the Indicator Definitions (Chapter 6). | 85% |
 | **4: System Resilience, Security & Advanced Interoperability** | Safeguards and access boundaries operate when a user uses the system (TEC-). Wrong, duplicated or interrupted exchanges fail safely and recover (TS3-). Maturity items (L4-03, L4-04, L4-05, L4-11) are capability targets. | 75% |
 
@@ -257,11 +257,11 @@ as tx.fhir.org (Connectathon Issue \#9).
 
 <!-- register: SRC -->
 
-# Chapter 5: FHIR Traceability (TR-001 to TR-050)
+# Chapter 5: FHIR Traceability (TR-001 to TR-058)
 
-The build makes this chapter from the published StructureDefinition snapshots of PH Core v0.2.0
-(UPM-NTHC/ph-core, build of 9 Sep 2026) and PHeReF v0.1.0 (UPM-NTHC/ph-ereferral, build of 9 Sep
-2026). Cardinality, Must Support and binding are as published, with the constraints that the
+The build makes this chapter from the published StructureDefinition snapshots of PH Core 0.2.1
+(UPM-NTHC/ph-core, build of 26 Oct 2026) and PHeReF 0.2.0 (UPM-NTHC/ph-ereferral, release of 7 Dec
+2026). TR-051 to TR-058 trace the back-referral to the rows BREF-01 to BREF-34 of the PHeReF data dictionary. Cardinality, Must Support and binding are as published, with the constraints that the
 profiles get from PH Core.
 
 The Interaction column follows the IG example submission. That submission is a FHIR transaction
@@ -276,6 +276,14 @@ Status values:
 - TDG to confirm / IG discrepancy: the mapping has an open issue (see Notes).
 
 <!-- register: TR -->
+
+## PHeReF Data Dictionary (REF-, BREF-)
+
+The requirement keys of the pinned PHeReF data dictionary: REF-n for the forward referral and BREF-n for the back-referral
+(PHeReF 0.2.0). The build reads them from `ig/index.json`, so they change only when the pin changes. Each key lists the
+criteria that use it, through a TR- entry or in the criterion text.
+
+<!-- register: REQ -->
 
 # Chapter 6: Indicator Definitions for Level 3 (IND-01 to IND-11) (PROPOSED)
 

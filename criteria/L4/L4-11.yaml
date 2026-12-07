@@ -1,7 +1,7 @@
 id: L4-11
 status: active
 section: Maturity · Workflow
-title: 'Referral can be cancelled/revoked by the referring facility, and the receiving facility sees the cancellation (Connectathon Issue #19)'
+title: 'Referral can be cancelled/revoked by the referring facility, and the receiving facility sees the cancellation'
 critical: 'no'
 weight: 1
 scoring: binary
@@ -14,6 +14,8 @@ developer_guide: |
 
   Purpose: This prevents facilities from preparing for patients who are not coming.
 validator_guide: Cancel one test referral. Met if the receiving EMR shows it as cancelled. If the tested IG version does not support it yet, mark N/A with the reason.
+origin:
+- connectathon-issue-19
 traces:
   fhir_traceability: []
   technical_baseline: []

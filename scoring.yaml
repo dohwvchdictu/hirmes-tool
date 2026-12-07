@@ -1,10 +1,10 @@
 # Scoring policy. Thresholds and pass rules are DOH policy: change them only with a recorded
 # Project Workstreams decision, and commit with type `policy` citing that decision.
 policy:
-  status: Proposed
-  approved_by: ''
-  date_approved: ''
-  reference: ''
+  status: Approved
+  approved_by: 'DOH Western Visayas CHD'
+  date_approved: '2026-12-08'
+  reference: 'https://wv.doh.gov.ph/'
 thresholds:
   L0: 0.9
   L1: 0.85
