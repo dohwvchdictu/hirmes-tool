@@ -329,6 +329,7 @@ TS2-2.xx and TS2-T.xx ranges (audit §10, item 1).
 
 ### Policy (thresholds, weights, critical flags)
 
+- Approve the scoring policy: the thresholds and the L2D expansion of PHeReF 0.2.0 (DOH Western Visayas CHD, 8 Dec 2026). A Conformant result no longer shows as PROVISIONAL. *(affects scoring)*
 - **2A, 2B and 2C**: Raise the pass threshold to 100%. *(affects scoring)*
 - **2D, L4**: Move back-referral and the referral chain to Level 2D, with a pass threshold of 100%. Move security and exception handling (TEC-, TS3-) to Level 4, with a pass threshold of 75% (ACHIEVE decision C5, 2 Dec 2026). The policy status stays Proposed. *(affects scoring)*
 - **2A**: Decrease the TS0 pass threshold from 100% to 85%. Critical items and ★ sub-items MUST still be Met. *(affects scoring)*

@@ -89,12 +89,13 @@ def test_level2_pass_mark_is_100_percent_and_l4_is_75():
     assert th["L4"] == 0.75
 
 
-def test_open_thresholds_and_policy_status_unchanged():
+def test_thresholds_are_the_approved_policy():
     s = load_yaml(SCORING_FILE)
     rest = {k: v for k, v in s["thresholds"].items() if k not in ("L2A", "L2B", "L2C", "L2D")}
     assert rest == {"L0": 0.9, "L1": 0.85, "L3": 0.85, "L4": 0.75}
-    assert s["policy"]["status"] == "Proposed"
-    assert not s["policy"]["approved_by"] and not s["policy"]["reference"]  # the owner fills these in
+    p = s["policy"]          # approved by the Project Workstreams on 8 Dec 2026, with the L2D expansion of PHeReF 0.2.0
+    assert p["status"] == "Approved" and p["approved_by"] and p["reference"]
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(p["date_approved"])), p["date_approved"]
 
 
 def test_l2d_is_back_referral():
