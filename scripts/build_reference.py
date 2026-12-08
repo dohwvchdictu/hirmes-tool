@@ -113,14 +113,33 @@ def render_md(text: str) -> str:
     return markdown.markdown(text, extensions=["tables", "sane_lists", "attr_list"], output_format="html")
 
 
-def split_doc(path: Path, doc_id: str, title: str) -> dict:
+# Parts of the Technical Reference Guide for the Regional Validation Team only, left out of the public site
+# (build_web.py --public): a heading that starts with one of these and everything under it.
+PUBLIC_DROP_HEADINGS = ("## 1.9 ", "# Chapter 7:")
+
+
+def drop_sections(lines: list[str], headings: tuple) -> list[str]:
+    """Blank each section whose heading starts with one of headings, up to the next heading of the same or a
+    higher level. The lines are blanked, not removed, so the line numbers of the rest stay right."""
+    out, cut = [], 0
+    for line in lines:
+        m = re.match(r"^(#{1,6}) ", line)
+        if m and cut and len(m.group(1)) <= cut:
+            cut = 0
+        if m and headings and line.startswith(headings):
+            cut = len(m.group(1))
+        out.append("" if cut else line)
+    return out
+
+
+def split_doc(path: Path, doc_id: str, title: str, drop: tuple = ()) -> dict:
     """Split a document into chapters (one page each) at its repeated top heading level.
 
     Each chapter keeps its source line range (for the edit links), its second-level sections
     (for the sidebar, each with its own line range for its edit link) and the registers its
-    markers insert.
+    markers insert. drop: headings of the sections to leave out (see drop_sections).
     """
-    lines = path.read_text(encoding="utf-8").split("\n")
+    lines = drop_sections(path.read_text(encoding="utf-8").split("\n"), drop)
     levels = [len(m.group(1)) for line in lines if (m := re.match(r"^(#{1,2}) ", line))]
     split_level = 1 if levels.count(1) > 1 else 2
     chapters, current = [], {"title": "Introduction", "lines": [], "start": 1}
@@ -189,7 +208,7 @@ def requirement_register(registers: list, crit: dict, cindex: dict) -> dict:
             "src": "ig/index.json"}
 
 
-def build_reference() -> dict:
+def build_reference(public: bool = False) -> dict:
     reg_dir = ROOT / "registers"
     cindex, crit = criteria_index()
 
@@ -243,7 +262,8 @@ def build_reference() -> dict:
     prefixes = [dict(p, src={"p": "registers/id-prefixes.yaml", "l": pl.get(("entries", i))})
                 for i, p in enumerate(load_yaml(reg_dir / "id-prefixes.yaml").get("entries", []))]
 
-    docs = [split_doc(GUIDE, "reference-guide", "Technical Reference Guide")] if GUIDE.exists() else []
+    docs = [split_doc(GUIDE, "reference-guide", "Technical Reference Guide",
+                      PUBLIC_DROP_HEADINGS if public else ())] if GUIDE.exists() else []
 
     # retired and moved IDs (legacy list plus criteria retired in this repository)
     from common import retired_list

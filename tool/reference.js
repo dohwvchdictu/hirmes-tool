@@ -405,7 +405,7 @@
     drawer.innerHTML = '<div class="d-head"><div><div class="xp-kind">Guide · ' + esc(sheet.tab) + " · " + esc(c.section) + '</div><h2 tabindex="-1"><a href="#' + esc(sheet.key) + "/" + esc(c.id) + '" title="Go to this criterion">' + esc(c.id) + "</a></h2></div>" +
       '<label class="d-follow" title="Show the guide of the criterion you are answering"><input type="checkbox" id="d-follow"' + (follow ? " checked" : "") + "> Follow</label>" +
       '<button type="button" class="d-close" aria-label="Close guide">×</button></div><p class="d-title">' + link(c.title, new Set()) + "</p>" +
-      '<div class="d-tabs" role="tablist">' + TABS.map(function (t) {
+      '<div class="d-tabs" role="tablist">' + TABS.filter(function (t) { return t[0] !== "val" || !D.meta.public; }).map(function (t) {
         var badge = t[0] === "trc" ? n.trc : t[0] === "trm" ? n.trm : null;
         return '<button type="button" role="tab" data-dtab="' + t[0] + '" aria-selected="' + (t[0] === tab) + '">' + t[1] + (badge != null ? ' <span class="cnt">' + badge + "</span>" : "") + "</button>";
       }).join("") + '</div><div class="d-body" role="tabpanel">' + tabBody(c, tab) + '</div><div class="d-foot">' + drawerFoot(c, tab) + "</div>";
