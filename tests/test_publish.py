@@ -33,6 +33,19 @@ def test_build_steps_follow_the_ref():
         assert any("scripts/change_summary.py" in s for s in steps)
 
 
+
+def test_public_steps_build_only_the_public_site():
+    with tempfile.TemporaryDirectory() as t:
+        wt, out = Path(t) / "src", Path(t) / "out"
+        (wt / "scripts").mkdir(parents=True)
+        for f in ("change_summary.py", "build_xlsx.py"):
+            (wt / "scripts" / f).write_text("", encoding="utf-8")
+        steps = [" ".join(cmd) for cmd in publish.build_steps(wt, out, "v1.1.0", "tag", "0" * 40, public=True)]
+    assert any("scripts/check.py" in s for s in steps)
+    assert any("scripts/build_web.py" in s and s.endswith("--public") for s in steps), steps
+    assert not any("build_xlsx" in s or "change_summary" in s for s in steps), steps
+
+
 if __name__ == "__main__":
     tests = [f for n, f in sorted(globals().items()) if n.startswith("test_")]
     for t in tests:

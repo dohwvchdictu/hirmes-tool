@@ -1,0 +1,112 @@
+# System Profile form of the PUBLIC self-assessment site (scripts/build_web.py --public).
+# ACHIEVE is the source of truth: this form copies the System Profile of hie-achieve
+# (src/apps/registrants/profile.py, PROFILE_FIELDS: Parts A to D of the application form LHIE-AF-L0).
+# Keep the keys, labels, choices, required fields and lengths in step with that file, so that a vendor
+# fills in the same details here as in ACHIEVE. tests/test_web.py checks the keys against the list
+# ACHIEVE_PROFILE_KEYS there; update both when ACHIEVE changes.
+#
+# The internal scorecard keeps criteria/profile.yaml (evaluation team, versions tested, certificate):
+# ACHIEVE reads its team roles and sign-off order.
+#
+# key:      the ACHIEVE field key. Do not rename.
+# type:     text (default) · long · email · tel
+# max:      the ACHIEVE length limit (characters).
+# required: short note next to the label (ACHIEVE `required` / `required_if`).
+title: System Profile
+intro: >-
+  The same details that ACHIEVE asks for in the System Profile (Parts A to D of the application form LHIE-AF-L0).
+  They appear on the Summary and the printed self-assessment report. This site does not send them anywhere.
+sections:
+- title: Application
+  note: Part A of the application form.
+  fields:
+  - key: vendor
+    label: Name of vendor or developer
+    required: required
+    max: 200
+  - key: reg_body
+    label: ID issued by
+    required: required
+    options: [SEC, DTI, NHFR]
+  - key: reg_no
+    label: ID number
+    required: required
+    max: 60
+  - key: address
+    label: Office address
+    type: long
+    required: required
+    max: 300
+  - key: landline
+    label: Office telephone
+    type: tel
+    required: required
+    max: 40
+    help: ACHIEVE may publish this in the public directory if you choose to be listed.
+  - key: office_email
+    label: Office email address
+    type: email
+    required: required
+    max: 254
+    help: ACHIEVE may publish this in the public directory if you choose to be listed.
+  - key: category
+    label: Applicant category
+    required: required
+    options: [Third-party EMR provider, In-house developed system]
+- title: System identification
+  note: Part B of the application form.
+  fields:
+  - key: system_name
+    label: System name
+    required: required
+    max: 200
+  - key: version
+    label: Version under test
+    required: required
+    max: 60
+  - key: build
+    label: Build under test
+    required: required
+    max: 60
+  - key: deployment
+    label: Deployment model
+    required: required
+    options: [Cloud, On-premise, Hybrid]
+  - key: eval_type
+    label: Evaluation type
+    required: required
+    options: [Initial, Re-evaluation]
+  - key: prev_application
+    label: Previous application number
+    required: required for a re-evaluation
+    max: 60
+  - key: prev_certificate
+    label: Previous certificate number
+    required: required for a re-evaluation
+    max: 60
+  - key: description
+    label: System description
+    type: long
+    required: required
+    max: 600
+    help: What the system does, who uses it and where it runs.
+- title: Contact persons
+  note: Part C of the application form.
+  fields:
+  - {key: tl_name, label: "Product / Technical Lead: full name", required: required, max: 120}
+  - {key: tl_position, label: "Product / Technical Lead: position", required: required, max: 120}
+  - {key: tl_email, label: "Product / Technical Lead: email", type: email, required: required, max: 254}
+  - {key: tl_mobile, label: "Product / Technical Lead: mobile", type: tel, required: required, max: 20}
+  - {key: fd_name, label: "Integration Developer: full name", required: required, max: 120}
+  - {key: fd_position, label: "Integration Developer: position", required: required, max: 120}
+  - {key: fd_email, label: "Integration Developer: email", type: email, required: required, max: 254}
+  - {key: fd_mobile, label: "Integration Developer: mobile", type: tel, required: required, max: 20}
+  - {key: dp_name, label: "Data Privacy Contact: full name", required: required, max: 120}
+  - {key: dp_position, label: "Data Privacy Contact: position", required: required, max: 120}
+  - {key: dp_email, label: "Data Privacy Contact: email", type: email, required: required, max: 254}
+  - {key: dp_mobile, label: "Data Privacy Contact: mobile", type: tel, required: required, max: 20}
+- title: Signatory
+  note: Part D of the application form. The Head of the Office signs the Undertaking and Conformance Statement in ACHIEVE.
+  fields:
+  - {key: signatory_name, label: "Head of the Office: full name", required: required, max: 120}
+  - {key: signatory_position, label: "Head of the Office: designation", required: required, max: 200}

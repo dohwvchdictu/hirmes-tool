@@ -13,6 +13,8 @@ Site layout:
     releases/<tag>/                each release and release candidate
     draft/                         the main branch
     preview/<branch>/              every other branch
+    public/                        the public self-assessment site: the latest release, built with
+                                   build_web.py --public (no edit links, no validator-only parts)
 
 Each folder holds the web scorecard, the change summary and meta.json. A folder of a ref from before the
 retirement of the workbook also holds its workbook.
@@ -66,24 +68,28 @@ def kind_for(ref: str, ref_type: str) -> str:
     return "draft" if ref == DEFAULT_BRANCH else "branch"
 
 
+PUBLIC_DIR = "public"
+
+
 def remote_ref(ref: str, ref_type: str) -> str:
     return f"refs/tags/{ref}" if ref_type == "tag" else f"refs/remotes/origin/{ref}"
 
 
 # --------------------------------------------------------------------------- build one ref
-def build_steps(wt: Path, out: Path, ref: str, ref_type: str, sha: str) -> list[list[str]]:
+def build_steps(wt: Path, out: Path, ref: str, ref_type: str, sha: str, public: bool = False) -> list[list[str]]:
     """The commands that build one ref, run in a checkout (wt) of that ref with that ref's own scripts.
     A ref from before the retirement of the workbook has scripts/build_xlsx.py and still gets its workbook.
-    A newer ref has not, and builds without one."""
+    A newer ref has not, and builds without one. public: the public self-assessment site only."""
     steps = [[sys.executable, "scripts/check.py"],
-             [sys.executable, "scripts/build_web.py", "--out", str(out)]]
-    if (wt / "scripts" / "build_xlsx.py").is_file():
+             [sys.executable, "scripts/build_web.py", "--out", str(out)] + (["--public"] if public else [])]
+    if not public and (wt / "scripts" / "build_xlsx.py").is_file():
         steps.append([sys.executable, "scripts/build_xlsx.py", "--out", str(out)])
-    steps.append([sys.executable, "scripts/change_summary.py", "--to", sha if ref_type != "tag" else ref,
-                  "--out", str(out / "CHANGE-SUMMARY.md")])
-    summary = wt / "scripts" / "change_summary.py"
-    if ref_type != "tag" and summary.is_file() and '"--label"' in summary.read_text(encoding="utf-8"):
-        steps[-1] += ["--label", f"branch {ref}"]
+    if not public:
+        steps.append([sys.executable, "scripts/change_summary.py", "--to", sha if ref_type != "tag" else ref,
+                      "--out", str(out / "CHANGE-SUMMARY.md")])
+        summary = wt / "scripts" / "change_summary.py"
+        if ref_type != "tag" and summary.is_file() and '"--label"' in summary.read_text(encoding="utf-8"):
+            steps[-1] += ["--label", f"branch {ref}"]
     # Each ref may pin different packages (a branch can add one that the default branch does
     # not have yet), so install the ref's own requirements before building it.
     if (wt / "requirements.txt").exists():
@@ -92,12 +98,13 @@ def build_steps(wt: Path, out: Path, ref: str, ref_type: str, sha: str) -> list[
     return steps
 
 
-def build_ref(pages: Path, ref: str, ref_type: str) -> dict:
-    target = pages / folder_for(ref, ref_type)
+def build_ref(pages: Path, ref: str, ref_type: str, public: bool = False) -> dict:
+    path = PUBLIC_DIR if public else folder_for(ref, ref_type)
+    target = pages / path
     sha = git("rev-parse", remote_ref(ref, ref_type) + "^{commit}")
     date = git("show", "-s", "--format=%cI", sha)
     subject = git("show", "-s", "--format=%s", sha)
-    meta = {"ref": ref, "ref_type": ref_type, "kind": kind_for(ref, ref_type), "path": folder_for(ref, ref_type),
+    meta = {"ref": ref, "ref_type": ref_type, "kind": "public" if public else kind_for(ref, ref_type), "path": path,
             "commit": sha[:7], "sha": sha, "commit_date": date, "subject": subject,
             **now_stamp(), "ok": False, "files": {}}
     with tempfile.TemporaryDirectory() as tmp:
@@ -107,7 +114,7 @@ def build_ref(pages: Path, ref: str, ref_type: str) -> dict:
             env = {**os.environ, "GITHUB_REF_TYPE": ref_type, "GITHUB_REF_NAME": ref, "GITHUB_SHA": sha}
             out = Path(tmp) / "out"
             log = []
-            steps = build_steps(wt, out, ref, ref_type, sha)
+            steps = build_steps(wt, out, ref, ref_type, sha, public)
             for cmd in steps:
                 r = subprocess.run(cmd, cwd=wt, env=env, capture_output=True, text=True)
                 log.append(f"$ {' '.join(cmd[1:])}\n{r.stdout}{r.stderr}")
@@ -137,7 +144,7 @@ def build_ref(pages: Path, ref: str, ref_type: str) -> dict:
     if data_file.exists():
         data = json.loads(data_file.read_text(encoding="utf-8"))
         depth = meta["path"].count("/") + 1
-        data["meta"]["home"] = "../" * depth
+        data["meta"]["home"] = "" if public else "../" * depth   # the public site does not link to the internal versions
         data["meta"]["kind"] = meta["kind"]
         data_file.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
         meta["version"] = data["meta"].get("version")
@@ -147,6 +154,23 @@ def build_ref(pages: Path, ref: str, ref_type: str) -> dict:
     (target / "meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
     print(f"{'built' if meta['ok'] else 'FAILED'} {ref} ({ref_type}) -> {meta['path']}")
     return meta
+
+
+def build_public(pages: Path, force: bool = False) -> bool:
+    """Build public/ from the newest release whose own build_web.py has --public (an older release cannot).
+    Leaves public/ as it is when it already holds that release, unless force. Returns False on a failed build."""
+    releases = sorted([m for m in load_metas(pages) if m["kind"] == "release" and m.get("ok")],
+                      key=lambda m: version_key(m["ref"]), reverse=True)
+    latest = next((m for m in releases
+                   if m.get("sha") and "--public" in git("show", f"{m['sha']}:scripts/build_web.py", check=False)), None)
+    old_file = pages / PUBLIC_DIR / "meta.json"
+    old = json.loads(old_file.read_text(encoding="utf-8")) if old_file.exists() else {}
+    if latest is None:
+        print("public site: no release can build it yet (a release made after build_web.py --public is needed)")
+        return True
+    if not force and old.get("ok") and old.get("sha") == latest["sha"]:
+        return True
+    return build_ref(pages, latest["ref"], "tag", public=True)["ok"]
 
 
 def remove_ref(pages: Path, ref: str, ref_type: str):
@@ -303,12 +327,15 @@ def build_landing(pages: Path):
                 f'<th class="num">Criteria / sub-items</th><th>Open or download</th></tr></thead><tbody>'
                 + "".join(row(m) for m in items) + "</tbody></table></section>")
 
+    public_meta = next((m for m in metas if m["kind"] == "public" and m.get("ok")), None)
+    public_link = (f' <a class="btn" href="{PUBLIC_DIR}/">Public self-assessment site ({e(public_meta["ref"])})</a>'
+                   if public_meta else "")
     if latest:
         name, cls = badge[latest["kind"]]
         hero = (f'<section class="hero"><div><div class="muted">Latest {"release" if latest["kind"] == "release" else "release candidate"}</div>'
                 f'<div class="big">{e(latest["ref"])} <span class="badge {cls}">{name}</span></div>'
                 f'<div class="muted">{e(latest["commit_date"][:10])} · commit {e(latest["commit"])}</div></div>'
-                f'<div class="actions">{links(latest)}</div></section>')
+                f'<div class="actions">{links(latest)}{public_link}</div></section>')
     else:
         hero = '<section class="hero"><div class="big">No release yet</div><div class="muted">Use the draft below.</div></section>'
 
@@ -355,6 +382,7 @@ def main():
             print("gh-pages is the site itself; nothing to build")
         else:
             failed = not build_ref(pages, args.ref, ref_type)["ok"]
+    failed |= not build_public(pages, force=args.all)
     build_landing(pages)
     if failed:
         print("One or more builds failed; the landing page links to their build logs.")

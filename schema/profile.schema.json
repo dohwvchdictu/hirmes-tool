@@ -55,7 +55,8 @@
                 "key": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$", "description": "Storage key in saved evaluations. Do not rename."},
                 "label": {"type": "string"},
                 "help": {"type": ["string", "null"]},
-                "type": {"enum": ["text", "date", "long"]},
+                "type": {"enum": ["text", "date", "long", "email", "tel"]},
+                "max": {"type": "integer", "minimum": 1, "description": "Most characters the field takes (maxlength)."},
                 "options": {"type": "array", "minItems": 1, "items": {"type": "string"}},
                 "required": {"type": "string", "description": "Short note shown next to the label."},
                 "placeholder": {"type": "string"}

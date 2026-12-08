@@ -21,6 +21,7 @@ GitHub account.
 | To do this | Go to |
 | --- | --- |
 | Test a system against the criteria | [The scorecard site](https://dohwvchdictu.github.io/hirmes-tool/). See [Using the scorecard site](#using-the-scorecard-site). |
+| Self-assess a system as a vendor or a member of the public | [The public self-assessment site](https://dohwvchdictu.github.io/hirmes-tool/public/): the latest release, with the System Profile of ACHIEVE and without the edit links and the parts for the Regional Validation Team. It is not an official evaluation. |
 | Review the criteria and propose a change | ✉ **Suggest a change** on an item in the site, or [open an issue](../../issues/new/choose) |
 | Download the official files | [Releases](../../releases): change summary, change log, web scorecard (`.zip`). A release from before the retirement of the workbook also has its workbook. |
 | See what changed and why | `CHANGE-SUMMARY.md` in each release, or the [commit history](../../commits) |

@@ -2,7 +2,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Build the web scorecard: copy tool/ and write the criteria data it reads.
 
-    python scripts/build_web.py [--out site]
+    python scripts/build_web.py [--out site] [--public]
+
+--public builds the self-assessment site for vendors and the public: no edit or change-request links,
+no validator's guide, no team, certificate or verify pages, and the System Profile of ACHIEVE
+(criteria/profile-public.yaml) instead of the evaluation profile.
 
 Open site/index.html through a local web server to try it, e.g.:
     python -m http.server -d site 8000
@@ -39,12 +43,13 @@ def criterion_src(c: dict) -> dict:
 
 
 PROFILE_FILE = "criteria/profile.yaml"
+PUBLIC_PROFILE_FILE = "criteria/profile-public.yaml"   # ACHIEVE's System Profile, Parts A to D
 SEAL_FILE = "img/doh-seal.png"   # the letterhead seal of the printed report (supplied by the DOH, not written by this tool)
 
 
-def profile_form() -> dict:
+def profile_form(path: str = PROFILE_FILE) -> dict:
     """The System Profile form, with the lines of the page, each section and each field, for the edit links."""
-    doc, lines = load_yaml(ROOT / PROFILE_FILE), yaml_lines(ROOT / PROFILE_FILE)
+    doc, lines = load_yaml(ROOT / path), yaml_lines(ROOT / path)
 
     def parts(key: tuple, names: tuple) -> dict:
         return {n: lines[key + (n,)] for n in names if key + (n,) in lines}
@@ -64,7 +69,7 @@ def profile_form() -> dict:
         sections.append({"title": s["title"], "note": s.get("note") or "", "team": team,
                          "fields": fields, "src": {"l": lines.get(key), "f": parts(key, ("title", "note"))}})
     return {"title": doc["title"], "intro": doc.get("intro") or "", "sections": sections,
-            "src": {"p": PROFILE_FILE, "l": lines.get(()), "f": parts((), ("title", "intro"))}}
+            "src": {"p": path, "l": lines.get(()), "f": parts((), ("title", "intro"))}}
 
 
 def testdata_export() -> dict:
@@ -99,7 +104,10 @@ def stamp_assets(out: Path, meta: dict) -> None:
     (out / "version.json").write_text(json.dumps({"build": build, "commit": meta.get("commit"), "built": meta["built"], "built_iso": meta["built_iso"]}), encoding="utf-8")
 
 
-def export(out: Path) -> Path:
+PUBLIC_DROP = ("validator_guide",)   # criterion fields for the Regional Validation Team only
+
+
+def export(out: Path, public: bool = False) -> Path:
     info = version_info()
     sheets = load_sheets()
     criteria = load_criteria()
@@ -116,7 +124,7 @@ def export(out: Path) -> Path:
                  "seal_url": SEAL_FILE if (ROOT / "tool" / SEAL_FILE).is_file() else ""},
         "report": report_text(),
         "scoring": scoring,
-        "profile": profile_form(),
+        "profile": profile_form(PUBLIC_PROFILE_FILE if public else PROFILE_FILE),
         "sheets": [
             {
                 "key": s["key"], "tab": s["tab"], "title": s["title"], "intro": s["intro"], "note": s.get("note") or "",
@@ -125,7 +133,7 @@ def export(out: Path) -> Path:
                         "f": {f: sheet_lines[("sheets", i, f)] for f in ("title", "intro") if ("sheets", i, f) in sheet_lines},
                         "threshold": {"p": "scoring.yaml", "l": scoring_lines.get(("thresholds", s["key"]))}},
                 "criteria": [
-                    {k: v for k, v in c.items() if not k.startswith("_") and k not in ("status",)}
+                    {k: v for k, v in c.items() if not k.startswith("_") and k not in ("status",) and not (public and k in PUBLIC_DROP)}
                     | {"sub_items": active_subs(c), "src": criterion_src(c)}
                     for c in active(criteria[s["key"]])
                 ],
@@ -136,20 +144,24 @@ def export(out: Path) -> Path:
         "testdata": testdata_export(),
         "dependencies": load_yaml(ROOT / "dependencies.yaml"),
     }
+    if public:
+        # No repository address: every edit, "show the lines" and change-request link is left out.
+        data["meta"].update(public=True, repository="", verify_url="")
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(ROOT / "tool", out, ignore=shutil.ignore_patterns("landing.html"))
     stamp_assets(out, data["meta"])
     (out / "data.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
-    (out / "reference.json").write_text(json.dumps(build_reference(), ensure_ascii=False), encoding="utf-8")
+    (out / "reference.json").write_text(json.dumps(build_reference(public=public), ensure_ascii=False), encoding="utf-8")
     return out
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=ROOT / "site")
+    ap.add_argument("--public", action="store_true", help="build the public self-assessment site")
     args = ap.parse_args()
-    print(f"Wrote web scorecard to {export(args.out)}")
+    print(f"Wrote {'public self-assessment site' if args.public else 'web scorecard'} to {export(args.out, args.public)}")
 
 
 if __name__ == "__main__":

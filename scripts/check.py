@@ -697,6 +697,17 @@ def main():
     for k in PROFILE_KEYS_USED:
         if k not in profile_keys:
             err(f"criteria/profile.yaml: field key '{k}' is missing; the Summary, Printed Report, Certificate or team check reads it")
+    # the System Profile of the public self-assessment site (a copy of ACHIEVE's; build_web.py --public)
+    public_doc = load_yaml(ROOT / "criteria" / "profile-public.yaml")
+    validate(validator("profile.schema.json"), public_doc, "criteria/profile-public.yaml")
+    public_keys = [f.get("key") for s in public_doc.get("sections") or [] for f in s.get("fields") or []]
+    if any(s.get("team") for s in public_doc.get("sections") or []):
+        err("criteria/profile-public.yaml: the public form has no evaluation team")
+    for k in sorted({k for k in public_keys if public_keys.count(k) > 1}):
+        err(f"criteria/profile-public.yaml: key '{k}' is used more than once")
+    for k in ("vendor", "system_name", "version", "build", "eval_type"):
+        if k not in public_keys:
+            err(f"criteria/profile-public.yaml: field key '{k}' is missing; the Summary or the self-assessment report reads it")
     reg_v = validator("register.schema.json")
     for p in sorted((ROOT / "registers").glob("*.yaml")):
         validate(reg_v, load_yaml(p), str(p.relative_to(ROOT)))
