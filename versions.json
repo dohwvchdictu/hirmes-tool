@@ -1,8 +1,31 @@
 {
- "generated": "2026-12-08T06:28:11+00:00",
+ "generated": "2026-12-08T06:35:30+00:00",
  "repository": "https://github.com/dohwvchdictu/hirmes-tool",
- "latest": "v1.0.0",
+ "latest": "v1.1.0",
  "releases": [
+  {
+   "ref": "v1.1.0",
+   "ref_type": "tag",
+   "kind": "release",
+   "path": "releases/v1.1.0",
+   "commit": "61a4507",
+   "sha": "61a4507cf7d641e1b28bbd1d22c7b4ce3d4b2986",
+   "commit_date": "2026-12-08T14:27:45+08:00",
+   "subject": "Merge pull request #16 from dohwvchdictu/feat/public-self-assessment",
+   "built": "2026-12-08 14:35 PHT",
+   "built_iso": "2026-12-08T06:35:22+00:00",
+   "ok": true,
+   "files": {
+    "change_summary": "CHANGE-SUMMARY.md",
+    "scorecard": "index.html"
+   },
+   "version": "v1.1.0",
+   "label": "v1.1.0 \u00b7 commit 61a4507",
+   "counts": {
+    "criteria": 105,
+    "sub_items": 280
+   }
+  },
   {
    "ref": "v1.0.0",
    "ref_type": "tag",

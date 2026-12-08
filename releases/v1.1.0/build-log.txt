@@ -1,0 +1,23 @@
+$ -m pip install --quiet --disable-pip-version-check -r requirements.txt
+
+$ scripts/check.py
+
+Count Register
+Sheet  Criteria Critical  ★ subs  Subs  Info Scored
+L0            6        4       0     6     0      6
+L1            6        1       0    12     0      6
+L2A           8        4      13    20     1      7
+L2B          20        3      18    58     2     18
+L2C          13        3      19    50     0     13
+L2D           5        2       3    11     0      5
+L3           21        4       0    52     1     20
+L4           26        7      12    71     0     26
+TOTAL       105       28      65   280     4    101
+
+0 error(s), 0 warning(s).
+
+$ scripts/build_web.py --out /tmp/tmp7j7xpwzb/out
+Wrote web scorecard to /tmp/tmp7j7xpwzb/out
+
+$ scripts/change_summary.py --to v1.1.0 --out /tmp/tmp7j7xpwzb/out/CHANGE-SUMMARY.md
+Wrote /tmp/tmp7j7xpwzb/out/CHANGE-SUMMARY.md
