@@ -1,4 +1,4 @@
-# Change summary — branch main (compared with v1.0.0-rc3)
+# Change summary — branch main (compared with v1.0.0)
 
 ## Added
 

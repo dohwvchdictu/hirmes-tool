@@ -16,8 +16,8 @@ TOTAL       105       28      65   280     4    101
 
 0 error(s), 0 warning(s).
 
-$ scripts/build_web.py --out /tmp/tmpoqs9p84r/out
-Wrote web scorecard to /tmp/tmpoqs9p84r/out
+$ scripts/build_web.py --out /tmp/tmpuky2wii6/out
+Wrote web scorecard to /tmp/tmpuky2wii6/out
 
-$ scripts/change_summary.py --to a5e56e649b6197fd2ee0214220c2dce19f044528 --out /tmp/tmpoqs9p84r/out/CHANGE-SUMMARY.md --label branch main
-Wrote /tmp/tmpoqs9p84r/out/CHANGE-SUMMARY.md
+$ scripts/change_summary.py --to 61a4507cf7d641e1b28bbd1d22c7b4ce3d4b2986 --out /tmp/tmpuky2wii6/out/CHANGE-SUMMARY.md --label branch main
+Wrote /tmp/tmpuky2wii6/out/CHANGE-SUMMARY.md

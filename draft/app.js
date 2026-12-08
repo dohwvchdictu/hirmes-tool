@@ -71,7 +71,11 @@ if (typeof module !== "undefined") module.exports = { verifyNotice: verifyNotice
   function renderBanner() {
     var m = data.meta, b = $("#banner");
     var home = m.home ? ' · <a href="' + esc(m.home) + '">All published versions</a>' : "";
-    if (m.is_release) {
+    if (m.public) {
+      b.className = "banner release";
+      b.innerHTML = "Self-assessment · criteria version " + esc(m.version || m.label) + " · built " + esc(when(m.built_iso, m.built)) +
+        " — results here are not an official evaluation. ACHIEVE is the system of record for an evaluation and its certificate.";
+    } else if (m.is_release) {
       b.className = "banner release";
       b.innerHTML = "Released version " + esc(m.version) + " · commit " + esc(m.commit) + " · built " + esc(when(m.built_iso, m.built)) + home;
     } else {
@@ -117,9 +121,9 @@ if (typeof module !== "undefined") module.exports = { verifyNotice: verifyNotice
         '<span class="sd-small">' + done + " of " + all + " criteria evaluated</span></div>" +
       '<div class="tg"><span class="tg-l">Overview</span>' + link("summary", "Summary") + link("profile", "System profile") + "</div>" +
       '<div class="tg tg-levels"><span class="tg-l">Levels</span>' + levels + "</div>" +
-      '<div class="tg"><span class="tg-l">Output</span>' + link("report", "Printed report") + link("verify", "Verify a certificate") + "</div>" +
+      '<div class="tg"><span class="tg-l">Output</span>' + link("report", data.meta.public ? "Self-assessment report" : "Printed report") + (data.meta.public ? "" : link("verify", "Verify a certificate")) + "</div>" +
       (Ref.ready() ? '<div class="tg tg-ref"><span class="tg-l">Reference</span>' + Ref.navTree(onRef ? current.slice(4) : null) + "</div>" : "");
-    var cur = head === "summary" ? "Summary" : head === "profile" ? "System profile" : head === "report" ? "Printed report" : head === "ref" ? "Reference" :
+    var cur = head === "summary" ? "Summary" : head === "profile" ? "System profile" : head === "report" ? (data.meta.public ? "Self-assessment report" : "Printed report") : head === "ref" ? "Reference" :
       head === "verify" ? "Verify a certificate" :
       (sheetByKey(head) ? sheetByKey(head).tab : "");
     $("#nav-cur").textContent = cur;
@@ -153,7 +157,7 @@ if (typeof module !== "undefined") module.exports = { verifyNotice: verifyNotice
     if (head === "summary") main.innerHTML = viewSummary();
     else if (head === "profile") main.innerHTML = viewProfile();
     else if (head === "report") { Ref.closeDrawer(); main.innerHTML = viewReport(); }
-    else if (head === "verify") { Ref.closeDrawer(); main.innerHTML = verifyNotice(data.meta, location.hash); }
+    else if (head === "verify" && !data.meta.public) { Ref.closeDrawer(); main.innerHTML = verifyNotice(data.meta, location.hash); }
     else if (head === "ref" && Ref.ready()) { main.innerHTML = Ref.viewReference(rest); if (moved) window.scrollTo(0, 0); Ref.afterReference(); measureHeader(); return; }
     else if (sheetByKey(head)) {
       if (rest && moved) { filter.text = ""; filter.show = "all"; }
@@ -318,7 +322,7 @@ if (typeof module !== "undefined") module.exports = { verifyNotice: verifyNotice
 
   function profileField(f) {
     var v = state.profile[f.key] || "", id = "pf-" + f.key;
-    var attrs = ' id="' + id + '" data-profile="' + f.key + '"' + (f.help ? ' aria-describedby="' + id + '-h"' : "") + (f.required ? ' aria-required="true"' : "");
+    var attrs = ' id="' + id + '" data-profile="' + f.key + '"' + (f.help ? ' aria-describedby="' + id + '-h"' : "") + (f.required ? ' aria-required="true"' : "") + (f.max ? ' maxlength="' + f.max + '"' : "");
     var ctl;
     if (f.options) {
       var opts = v && f.options.indexOf(v) < 0 ? f.options.concat([v]) : f.options;   // keep a value typed before the list existed
@@ -329,7 +333,7 @@ if (typeof module !== "undefined") module.exports = { verifyNotice: verifyNotice
     } else {
       var date = f.type === "date" && (!v || /^\d{4}-\d{2}-\d{2}$/.test(v));   // older free-text dates stay editable as text
       var ph = f.key === "valid_until" ? validPlaceholder() : f.placeholder;
-      ctl = '<input type="' + (date ? "date" : "text") + '"' + attrs + ' value="' + esc(v) + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : "") + ">";
+      ctl = '<input type="' + (date ? "date" : f.type === "email" || f.type === "tel" ? f.type : "text") + '"' + attrs + ' value="' + esc(v) + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : "") + ">";
     }
     return '<div class="pf-field' + (f.type === "long" ? " wide" : "") + '"><div class="pf-lab"><label for="' + id + '">' + esc(f.label) +
       (f.required ? ' <span class="pf-req">' + esc(f.required) + "</span>" : "") + "</label>" + fieldTip(f) + "</div>" + ctl +
@@ -428,7 +432,7 @@ if (typeof module !== "undefined") module.exports = { verifyNotice: verifyNotice
       '<p class="title">' + Ref.link(c.title, seen) + "</p>" + answer +
       '<div class="result" id="res-' + esc(c.id) + '">' + resultLine(c, x) + "</div>" +
       '<textarea class="notes" placeholder="Evidence reference / notes" data-note="' + esc(c.id) + '" aria-label="Notes for ' + esc(c.id) + '">' + esc(state.notes[c.id] || "") + "</textarea>" +
-      '<div class="gbar" aria-label="Guides and references">' + g("dev", "Developer's guide") + g("val", "Validator's guide") + g("evd", "Evidence required") +
+      '<div class="gbar" aria-label="Guides and references">' + g("dev", "Developer's guide") + (data.meta.public ? "" : g("val", "Validator's guide")) + g("evd", "Evidence required") +
       g("trc", "Traces", n.trc) + g("trm", "Terms", n.trm) + "</div></article>";
   }
 
@@ -616,7 +620,7 @@ if (typeof module !== "undefined") module.exports = { verifyNotice: verifyNotice
           (y.N === "" ? "" : bar(y.N, "thin")) + '</td><td class="out">' + esc(y.outstanding) + note + "</td></tr>";
         if (reportOpts.guides) {
           row += '<tr class="rp-guide"><td></td><td colspan="2"><b>Developer\'s guide:</b> ' + esc(c.developer_guide.split("\n\nPurpose:")[0]) +
-            '</td><td colspan="3"><b>Validator\'s guide:</b> ' + esc(c.validator_guide) + "<br><b>Evidence:</b> " + esc(c.evidence) + "</td></tr>";
+            '</td><td colspan="3">' + (m.public ? "" : "<b>Validator\'s guide:</b> " + esc(c.validator_guide) + "<br>") + "<b>Evidence:</b> " + esc(c.evidence) + "</td></tr>";
         }
         return row;
       }).join("");
@@ -636,14 +640,15 @@ if (typeof module !== "undefined") module.exports = { verifyNotice: verifyNotice
       '<td class="rp-agency">Department of Health<b>' + esc(title).replace(/\s+(for EMR Systems)$/i, "<br>$1") + "</b></td>" +
       '<td class="rp-doc" rowspan="2"><span>Criteria version: <b>' + esc(m.label) + "</b></span><span>Built: " + esc(when(m.built_iso, m.built)) +
       "</span><span>Printed: " + esc(when(new Date().toISOString())) + "</span>" + draft + "</td></tr>" +
-      '<tr><td class="rp-kind">Evaluation Report</td></tr>' +
+      '<tr><td class="rp-kind">' + (m.public ? "Self-Assessment Report" : "Evaluation Report") + "</td></tr>" +
       // identification row: ties every printed page to the one evaluation, so a loose page can be matched to the signed report
-      '<tr class="rp-id"><td colspan="3">' + [["Application no.", p.application_no], ["System · version", [p.system_name, p.version].filter(Boolean).join(" · ")],
-        ["Vendor / developer", p.vendor], ["Certificate no.", p.certificate_no]].map(function (x) {
+      '<tr class="rp-id"><td colspan="3">' + (m.public ? [["System · version · build", [p.system_name, p.version, p.build].filter(Boolean).join(" · ")],
+        ["Vendor / developer", p.vendor], ["Evaluation type", p.eval_type]] : [["Application no.", p.application_no], ["System · version", [p.system_name, p.version].filter(Boolean).join(" · ")],
+        ["Vendor / developer", p.vendor], ["Certificate no.", p.certificate_no]]).map(function (x) {
           return "<span><i>" + esc(x[0]) + ":</i> <b>" + esc(x[1] || "—") + "</b></span>";
         }).join("") + "</td></tr></tbody></table>";
 
-    var controls = '<div class="rp-controls noprint"><label><input type="checkbox" data-ropt="guides"' + (reportOpts.guides ? " checked" : "") + "> Developer's and validator's guides</label>" +
+    var controls = '<div class="rp-controls noprint"><label><input type="checkbox" data-ropt="guides"' + (reportOpts.guides ? " checked" : "") + (m.public ? "> Developer's guides and evidence" : "> Developer's and validator's guides") + "</label>" +
       '<label><input type="checkbox" data-ropt="subs"' + (reportOpts.subs ? " checked" : "") + "> Sub-item results</label>" +
       '<label><input type="checkbox" data-ropt="attention"' + (reportOpts.attention ? " checked" : "") + "> Only items not met, partial or not tested</label>" +
       '<button type="button" id="btn-print-report">Print / save as PDF</button></div>';
@@ -653,10 +658,15 @@ if (typeof module !== "undefined") module.exports = { verifyNotice: verifyNotice
       '<header class="rp-letter">' + head + "</header></td></tr></thead><tbody><tr><td>" +
       (rt.background ? '<section class="rp-text"><h3>Background</h3><p>' + esc(rt.background).replace(/\n\n/g, "</p><p>") + "</p>" +
         (rt.scope ? "<h3>Scope and coverage</h3><p>" + esc(rt.scope).replace(/\n\n/g, "</p><p>") + "</p>" : "") + "</section>" : "") +
-      '<h2 class="rp-h">A. System profile</h2>' + kv([["System name", p.system_name], ["Version / build", p.version], ["Vendor / developer", p.vendor], ["Applicant category", p.category],
+      (m.public ? '<p class="rp-note"><b>Self-assessment.</b> The vendor or developer filled in this report. It is not an official evaluation and no certificate is issued from it. ' +
+        "ACHIEVE is the system of record for an evaluation and its certificate.</p>" +
+        '<h2 class="rp-h">A. System profile</h2>' + kv([].concat.apply([], data.profile.sections.map(function (g) {
+          return g.fields.map(function (f) { return [f.label, p[f.key]]; });
+        }))) : "") +
+      (m.public ? "" : '<h2 class="rp-h">A. System profile</h2>' + kv([["System name", p.system_name], ["Version / build", p.version], ["Vendor / developer", p.vendor], ["Applicant category", p.category],
         ["Deployment model", p.deployment], ["Evaluation type", p.evaluation_type], ["Application no.", p.application_no], ["Date application received", p.date_received],
         ["Technical Lead", p.technical_lead], ["Administrator", p.administrator], ["Validators", namesOf("validator_").join("; ")], ["Observers", namesOf("observer_").join("; ")],
-        ["Versions tested", "FHIR " + (p.fhir_release || "—") + " · PH Core IG " + (p.ph_core || "—") + " · PHeReF IG " + (p.pheref || "—")], ["Conducting office", p.office]]) +
+        ["Versions tested", "FHIR " + (p.fhir_release || "—") + " · PH Core IG " + (p.ph_core || "—") + " · PHeReF IG " + (p.pheref || "—")], ["Conducting office", p.office]])) +
       '<h2 class="rp-h">B. Summary scorecard</h2>' + legend +
       '<table class="rp-table rp-sum"><thead><tr><th>Level</th><th>Level name · evaluation progress</th><th>Threshold</th><th>Status</th><th>Score</th><th>Items &amp; findings</th></tr></thead><tbody>' +
       sumRows.join("") + '<tr class="rp-total"><td colspan="2"><b>Highest level achieved:</b> ' + esc(r.highest) + '</td><td colspan="4"><b>HIE use:</b> ' + conf + "</td></tr>" +
@@ -666,12 +676,12 @@ if (typeof module !== "undefined") module.exports = { verifyNotice: verifyNotice
       '<h2 class="rp-h">D. Items needing compliance</h2><table class="rp-table"><thead><tr><th>Level / part</th><th>Critical not met</th><th>Criteria needing compliance (red = critical failure)</th></tr></thead><tbody>' +
       needRows + '<tr class="rp-total"><td><b>Certificate condition: no critical item Not Met</b></td><td class="c">' + r.criticalOpen + "</td><td>" +
       (r.criticalOpen === 0 ? '<span class="chip st-met">✓ MET — no critical item open</span>' : '<span class="chip st-fail">✗ NOT MET — certificate cannot be issued</span>') + "</td></tr></tbody></table>" +
-      '<h2 class="rp-h">E. Certificate details</h2>' + kv([["Certificate no.", p.certificate_no], ["Certificate date", p.certificate_date], ["Product · version", (p.system_name || "—") + " · " + (p.version || "—")],
+      (m.public ? "" : '<h2 class="rp-h">E. Certificate details</h2>' + kv([["Certificate no.", p.certificate_no], ["Certificate date", p.certificate_date], ["Product · version", (p.system_name || "—") + " · " + (p.version || "—")],
         ["Versions tested", "FHIR " + (p.fhir_release || "—") + " · PH Core IG " + (p.ph_core || "—") + " · PHeReF IG " + (p.pheref || "—")], ["Terminology release", p.terminology], ["Level achieved", r.highest],
         ["Date(s) of testing", p.test_dates], ["Valid until", p.valid_until || (validDefault() ? validDefault() + " — 2 years from approval or until a major change / IG major version (PROPOSED)" : "2 years from approval or until a major change / IG major version (PROPOSED)")], ["Scope", "Electronic referral — sender (TS1) and receiver (TS2); deployment: " + (p.deployment || "—")], ["Conditions", p.conditions || "None recorded"],
         ["Signatory", [p.signatory_name, p.signatory].filter(Boolean).join(" — ")]]) +
-      '<h2 class="rp-h">F. Sign-off</h2>' + signOff(p) +
-      '<h2 class="rp-h rp-break">G. Testing criteria breakdown</h2>' + legend +
+      '<h2 class="rp-h">F. Sign-off</h2>' + signOff(p)) +
+      '<h2 class="rp-h rp-break">' + (m.public ? "E" : "G") + ". Testing criteria breakdown</h2>" + legend +
       '<table class="rp-table rp-crits"><colgroup><col class="w-ref"><col><col class="w-type"><col class="w-res"><col class="w-score"><col class="w-out"></colgroup>' +
       "<thead><tr><th>Ref</th><th>Criterion</th><th>Type · W</th><th>Result</th><th>Score</th><th>Outstanding / notes</th></tr></thead>" + breakdown + "</table>" +
       (m.show_license ? '<p class="rp-credit">' + esc(m.credit || "") + "</p>" : "") + "</td></tr></tbody></table></article>";
@@ -866,6 +876,7 @@ if (typeof module !== "undefined") module.exports = { verifyNotice: verifyNotice
 
   Promise.all([getJSON("data.json"), getJSON("reference.json").catch(function () { return null; })]).then(function (res) {
     data = res[0];
+    if (data.meta.public) STORE_KEY += "-public";
     Ref.base(data);
     if (res[1]) Ref.init(data, res[1]);
     restore();
